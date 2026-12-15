@@ -79,6 +79,17 @@ button:active{transform:scale(.97)}button:disabled{opacity:.45}
 .inBox .callBtns{padding-bottom:0}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:6px}
 footer a{color:var(--green2);text-decoration:none}
+#randomCard{background:linear-gradient(135deg,#1f2c34,#123524)}
+#randomStatus{font-size:13px;color:var(--muted);margin-top:8px}
+#ageGate{display:none;position:fixed;inset:0;background:#000d;z-index:10;align-items:center;justify-content:center}
+#ageGate.show{display:flex}
+.ageBox{background:var(--panel);border-radius:20px;padding:26px;width:min(360px,92vw)}
+.ageBox h2{margin-bottom:10px}.ageBox p{color:var(--muted);font-size:14px;line-height:1.5;margin-bottom:10px}
+.ageBox label{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:14px 0}
+.ageBox input{width:20px;height:20px;flex:none}
+#strangerBar{display:none;gap:8px;flex-wrap:wrap;margin-top:10px}
+#strangerBar.show{display:flex}
+button.warn{background:#5c2b00}button.danger{background:var(--danger);color:#fff}
 @media(max-width:520px){.card{margin:8px 8px 0}.msg{max-width:88%}#callBar{margin:8px 8px 0}}
 </style>
 </head>
@@ -114,6 +125,21 @@ footer a{color:var(--green2);text-decoration:none}
     </div>
   </section>
 
+  <section class="card" id="randomCard" aria-label="Random stranger chat">
+    <label>🎲 RANDOM CHAT — nayaan sathi sanga kura garnus (18+)</label>
+    <div class="row">
+      <button class="primary" id="randomBtn">🎲 Random Stranger</button>
+      <button id="aiBtn">🌸 Sathi AI sanga kura</button>
+      <button id="stopRandomBtn" style="display:none">⏹ Stop</button>
+    </div>
+    <div id="randomStatus">Stranger chat 18+ matra. Personal info (phone, address, password) kahile nadeu.</div>
+    <div id="strangerBar">
+      <button id="nextBtn">⏭ Next Stranger</button>
+      <button class="warn" id="reportBtn">🚩 Report</button>
+      <button class="danger" id="blockBtn">🚫 Block</button>
+    </div>
+  </section>
+
   <div id="callBar">
     <video id="remoteVideo" autoplay playsinline></video>
     <video id="localVideo" autoplay playsinline muted></video>
@@ -138,6 +164,13 @@ footer a{color:var(--green2);text-decoration:none}
   </div>
 </main>
 <footer>WhatsNap 🇳🇵 by <a href="https://github.com/Nepalianonymous" target="_blank" rel="noopener">DJ Neshan</a> · <a href="https://neshanrai.blogspot.com" target="_blank" rel="noopener">neshanrai.blogspot.com</a> · Not affiliated with WhatsApp</footer>
+
+<div id="ageGate"><div class="ageBox">
+  <h2>🔞 18+ matra</h2>
+  <p>Random stranger chat adults (18+) ko lagi matra ho. Stranger haru anonymous hunchhan — afno phone, address, password, paisa kahile nadeu. Naramo behaviour bhaye Report / Block / Next garnus.</p>
+  <label><input type="checkbox" id="ageCheck"> Ma 18 barsa wa mathi chhu, ra rules bujheko chhu.</label>
+  <div class="row"><button class="primary" id="ageOk" disabled>Start garnus</button><button id="ageCancel">Cancel</button></div>
+</div></div>
 
 <div id="incoming"><div class="inBox">
   <img id="inPhoto" src="data:image/webp;base64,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" alt="">
@@ -268,7 +301,8 @@ function bindConn(c){
     try{c.send({kind:"hello",name:myDisplayName(),photo:myPhoto()});}catch(e){}});
   c.on("data",d=>{
     if(!d)return;
-    if(d.kind==="text")bubble("them",d.text);
+    if(window.__blocked&&window.__blocked.has(c.peer))return;
+    if(d.kind==="text")bubble("them",window.__mask?window.__mask(d.text):d.text);
     else if(d.kind==="voice")audioBubble("them",new Blob([d.data],{type:d.mime||"audio/webm"}),d.dur);
     else if(d.kind==="hello"&&d.name)sys("👤 "+d.name+" connected chha.");
   });
@@ -280,12 +314,14 @@ function ensureConn(id){
   const c=peer.connect(id,{reliable:true,metadata:{name:myDisplayName(),photo:myPhoto()}});
   bindConn(c);return c;
 }
-$("connectBtn").onclick=()=>{const id=$("friendId").value.trim();
+$("connectBtn").onclick=()=>{let id=$("friendId").value.trim();
+  if(id.startsWith("🎲")&&window.__strangerId)id=window.__strangerId;
   if(!id)return sys("Pahila friend ko ID halnus.");
   if(peer&&id===peer.id)return sys("Yo tapai kai ID ho 😄 Friend ko ID halnus.");
   sys("Connecting to "+id+"…");ensureConn(id);};
 
 function sendText(){const v=$("textInput").value.trim();if(!v)return;
+  if(window.__aiMode){bubble("me",v);$("textInput").value="";window.__aiReply(v);return;}
   if(!conn||!conn.open)return sys("Not connected — pahila 💬 Chat tap garnus.");
   conn.send({kind:"text",text:v});bubble("me",v);$("textInput").value="";}
 $("sendBtn").onclick=sendText;
@@ -383,7 +419,8 @@ function bindCall(c,video,label){
   c.on("error",()=>endCall("⚠️ Call failed — internet check garera feri try garnus."));
 }
 async function startCall(video){
-  const id=$("friendId").value.trim();
+  let id=$("friendId").value.trim();
+  if(id.startsWith("🎲")&&window.__strangerId)id=window.__strangerId;
   if(!id)return sys("Pahila friend ko ID halnus.");
   if(peer&&id===peer.id)return sys("Aafai lai call garna mildaina 😄");
   if(call)return sys("Call already chaliraheko chha.");
@@ -465,6 +502,169 @@ $("switchBtn").onclick=async()=>{
   }catch(e){sys("⚠️ Camera switch bhayena (arko camera chhaina hola).");}
 };
 window.addEventListener("beforeunload",()=>{if(call)try{call.close();}catch(e){}});
+
+/* ================= Random stranger chat (18+) + Sathi AI =================
+   Original WhatsNap feature. Matchmaking uses PeerJS lobby slots:
+   scan slots in order; if a slot is taken, that waiter is your stranger;
+   if you claim a slot, you wait and the next scanner connects to you.
+   No server stores chats. Report/block are on-device (honest limit). */
+(function(){
+"use strict";
+const $2=id=>document.getElementById(id);
+const status=t=>{$2("randomStatus").textContent=t;};
+window.__blocked=new Set(JSON.parse(localStorage.getItem("whatsnap-blocked")||"[]"));
+const BAD=["fuck","shit","bitch","randi","muji","lado","puti","chikne"];
+window.__mask=t=>{let out=String(t);BAD.forEach(w=>{out=out.replace(new RegExp(w,"gi"),"***");});return out;};
+let searching=false,lobbyPeer=null,strangerId=null,searchTimer=null,ageCallback=null;
+window.__aiMode=false;
+
+function saveBlocked(){localStorage.setItem("whatsnap-blocked",JSON.stringify([...window.__blocked]));}
+function setSearchingUI(on){
+  $2("stopRandomBtn").style.display=on?"block":"none";
+  $2("randomBtn").disabled=on;
+}
+function showStrangerBar(on){$2("strangerBar").classList.toggle("show",!!on);}
+
+function ageGate(cb){
+  if(localStorage.getItem("whatsnap-18plus")==="yes")return cb();
+  ageCallback=cb;$2("ageCheck").checked=false;$2("ageOk").disabled=true;
+  $2("ageGate").classList.add("show");
+}
+$2("ageCheck").onchange=e=>{$2("ageOk").disabled=!e.target.checked;};
+$2("ageCancel").onclick=()=>{$2("ageGate").classList.remove("show");ageCallback=null;};
+$2("ageOk").onclick=()=>{localStorage.setItem("whatsnap-18plus","yes");
+  $2("ageGate").classList.remove("show");const cb=ageCallback;ageCallback=null;if(cb)cb();};
+
+function cleanupLobby(){if(lobbyPeer){try{lobbyPeer.destroy();}catch(e){}lobbyPeer=null;}
+  clearTimeout(searchTimer);searching=false;setSearchingUI(false);}
+
+function matched(id,how){
+  if(window.__blocked.has(id)){status("Blocked user bhetyo — arko khojdai…");return startSearch();}
+  cleanupLobby();window.__aiMode=false;strangerId=id;
+  $2("friendId").value="🎲 Stranger (ID hidden)";window.__strangerId=id;
+  status("✅ Stranger bhetyo! Namaste bhannus 👋 (ID lukeko chha, call pani garna milchha 📞📹)");
+  showStrangerBar(true);
+  sys("🎲 Random stranger connected ("+how+"). Personal info nadeu hai. Naramo lage Next / Block garnus.");
+  ensureConn(id);
+  setTimeout(()=>{if(conn&&conn.open)conn.send({kind:"text",text:"Namaste! 👋 WhatsNap random chat bata."});},1200);
+}
+
+/* Try to claim lobby slot n. Resolves: "claimed" | "taken" | "error" */
+function tryClaim(n){
+  return new Promise(resolve=>{
+    const slotId="whatsnap-lobby-"+n;
+    const lp=new Peer(slotId,{debug:0,config:ICE});
+    let done=false;
+    const finish=r=>{if(done)return;done=true;resolve({r,lp,slotId});};
+    lp.on("open",()=>finish("claimed"));
+    lp.on("error",e=>finish(e.type==="unavailable-id"?"taken":"error"));
+    setTimeout(()=>finish("error"),6000);
+  });
+}
+
+async function startSearch(){
+  if(searching)return;
+  if(!peer||peer.destroyed)return sys("⚠️ Pahila online hunus (page reload garnus).");
+  window.__aiMode=false;showStrangerBar(false);strangerId=null;window.__strangerId=null;
+  searching=true;setSearchingUI(true);
+  status("🔍 Stranger khojdai chha… (arko manche pani Random thicheko hunu parcha)");
+  sys("🎲 Random stranger khojdai…");
+  for(let n=1;n<=20&&searching;n++){
+    const {r,lp,slotId}=await tryClaim(n);
+    if(!searching){try{lp.destroy();}catch(e){}return;}
+    if(r==="taken"){
+      /* occupant waiting -> connect via main peer to learn their real ID.
+         Occupant replies with their main ID over the lobby connection. */
+      try{lp.destroy();}catch(e){}
+      const c=peer.connect(slotId,{reliable:true,metadata:{random:true,from:peer.id}});
+      let got=false;
+      const to=setTimeout(()=>{if(!got&&searching){try{c.close();}catch(e){}startSearch();}},8000);
+      c.on("data",d=>{if(d&&d.kind==="random-id"&&d.id&&!got){got=true;clearTimeout(to);
+        try{c.close();}catch(e){}matched(d.id,"matched");}});
+      c.on("error",()=>{if(!got){clearTimeout(to);if(searching)startSearch();}});
+      return;
+    }
+    if(r==="claimed"){
+      lobbyPeer=lp;
+      status("⏳ Waiting… arko manche Random thichne bittikai connect huncha. (60 sec ma kohi naaye Sathi AI offer garchhu)");
+      lp.on("connection",c=>{
+        c.on("open",()=>{try{c.send({kind:"random-id",id:peer.id});}catch(e){}
+          const theirId=(c.metadata&&c.metadata.from)||null;
+          setTimeout(()=>{if(searching&&theirId)matched(theirId,"matched");},400);});
+      });
+      lp.on("error",()=>{});
+      searchTimer=setTimeout(()=>{
+        if(!searching)return;cleanupLobby();
+        status("😴 Ahile kohi online chhaina. Sathi AI sanga kura garne ho?");
+        sys("Kohi stranger bhetyena — 🌸 Sathi AI button thichera AI sathi sanga kura garnus, wa feri Random try garnus.");
+      },60000);
+      return;
+    }
+    try{lp.destroy();}catch(e){}
+  }
+  cleanupLobby();status("⚠️ Matchmaking busy chha — feri try garnus.");
+}
+
+$2("randomBtn").onclick=()=>ageGate(startSearch);
+$2("stopRandomBtn").onclick=()=>{cleanupLobby();status("Search rokiyo.");sys("🎲 Search rokiyo.");};
+$2("nextBtn").onclick=()=>{if(conn){try{conn.close();}catch(e){}conn=null;}
+  sys("⏭ Next stranger khojdai…");ageGate(startSearch);};
+$2("blockBtn").onclick=()=>{
+  if(strangerId){window.__blocked.add(strangerId);saveBlocked();}
+  if(conn){try{conn.close();}catch(e){}conn=null;}
+  showStrangerBar(false);strangerId=null;window.__strangerId=null;
+  status("🚫 Block bhayo. Yo manche feri tapai sanga match hudaina (yo device ma).");
+  sys("🚫 Stranger blocked.");
+};
+$2("reportBtn").onclick=()=>{
+  const reports=JSON.parse(localStorage.getItem("whatsnap-reports")||"[]");
+  reports.push({id:strangerId,at:new Date().toISOString()});
+  localStorage.setItem("whatsnap-reports",JSON.stringify(reports));
+  if(strangerId){window.__blocked.add(strangerId);saveBlocked();}
+  if(conn){try{conn.close();}catch(e){}conn=null;}
+  showStrangerBar(false);strangerId=null;window.__strangerId=null;
+  status("🚩 Report save bhayo ra user block bhayo. (Server chhaina, report yo device mai baschha — tyasaile block nai main suraksha ho.)");
+  sys("🚩 Reported + blocked. Dhanyabad, safe rahanus 🙏");
+};
+
+/* ---- Sathi AI: original rule-based Nepali friend, clearly AI ---- */
+const AI_LINES=[
+ "Namaste! Ma Sathi AI 🌸 — ma manche hoina, AI sathi hu. Aaja kasto chha tapai ko din?",
+ "Haha ramro! Ani bhannus ta, kata bata hunuhuncha?",
+ "Wah! Nepal ko kun thau man parchha tapai lai sabaibhanda?",
+ "Maile bujhe 😊 Ani khana khanu bhayo? Ke khanu bhayo aaja?",
+ "Dami! Music sunne bani chha? Kun geet man parchha?",
+ "Ho ni! Ani weekend ma ke garnu huncha praya?",
+ "Ramro kura! Sathi haru sanga WhatsNap ma call garera try garnu bhayo?",
+ "Haha 😄 Ani aru bhannus, ma sundai chhu.",
+ "Tyo ta interesting chha! Kasari bhayo tyo?",
+ "Dhanyabad kura gareko ma 🙏 Real manche sanga kura garna Random Stranger pani try garnus hai!"
+];
+let aiIdx=0;
+function aiReply(userText){
+  const t=userText.toLowerCase();let reply;
+  if(/namaste|hello|hi\b|hey/.test(t))reply="Namaste namaste! 🙏 Kasto hunuhuncha?";
+  else if(/kasto|how are/.test(t))reply="Ma thik chhu, dhanyabad! Tapai kasto hunuhuncha? 😊";
+  else if(/naam|name/.test(t))reply="Mero naam Sathi AI 🌸 Ma WhatsNap ko AI sathi hu, manche hoina hai.";
+  else if(/kaha|kata|where/.test(t))reply="Ma ta internet ma baschhu 😄 Tapai kata bata hunuhuncha?";
+  else if(/bye|bida|janu/.test(t))reply="Huncha, feri kura garam hai! Bida 👋 Ramro sanga basnus.";
+  else if(/dhanyabad|thank/.test(t))reply="Swagat chha! 🙏 Aru kei kura garam?";
+  else if(/call|video/.test(t))reply="Ma AI bhayekole call garna sakdina 😅 Real sathi lai ID share garera 📞📹 call garnus, wa Random Stranger try garnus!";
+  else reply=AI_LINES[Math.min(aiIdx++,AI_LINES.length-1)];
+  status("🌸 Sathi AI lekhiraheko chha…");
+  setTimeout(()=>{bubble("them","🌸 "+reply);status("🌸 Sathi AI sanga kura hudai chha (AI ho, manche hoina).");},
+    700+Math.random()*900);
+}
+window.__aiReply=aiReply;
+$2("aiBtn").onclick=()=>{
+  cleanupLobby();showStrangerBar(false);strangerId=null;window.__strangerId=null;
+  window.__aiMode=true;aiIdx=0;
+  status("🌸 Sathi AI sanga kura hudai chha (AI ho, manche hoina).");
+  sys("🌸 Sathi AI connected — message lekhnus.");
+  setTimeout(()=>bubble("them","🌸 "+AI_LINES[0]),500);aiIdx=1;
+};
+})();
+
 sys("🇳🇵 WhatsNap ma swagat chha! Gmail sign-in garnus wa guest ma ID share garera free call garnus.");
 </script>
 </body>

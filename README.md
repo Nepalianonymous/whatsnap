@@ -59,3 +59,8 @@ WhatsNap is an independent open-source project by **DJ Neshan**. It is **not aff
 ## 📄 License
 
 [MIT](LICENSE) — free to use, fork and improve.
+
+## 🎲 Random Stranger Chat (18+) + 🌸 Sathi AI
+- **Random Stranger**: tap 🎲, confirm 18+, get matched with another online WhatsNap user for anonymous text chat (voice/video call also works, ID hidden). Next / Report / Block buttons included; blocked users never rematch on your device.
+- **Sathi AI**: a friendly rule-based Nepali AI companion (clearly labelled AI, not a person) to chat with anytime, e.g. while waiting for a stranger.
+- Safety: never share phone/address/password/money with strangers. No server stores chats; reports/blocks are stored on your device.
