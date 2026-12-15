@@ -1,14 +1,14 @@
 {
   "name": "WhatsNep — Free Video & Voice Call 🇳🇵",
   "short_name": "WhatsNep",
-  "description": "Free video call, voice call, voice messages, friends, status & story. Made in Nepal.",
+  "description": "WhatsNep — chatrooms, games, gifts, video/voice call. Powered by neshanrai.blogspot.com, Created by DJNeshan.",
   "id": ".",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0b141a",
-  "theme_color": "#0b141a",
+  "background_color": "#050812",
+  "theme_color": "#050812",
   "lang": "en",
   "categories": [
     "social",

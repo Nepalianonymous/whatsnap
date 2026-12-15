@@ -87,3 +87,14 @@ WhatsNep is an installable PWA (`manifest.webmanifest` + `sw.js` + icons).
 - **Android (Chrome):** open the live link → tap **📲 Install App** (or browser menu ⋮ → *Install app*).
 - **iPhone (Safari):** open the live link → **Share ⬆️ → Add to Home Screen → Add**.
 Installed, it opens full-screen from the home screen with the Nepali logo. Calls still need both people online with the app open — no offline ringing/push.
+
+## 🏠🎮 WhatsNep ULTIMATE (Mig33-style)
+- **Neon blue/black gaming UI** (#050812 / #00A8FF / #00E5FF / #805CFF)
+- **Rooms**: Nepal Chat, Worldwide, Friendship, Music, Gaming, Entertainment, Technology + create your own room, category filter, search, live room chat (Firestore when logged in, local for guest)
+- **Games**: 🎲 Dice Battle, 🧠 Quiz Challenge, 🔢 Number Guess, 🏆 leaderboard, 🪙 coins + daily reward (local wallet)
+- **Gifts**: 🌹❤️🎂🚗🏍️👑💎🇳🇵 send to friend ID with coins, gift history
+- **Notifications center** + browser notification permission
+- **Admin panel** (owner only): users/online/rooms/friends/coins/gifts stats + announcement
+- Branding: **Powered by neshanrai.blogspot.com · Created by DJNeshan**
+
+> Firestore: publish updated `firestore.rules` (rooms/messages) in Firebase Console for live room chat across users.
