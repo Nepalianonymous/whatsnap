@@ -1,10 +1,10 @@
-# 📞 WhatsNap — Free Voice Call & Voice Messages
+# 📞 WhatsNap 🇳🇵 — Free Video & Voice Call, Voice Messages
 
 [![Live Demo](https://img.shields.io/badge/▶_Live_Demo-Open_WhatsNap-25d366?style=for-the-badge)](https://nepalianonymous.github.io/whatsnap/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![No Sign-up](https://img.shields.io/badge/No_Sign--up-No_Phone_Number-blue)](#how-it-works)
 
-**WhatsNap** is a free, WhatsApp-style calling app that runs entirely in your browser — **free voice calls, voice messages and chat, with no sign-up and no phone number.** You get a short ID, share it with a friend, and talk. Audio goes peer-to-peer with WebRTC.
+**WhatsNap** is a free, WhatsApp-style calling app that runs entirely in your browser — **free video calls, voice calls, voice messages and chat.** Sign in with **Gmail** for a real verified ID that stays the same, or use guest mode with no sign-up. You get a short ID, share it with a friend, and talk. Audio goes peer-to-peer with WebRTC.
 
 ### 👉 Try it now: https://nepalianonymous.github.io/whatsnap/
 
@@ -12,7 +12,9 @@
 
 | Feature | What it does |
 |---|---|
+| 📹 **Free video call** | Peer-to-peer WebRTC video — camera on/off, switch camera, mute, timer |
 | 📞 **Free voice call** | Real peer-to-peer WebRTC call — mute, hang up, call timer, incoming-call screen |
+| 🔐 **Gmail sign-in** | Firebase Google login — verified email ✓, profile photo, fixed real ID (`whatsnap-…`) |
 | 🎙️ **Voice messages** | Tap mic, record, tap again to send — plays right in the chat |
 | 💬 **Chat** | Instant text messages with timestamps, WhatsApp-style bubbles |
 | 🆔 **No sign-up** | Your ID (e.g. `whatsnap-x7k2p9`) is created instantly and remembered on your device |
@@ -23,8 +25,8 @@
 
 1. Open the [live demo](https://nepalianonymous.github.io/whatsnap/) — you instantly get **Your ID**.
 2. **Share** your ID with a friend (Copy / Share button).
-3. Your friend opens WhatsNap, pastes your ID, and taps **📞 Call** (or **Chat** first).
-4. Allow microphone permission — talk free! 🎉
+3. Your friend opens WhatsNap, pastes your ID, and taps **📹 Video** / **📞 Voice** (or **💬 Chat** first).
+4. Allow microphone/camera permission — talk free! 🎉
 
 Both people just need the page open in a modern browser (Chrome recommended). Calls and voice messages travel **directly between the two browsers** (WebRTC via the free PeerJS broker for connection setup only) — no server stores your audio or messages.
 
