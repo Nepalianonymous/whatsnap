@@ -1,12 +1,14 @@
-# 📞 WhatsNap 🇳🇵 — Free Video & Voice Call, Voice Messages
+# 📞 WhatsNep 🇳🇵 — Free Video & Voice Call, Voice Messages
 
-[![Live Demo](https://img.shields.io/badge/▶_Live_Demo-Open_WhatsNap-25d366?style=for-the-badge)](https://nepalianonymous.github.io/whatsnap/)
+[![Live Demo](https://img.shields.io/badge/▶_Live_Demo-Open_WhatsNep-25d366?style=for-the-badge)](https://nepalianonymous.github.io/whatsnap/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![No Sign-up](https://img.shields.io/badge/No_Sign--up-No_Phone_Number-blue)](#how-it-works)
 
-**WhatsNap** is a free, WhatsApp-style calling app that runs entirely in your browser — **free video calls, voice calls, voice messages and chat.** Sign in with **Gmail** for a real verified ID that stays the same, or use guest mode with no sign-up. You get a short ID, share it with a friend, and talk. Audio goes peer-to-peer with WebRTC.
+**WhatsNep** is a free, WhatsApp-style calling app that runs entirely in your browser — **free video calls, voice calls, voice messages and chat.** Sign in with **Gmail** for a real verified ID that stays the same, or use guest mode with no sign-up. You get a short ID, share it with a friend, and talk. Audio goes peer-to-peer with WebRTC.
 
 ### 👉 Try it now: https://nepalianonymous.github.io/whatsnap/
+
+> Existing IDs (`whatsnap-…`), the live URL/repo name, and the Firebase project stay unchanged for compatibility — only the app name is now **WhatsNep**.
 
 ## ✨ Features
 
@@ -25,7 +27,7 @@
 
 1. Open the [live demo](https://nepalianonymous.github.io/whatsnap/) — you instantly get **Your ID**.
 2. **Share** your ID with a friend (Copy / Share button).
-3. Your friend opens WhatsNap, pastes your ID, and taps **📹 Video** / **📞 Voice** (or **💬 Chat** first).
+3. Your friend opens WhatsNep, pastes your ID, and taps **📹 Video** / **📞 Voice** (or **💬 Chat** first).
 4. Allow microphone/camera permission — talk free! 🎉
 
 Both people just need the page open in a modern browser (Chrome recommended). Calls and voice messages travel **directly between the two browsers** (WebRTC via the free PeerJS broker for connection setup only) — no server stores your audio or messages.
@@ -45,7 +47,7 @@ npx serve .
 
 ## ⭐ Support
 
-If WhatsNap helped you call someone free:
+If WhatsNep helped you call someone free:
 
 - ⭐ **Star this repo**
 - 👤 **Follow [@Nepalianonymous](https://github.com/Nepalianonymous)** for more free tools
@@ -54,13 +56,34 @@ If WhatsNap helped you call someone free:
 
 ## ⚠️ Disclaimer
 
-WhatsNap is an independent open-source project by **DJ Neshan**. It is **not affiliated with WhatsApp or Meta**. Calls depend on both users' internet connection and browser microphone permission; it is not a replacement for emergency calls.
+WhatsNep is an independent open-source project by **DJ Neshan**. It is **not affiliated with WhatsApp or Meta**. Calls depend on both users' internet connection and browser microphone permission; it is not a replacement for emergency calls.
 
 ## 📄 License
 
 [MIT](LICENSE) — free to use, fork and improve.
 
 ## 🎲 Random Stranger Chat (18+) + 🌸 Sathi AI
-- **Random Stranger**: tap 🎲, confirm 18+, get matched with another online WhatsNap user for anonymous text chat (voice/video call also works, ID hidden). Next / Report / Block buttons included; blocked users never rematch on your device.
+- **Random Stranger**: tap 🎲, confirm 18+, get matched with another online WhatsNep user for anonymous text chat (voice/video call also works, ID hidden). Next / Report / Block buttons included; blocked users never rematch on your device.
 - **Sathi AI**: a friendly rule-based Nepali AI companion (clearly labelled AI, not a person) to chat with anytime, e.g. while waiting for a stranger.
 - Safety: never share phone/address/password/money with strangers. No server stores chats; reports/blocks are stored on your device.
+
+## 🔐 Email/Password + Editable ID + Premium UI
+- **Sign up / Login** with email + password (Firebase Auth), show/hide password, forgot-password reset email, email verification.
+- **Gmail users can set a password** in Profile Edit, then log in with email+password too.
+- **Editable display name + custom ID** (`whatsnap-<your-id>`, 3–20 chars). Honest limit: without a database, a custom ID is reserved only while you're online; if someone else is using it, the app falls back to your default ID and tells you. Custom ID is remembered on that device/browser.
+- **Premium UI**: glass header, gradient cards/buttons, Nepali red/green accents.
+- **Call/voice reliability**: ICE restart on disconnect, PeerJS reconnect with backoff, visibility-change reconnect, 25s chat heartbeat, voice messages sent in 64 KB chunks and reassembled (large voice notes no longer fail as one giant packet).
+
+> ⚠️ One-time Firebase Console step for the owner: Authentication → Sign-in method → **Email/Password → Enable**. Until then email signup shows a clear in-app message. Gmail login already works.
+
+## 👥 Friends, Online/Offline, Profile Photo, Status/Story
+- Add friend by WhatsNep ID → friend request → Accept; friend list shows 🟢 online / offline + last seen, with 💬 chat / 📞 voice / 📹 video buttons.
+- Profile photo upload (compressed), status text, and 24-hour story (text + photo) visible to friends.
+- Login users: data syncs via **Cloud Firestore** (project `whatsnap-3e7e0`). Guests: local device only.
+- **One-time Firebase setup (admin):** Console → Firestore Database → Create database (production mode) → Rules → paste `firestore.rules` from this repo → Publish. Until then the app falls back to local friend list and shows a setup hint.
+
+## 📲 Install as App (PWA — Android + iPhone)
+WhatsNep is an installable PWA (`manifest.webmanifest` + `sw.js` + icons).
+- **Android (Chrome):** open the live link → tap **📲 Install App** (or browser menu ⋮ → *Install app*).
+- **iPhone (Safari):** open the live link → **Share ⬆️ → Add to Home Screen → Add**.
+Installed, it opens full-screen from the home screen with the Nepali logo. Calls still need both people online with the app open — no offline ringing/push.
