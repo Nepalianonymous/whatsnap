@@ -237,6 +237,33 @@ body.app-mode.view-profile.is-owner #adminCard{display:block}
 .notif{padding:11px;border-bottom:1px solid #ffffff12}.notif small{color:var(--muted);display:block}
 .statGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#0a1730;border:1px solid #805CFF44;border-radius:16px;padding:14px}.stat b{font-size:24px;color:#00E5FF;display:block}
 @media(max-width:520px){.gameGrid{grid-template-columns:1fr}.giftGrid{grid-template-columns:repeat(4,1fr)}}
+
+/* ===== WhatsNep Mig33-style classic social UI (original) ===== */
+body{font-family:Tahoma,Verdana,Arial,sans-serif;background:#04101f}
+#appHeader{background:linear-gradient(180deg,#0a4d8c,#062f5c 60%,#041f3d);border-bottom:2px solid #00c6ff;padding:8px 12px;box-shadow:0 2px 10px #000}
+#appHeader h1{font-size:21px;letter-spacing:.4px;text-shadow:0 1px 3px #000}
+.card{border-radius:8px;border:1px solid #1b5f9e;background:linear-gradient(180deg,#0b2748,#071a33);box-shadow:inset 0 1px 0 #ffffff22,0 4px 14px #000a;padding:12px}
+.viewTitle{font-size:17px;color:#7dd7ff;border-bottom:1px solid #1b5f9e;padding-bottom:7px;margin-bottom:9px}
+button{border-radius:6px;background:linear-gradient(180deg,#164a7d,#0a2c52);border:1px solid #2b7bbb;color:#eaf6ff}
+button.primary{background:linear-gradient(180deg,#ffb300,#f57c00);color:#231300;border-color:#ffd54a;font-weight:800}
+input,select{border-radius:6px;background:#04182e;border:1px solid #2b7bbb;color:#fff;padding:10px}
+#bottomNav{background:linear-gradient(180deg,#0a3a6b,#041f3d);border-top:2px solid #00c6ff;padding:4px 2px calc(4px + env(safe-area-inset-bottom))}
+#bottomNav button{border:none;background:none;border-radius:6px;color:#bfe6ff}
+#bottomNav button.active{background:linear-gradient(180deg,#ffb300,#f57c00);color:#231300;box-shadow:none}
+#migBar{display:none;align-items:center;gap:10px;background:linear-gradient(180deg,#0d3f73,#07284c);border-bottom:1px solid #2b7bbb;padding:7px 12px}
+body.app-mode #migBar{display:flex}body.app-mode.view-chat #migBar{display:none}
+#migBar img{width:44px;height:44px;border-radius:6px;border:2px solid #ffd54a;object-fit:cover;background:#fff}
+#migBar .migInfo{flex:1;min-width:0}#migBar .migInfo b{font-size:15px}
+.roleBadge{display:inline-block;background:linear-gradient(180deg,#ffe082,#ffb300);color:#3a2400;font-size:10px;font-weight:900;border-radius:4px;padding:2px 6px;margin-left:5px;vertical-align:2px}
+.roleBadge.admin{background:linear-gradient(180deg,#ff8a80,#d32f2f);color:#fff}.roleBadge.mod{background:linear-gradient(180deg,#82b1ff,#1565c0);color:#fff}.roleBadge.dmod{background:linear-gradient(180deg,#b9f6ca,#2e7d32);color:#fff}
+.lvlBar{height:8px;background:#02101f;border:1px solid #2b7bbb;border-radius:4px;overflow:hidden;margin-top:4px}.lvlBar i{display:block;height:100%;background:linear-gradient(90deg,#00e5ff,#76ff03,#ffd54a)}
+.room,.friend{border-radius:6px;background:linear-gradient(180deg,#0e2f55,#081f3a);border:1px solid #1b5f9e;border-left:5px solid #00c6ff;padding:9px 10px;margin:7px 0}
+.friend img{border-radius:6px;border:2px solid #2b7bbb}
+.msg{border-radius:8px}.chips button{border-radius:6px}
+body.app-mode.view-profile.is-staff #adminCard{display:block}
+#roleAssign{display:none}body.can-assign #roleAssign{display:block}
+.roleRow{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #ffffff18}.roleRow .ri{flex:1;min-width:0}.roleRow small{color:var(--muted);display:block;word-break:break-all}
+.roleRow select{padding:8px}.stat{border-radius:6px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -251,6 +278,7 @@ body.app-mode.view-profile.is-owner #adminCard{display:block}
   <div class="hTitle"><h1>Whats<span class="np">Nep</span> 🇳🇵</h1><p id="headerSub">Chats</p></div>
   <div id="status"><span class="dot" id="dot"></span><span id="statusText">Connecting…</span></div>
 </header>
+<div id="migBar"><img id="migAvatar" src="icon-192.png" alt=""><div class="migInfo"><b id="migName">WhatsNep</b><span id="migRole"></span><div class="lvlBar"><i id="migLvl" style="width:20%"></i></div><small id="migSub" style="color:#bfe6ff">Lv.1 · 🪙 0</small></div><div style="text-align:center">🟢<br><small>Online</small></div></div>
 
 <main>
   <section class="card" id="installCard" aria-label="Install WhatsNep" style="display:none">
@@ -405,9 +433,22 @@ body.app-mode.view-profile.is-owner #adminCard{display:block}
 
   <section class="card" id="adminCard" aria-label="Admin">
     <h2 class="viewTitle">👑 Admin Panel</h2>
-    <div class="hint">Owner matra — DJNeshan. Stats yo device + Firestore bata (login bhaye).</div>
+    <div class="hint">👑 Owner / CEO / MD — <b>djneshan</b> (sabai access). Admin / Mod / D-Mod lai pani yo panel dekhinchha. Login password Firebase ma safe chha — code ma kahile hudaina.</div>
+    <div id="myRoleLine" style="margin:8px 0"></div>
     <div class="statGrid" id="adminStats" style="margin-top:10px"></div>
     <div class="row" style="margin-top:10px"><button id="adminRefreshBtn">🔄 Refresh Stats</button><button id="adminAnnounceBtn">📣 Announcement Notification</button></div>
+    <div id="roleAssign">
+      <label style="margin-top:16px">🛡️ ROLE DINE — Admin / Mod / D-Mod banaunus (Owner/Admin matra)</label>
+      <div class="formGrid">
+        <input type="text" id="roleTarget" placeholder="User ko Email wa WhatsNep ID e.g. whatsnep-ram">
+        <div class="row"><select id="roleSelect" style="flex:1"><option value="admin">🔴 Admin</option><option value="mod">🔵 Mod</option><option value="dmod">🟢 D-Mod</option><option value="member">⚪ Member (role hataune)</option></select>
+        <button class="primary" id="roleSetBtn">✅ Role Set</button></div>
+        <div class="hint">Role Firestore ma save huncha (login bhaye sabai device ma) + yo device ma pani. Owner/CEO/MD role aru lai dina mildaina — tyo djneshan matra.</div>
+      </div>
+      <label style="margin-top:14px">👥 STAFF LIST</label><div id="roleList"></div>
+      <label style="margin-top:14px">🧑‍🤝‍🧑 USERS — role chhannera Set garnus</label>
+      <button id="roleUsersBtn" style="width:100%">🔄 User List Load garnus</button><div id="roleUsers"></div>
+    </div>
   </section>
 
   <section id="chatScreen" aria-label="Chat">
@@ -1406,6 +1447,85 @@ let lastReq=0;setInterval(()=>{const n=document.querySelectorAll("#requestList .
 renderRooms();renderNotifs();renderGifts();setCoins(coins);renderAdmin();
 if(!store("whatsnep-welcomed",false)){save("whatsnep-welcomed",true);
  notify("🇳🇵 WhatsNep ma swagat chha! +100 coins bonus. Powered by neshanrai.blogspot.com · Created by DJNeshan")}
+})();
+</script>
+
+<script>
+/* ===== WhatsNep Mig33-style + Owner/Admin/Mod/D-Mod roles (no hardcoded password) ===== */
+(function(){"use strict";const $=id=>document.getElementById(id);
+const store=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const esc=t=>String(t||"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast=t=>{if(window.__toast)window.__toast(t)};
+let db2=null;try{db2=firebase.firestore()}catch(e){}
+const OWNER_EMAIL="manoj09shrestha@gmail.com";
+const LABEL={owner:"👑 OWNER · CEO · MD",admin:"🔴 ADMIN",mod:"🔵 MOD",dmod:"🟢 D-MOD",member:"⚪ MEMBER"};
+let roles=store("whatsnep-roles",{}),myRole="member",rolesUnsub=null;
+function normKey(v){return String(v||"").trim().toLowerCase().replace(/^whatsnep-/,"whatsnap-")}
+function dispKey(k){return String(k||"").replace(/^whatsnap-/,"whatsnep-")}
+function me(){try{return (typeof currentUser!=="undefined")?currentUser:null}catch(e){return null}}
+function myKeys(){const u=me(),ks=[];if(u&&u.email)ks.push(normKey(u.email));
+ const id=normKey($("myId")?$("myId").value:"");if(id&&id!=="generating…")ks.push(id);return ks}
+function computeRole(){const u=me();
+ if(u&&(u.email||"").toLowerCase()===OWNER_EMAIL)return "owner";
+ for(const k of myKeys()){if(roles[k]&&roles[k].role)return roles[k].role}
+ return "member"}
+function badge(r){return r&&r!=="member"?`<span class="roleBadge ${r}">${LABEL[r]||r}</span>`:""}
+function refreshRoleUI(){myRole=computeRole();
+ const staff=["owner","admin","mod","dmod"].includes(myRole);
+ document.body.classList.toggle("is-staff",staff);
+ document.body.classList.toggle("is-owner",myRole==="owner");
+ document.body.classList.toggle("can-assign",["owner","admin"].includes(myRole));
+ const name=(typeof myDisplayName==="function")?myDisplayName():"Guest";
+ $("migName").textContent=myRole==="owner"?"djneshan":name;
+ $("migRole").innerHTML=badge(myRole);
+ const coins=store("whatsnep-coins",100),lvl=Math.max(1,Math.floor(coins/100)+1);
+ $("migSub").textContent="Lv."+lvl+" · 🪙 "+coins+" coins"+(me()?"":" · Guest");
+ $("migLvl").style.width=Math.min(100,(coins%100))+"%";
+ try{const ph=myPhoto();if(ph)$("migAvatar").src=ph}catch(e){}
+ $("myRoleLine").innerHTML="Mero role: "+(badge(myRole)||"<b>⚪ Member</b>")+(myRole==="owner"?" <b>djneshan — sabai access</b>":"");
+ renderRoleList()}
+function renderRoleList(){const el=$("roleList");if(!el)return;
+ const items=Object.values(roles).filter(r=>r.role&&r.role!=="member");
+ el.innerHTML=(myRole==="owner"?`<div class="roleRow"><div class="ri"><b>djneshan</b>${badge("owner")}<small>${OWNER_EMAIL}</small></div></div>`:"")
+  +(items.length?items.map(r=>`<div class="roleRow"><div class="ri"><b>${esc(dispKey(r.target))}</b>${badge(r.role)}<small>${esc(r.by||"")} · ${r.ts?new Date(r.ts).toLocaleDateString():""}</small></div><button data-unrole="${esc(r.target)}">Hataune</button></div>`).join("")
+  :'<p class="hint">Ahile staff chhaina — mathi bata Admin/Mod/D-Mod banaunus.</p>');
+ el.querySelectorAll("[data-unrole]").forEach(b=>b.onclick=()=>setRole(b.dataset.unrole,"member"))}
+async function setRole(targetRaw,role){if(!["owner","admin"].includes(myRole))return toast("⚠️ Role dine access Owner/Admin lai matra chha");
+ const target=normKey(targetRaw);if(!target)return toast("Email wa WhatsNep ID halnus");
+ if(target===OWNER_EMAIL)return toast("👑 djneshan Owner/CEO/MD ho — role change mildaina");
+ if(!["admin","mod","dmod","member"].includes(role))return toast("⚠️ Yo role dina mildaina");
+ const rec={target,role,by:(me()&&me().email)||"djneshan",ts:Date.now()};
+ if(role==="member")delete roles[target];else roles[target]=rec;
+ save("whatsnep-roles",roles);refreshRoleUI();
+ let cloud=false;
+ if(db2&&me()){try{const ref=db2.collection("roles").doc(target.replace(/\//g,"_"));
+   if(role==="member")await ref.delete();else await ref.set(rec);cloud=true}catch(e){}}
+ toast((role==="member"?"⚪ Role hatayo: ":"✅ "+LABEL[role]+" banayo: ")+dispKey(target)+(cloud?" (Firestore save)":" (yo device ma save — Firestore rules update bhaye cloud ma jancha)"));
+ if(window.__notify)window.__notify("🛡️ Role update: "+dispKey(target)+" → "+LABEL[role])}
+$("roleSetBtn").onclick=()=>{setRole($("roleTarget").value,$("roleSelect").value);$("roleTarget").value=""};
+$("roleUsersBtn").onclick=async()=>{const el=$("roleUsers");
+ if(!db2||!me()){el.innerHTML='<p class="hint">User list ko lagi login garnus.</p>';return}
+ el.innerHTML='<p class="hint">Load hudai chha…</p>';
+ try{const snap=await db2.collection("users").limit(100).get();const rows=[];
+  snap.forEach(d=>{const u=d.data();rows.push(u)});
+  el.innerHTML=rows.length?rows.map(u=>{const key=normKey(u.peerId||"");const cur=(roles[key]||{}).role||"member";
+   return `<div class="roleRow"><div class="ri"><b>${esc(u.name||dispKey(key))}</b>${badge(cur)}<small>${u.online?"🟢 Online":"⚪ Offline"} · ${esc(dispKey(key))}</small></div>
+   <select data-urole="${esc(key)}">${["member","dmod","mod","admin"].map(r=>`<option value="${r}"${r===cur?" selected":""}>${LABEL[r]}</option>`).join("")}</select>
+   <button data-uset="${esc(key)}">Set</button></div>`}).join("")
+   :'<p class="hint">User bhettiyena.</p>';
+  el.querySelectorAll("[data-uset]").forEach(b=>b.onclick=()=>{
+   const sel=el.querySelector(`[data-urole="${CSS.escape(b.dataset.uset)}"]`);
+   setRole(b.dataset.uset,sel?sel.value:"member")});
+ }catch(e){el.innerHTML='<p class="hint">⚠️ User list load bhayena — Firestore rules check garnus.</p>'}};
+function watchRoles(){if(rolesUnsub){try{rolesUnsub()}catch(e){}rolesUnsub=null}
+ if(!db2||!me()){refreshRoleUI();return}
+ rolesUnsub=db2.collection("roles").onSnapshot(snap=>{const cloud={};
+  snap.forEach(d=>{const r=d.data();if(r.target&&r.role)cloud[normKey(r.target)]=r});
+  roles=Object.assign({},roles,cloud);save("whatsnep-roles",roles);refreshRoleUI()},
+  ()=>refreshRoleUI())}
+if(typeof auth!=="undefined"&&auth)auth.onAuthStateChanged(()=>setTimeout(watchRoles,500));
+setInterval(refreshRoleUI,4000);refreshRoleUI();watchRoles();
 })();
 </script>
 </body>

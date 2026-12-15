@@ -18,6 +18,17 @@ service cloud.firestore {
         allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
       }
     }
+    match /roles/{rid} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.token.email == 'manoj09shrestha@gmail.com';
+      allow create, update: if request.auth != null
+        && exists(/databases/$(database)/documents/roles/$(request.auth.token.email))
+        && get(/databases/$(database)/documents/roles/$(request.auth.token.email)).data.role == 'admin'
+        && request.resource.data.role in ['admin', 'mod', 'dmod'];
+      allow delete: if request.auth != null
+        && exists(/databases/$(database)/documents/roles/$(request.auth.token.email))
+        && get(/databases/$(database)/documents/roles/$(request.auth.token.email)).data.role == 'admin';
+    }
     match /friendRequests/{rid} {
       allow read, delete: if request.auth != null && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
       allow create: if request.auth != null && request.resource.data.from == request.auth.uid;
