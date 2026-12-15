@@ -264,6 +264,27 @@ body.app-mode.view-profile.is-staff #adminCard{display:block}
 #roleAssign{display:none}body.can-assign #roleAssign{display:block}
 .roleRow{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #ffffff18}.roleRow .ri{flex:1;min-width:0}.roleRow small{color:var(--muted);display:block;word-break:break-all}
 .roleRow select{padding:8px}.stat{border-radius:6px}
+/* ===== Mig33 full system: members/moderation/gifts/XP ===== */
+#roomMembers{margin:10px 0;border:1px solid #1b5f9e;border-radius:6px;background:#061a33;padding:8px}
+#roomMembers .mh{color:#7dd7ff;font-weight:800;font-size:13px;margin-bottom:6px}
+.memberRow{display:flex;align-items:center;gap:6px;padding:5px 4px;border-bottom:1px solid #ffffff14;font-size:13px}
+.memberRow .mn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.memberRow button{padding:4px 7px;font-size:13px}
+.memberRow .mutedTag{color:#ffb74d;font-size:11px;font-weight:800}
+#roomGiftBar{margin:10px 0;border:1px solid #6a4a00;border-radius:6px;background:linear-gradient(180deg,#2a1e04,#171003);padding:8px}
+#roomGiftBar .gh{color:#ffd54a;font-weight:800;font-size:13px;margin-bottom:6px}
+#roomGiftBar select{width:100%;margin-bottom:7px;padding:8px}
+#roomGiftGrid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+#roomGiftGrid button{font-size:20px;padding:7px 2px}
+#roomGiftGrid small{display:block;font-size:9px;color:#ffd54a}
+@media(max-width:520px){#roomGiftGrid{grid-template-columns:repeat(4,1fr)}}
+.rmsg.gift{background:linear-gradient(135deg,#4a2c00,#7a4d00);border:1px solid #ffd54a;text-align:center}
+.rmsg.sys{background:#0a2c52;border:1px dashed #2b7bbb;text-align:center;font-size:13px}
+.giftBig{display:block;font-size:44px;line-height:1.15}
+.rmsgActs{float:right}.rmsgActs button{padding:1px 5px;font-size:12px;margin-left:4px}
+#xpCard{margin:10px 0;border:1px solid #2e7d32;border-radius:6px;background:linear-gradient(180deg,#0a2e12,#051a0a);padding:9px 11px;font-size:13px}
+#xpCard .lvlBar{margin-top:6px}
+#modNote{display:none;margin:8px 0;padding:8px 10px;border-radius:6px;background:#3a0d0d;border:1px solid #d32f2f;color:#ffcdd2;font-size:13px;font-weight:700}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1333,10 +1354,12 @@ const store=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){r
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const esc=t=>String(t||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const toast=t=>{if(window.__toast)window.__toast(t)};
+let db=null;try{db=firebase.firestore()}catch(e){}
 /* coins */
 let coins=store("whatsnep-coins",null);if(coins===null){coins=100;save("whatsnep-coins",coins)}
 function setCoins(n){coins=Math.max(0,n);save("whatsnep-coins",coins);$("coinBal").textContent=coins;$("coinBal2").textContent=coins;renderBoard()}
 function addCoins(n,why){setCoins(coins+n);if(why)notify("🪙 "+(n>=0?"+":"")+n+" coins — "+why)}
+window.__getCoins=()=>coins;window.__addCoins=addCoins;
 $("dailyBtn").onclick=()=>{const today=new Date().toDateString();
  if(store("whatsnep-daily","")===today)return toast("🎁 Aaja ko daily reward liyisaknu bhayo, bholi feri!");
  save("whatsnep-daily",today);addCoins(50,"Daily reward");toast("🎁 +50 coins daily reward!")};
@@ -1376,6 +1399,8 @@ function renderBoard(){const me=(typeof myDisplayName==="function")?myDisplayNam
 /* gifts */
 const gifts=[["🌹","Rose",10],["❤️","Heart",20],["🎂","Cake",50],["🚗","Car",200],["🏍️","Bike",150],["👑","Crown",500],["💎","Diamond",1000],["🇳🇵","Nepal Flag",30]];
 let giftHist=store("whatsnep-gifts",[]);
+window.__gifts=gifts;window.__giftHist=()=>giftHist;
+window.__recordGift=line=>{giftHist.unshift(line);save("whatsnep-gifts",giftHist);renderGifts()};
 $("giftGrid").innerHTML=gifts.map((g,i)=>`<button data-g="${i}">${g[0]}<small>${g[1]} · ${g[2]}🪙</small></button>`).join("");
 function renderGifts(){$("giftHistory").innerHTML=giftHist.length?giftHist.slice(0,10).map(h=>`<div>${esc(h)}</div>`).join(""):"Ahile samma gift chhaina."}
 $("giftGrid").querySelectorAll("button").forEach(b=>b.onclick=()=>{const g=gifts[+b.dataset.g],to=$("giftTo").value.trim();
@@ -1406,14 +1431,18 @@ function renderRooms(){const q=$("roomSearch").value.trim().toLowerCase();
 $("createRoomBtn").onclick=()=>{const name=$("newRoomName").value.trim();if(!name)return toast("Room naam halnus");
  const id="room-"+Date.now().toString(36);rooms.unshift({id,icon:"🏠",name,cat:$("newRoomCat").value.trim()||"Nepal Chat",desc:"Created by "+((typeof myDisplayName==="function")?myDisplayName():"me")});
  save("whatsnep-rooms",rooms);renderRooms();notify("🏠 Naya room banayo: "+name);toast("🏠 Room banayo!")};
-function roomMsg(m,me){const d=document.createElement("div");d.className="rmsg"+(me?" me":"");
- d.innerHTML=`<small>${esc(m.name||"Guest")}</small>${esc(m.text)}`;$("roomMsgs").appendChild(d);$("roomMsgs").scrollTop=1e9}
+function roomMsg(m,me,mid){const d=document.createElement("div");d.className="rmsg"+(me?" me":"")+(m.kind==="gift"?" gift":"")+(m.kind==="sys"?" sys":"");
+ const rb=(m.role&&m.role!=="member")?`<span class="roleBadge ${esc(m.role)}">${esc(m.role.toUpperCase())}</span>`:"";
+ const acts=(!me&&m.peerId)?`<span class="rmsgActs"><button data-pvt="${esc(m.peerId)}" data-pname="${esc(m.name||"")}" title="Private chat">💬</button><button data-pcall="${esc(m.peerId)}" title="Voice call">📞</button></span>`:"";
+ const del=(mid&&window.__canMod&&window.__canMod())?`<span class="rmsgActs"><button data-delmsg="${esc(mid)}" title="Message delete (staff)">🗑️</button></span>`:"";
+ d.innerHTML=`<small>${esc(m.name||"Guest")}${rb}${acts}${del}</small>${m.kind==="gift"?'<span class="giftBig">'+esc(m.gift||"🎁")+"</span>":""}${esc(m.text)}`;
+ $("roomMsgs").appendChild(d);$("roomMsgs").scrollTop=1e9}
 function joinRoom(r){if(!r)return;curRoom=r;$("roomChat").classList.add("show");$("roomTitle").textContent=(r.icon||"🏠")+" "+r.name;
  $("roomMsgs").innerHTML="";notify("🏠 Room join: "+r.name);
  if(roomUnsub){roomUnsub();roomUnsub=null}
  if(typeof currentUser!=="undefined"&&currentUser&&typeof db!=="undefined"&&db){
    roomUnsub=db.collection("rooms").doc(r.id).collection("messages").orderBy("ts").limitToLast(50)
-    .onSnapshot(snap=>{$("roomMsgs").innerHTML="";snap.forEach(doc=>{const m=doc.data();roomMsg(m,m.uid===currentUser.uid)})},
+    .onSnapshot(snap=>{$("roomMsgs").innerHTML="";snap.forEach(doc=>{const m=doc.data();roomMsg(m,m.uid===currentUser.uid,doc.id)})},
      ()=>{roomMsg({name:"WhatsNep",text:"Room live sync ko lagi Firestore rules update chahinchha — local mode ma chha."})});
  }else{const local=store("whatsnep-room-"+r.id,[]);local.forEach(m=>roomMsg(m,m.me));
    if(!local.length)roomMsg({name:"WhatsNep",text:"Swagat chha "+r.name+" ma! 🇳🇵 Login gare message sabai le dekhchhan."})}
@@ -1422,7 +1451,7 @@ $("leaveRoomBtn").onclick=()=>{curRoom=null;if(roomUnsub)roomUnsub();roomUnsub=n
 async function sendRoom(){const text=$("roomInput").value.trim();if(!text||!curRoom)return;$("roomInput").value="";
  const name=(typeof myDisplayName==="function")?myDisplayName():"Guest";
  if(typeof currentUser!=="undefined"&&currentUser&&typeof db!=="undefined"&&db){
-   try{await db.collection("rooms").doc(curRoom.id).collection("messages").add({text,name,uid:currentUser.uid,ts:Date.now()});return}catch(e){}}
+   try{await db.collection("rooms").doc(curRoom.id).collection("messages").add({text,name,uid:currentUser.uid,peerId:normId($("myId").value),role:window.__myRole||"member",kind:"text",ts:Date.now()});return}catch(e){}}
  const local=store("whatsnep-room-"+curRoom.id,[]);local.push({text,name,me:true});save("whatsnep-room-"+curRoom.id,local.slice(-50));
  roomMsg({text,name},true)}
 $("roomSendBtn").onclick=sendRoom;
@@ -1471,7 +1500,7 @@ function computeRole(){const u=me();
  for(const k of myKeys()){if(roles[k]&&roles[k].role)return roles[k].role}
  return "member"}
 function badge(r){return r&&r!=="member"?`<span class="roleBadge ${r}">${LABEL[r]||r}</span>`:""}
-function refreshRoleUI(){myRole=computeRole();
+function refreshRoleUI(){myRole=computeRole();window.__myRole=myRole;
  const staff=["owner","admin","mod","dmod"].includes(myRole);
  document.body.classList.toggle("is-staff",staff);
  document.body.classList.toggle("is-owner",myRole==="owner");
@@ -1479,9 +1508,11 @@ function refreshRoleUI(){myRole=computeRole();
  const name=(typeof myDisplayName==="function")?myDisplayName():"Guest";
  $("migName").textContent=myRole==="owner"?"djneshan":name;
  $("migRole").innerHTML=badge(myRole);
- const coins=store("whatsnep-coins",100),lvl=Math.max(1,Math.floor(coins/100)+1);
- $("migSub").textContent="Lv."+lvl+" · 🪙 "+coins+" coins"+(me()?"":" · Guest");
- $("migLvl").style.width=Math.min(100,(coins%100))+"%";
+ const coins=store("whatsnep-coins",100);
+ const xi=(typeof window.__xpInfo==="function")?window.__xpInfo():null;
+ const lvl=xi?xi.level:Math.max(1,Math.floor(coins/100)+1);
+ $("migSub").textContent="Lv."+lvl+(xi?" · ⭐ "+xi.xp+" XP":"")+" · 🪙 "+coins+" coins"+(me()?"":" · Guest");
+ $("migLvl").style.width=(xi?xi.pct:Math.min(100,(coins%100)))+"%";
  try{const ph=myPhoto();if(ph)$("migAvatar").src=ph}catch(e){}
  $("myRoleLine").innerHTML="Mero role: "+(badge(myRole)||"<b>⚪ Member</b>")+(myRole==="owner"?" <b>djneshan — sabai access</b>":"");
  renderRoleList()}
@@ -1526,6 +1557,290 @@ function watchRoles(){if(rolesUnsub){try{rolesUnsub()}catch(e){}rolesUnsub=null}
   ()=>refreshRoleUI())}
 if(typeof auth!=="undefined"&&auth)auth.onAuthStateChanged(()=>setTimeout(watchRoles,500));
 setInterval(refreshRoleUI,4000);refreshRoleUI();watchRoles();
+})();
+</script>
+<script>
+/* ===== WhatsNep FULL Mig33 system: room moderation (kick/ban/mute), level/XP,
+   gifts in rooms, private chat from room. Additive — login/call/friends untouched.
+   Moderation/members/gift-sync need login (Firestore); guest = local device only. ===== */
+(function(){"use strict";const $=id=>document.getElementById(id);
+const store=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const esc=t=>String(t||"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast=t=>{if(window.__toast)window.__toast(t)};
+const notify=t=>{if(window.__notify)window.__notify(t)};
+let db=null;try{db=firebase.firestore()}catch(e){}
+const me=()=>{try{return (typeof currentUser!=="undefined")?currentUser:null}catch(e){return null}};
+const myName=()=>(typeof myDisplayName==="function")?myDisplayName():"Guest";
+const myPeer=()=>normId($("myId")?$("myId").value:"");
+const RANK={owner:5,admin:4,mod:3,dmod:2,member:1};
+const myRank=()=>RANK[window.__myRole||"member"]||1;
+window.__canMod=()=>myRank()>=2;
+
+/* ---------- ⭐ Level / XP ---------- */
+let xpState=store("whatsnep-xp",{xp:0,joins:{},lastMsg:0,lastPvt:0,loginDay:""});
+function xpInfo(){const xp=xpState.xp||0,lvl=Math.floor(Math.sqrt(xp/100))+1;
+ const cur=100*(lvl-1)*(lvl-1),next=100*lvl*lvl;
+ return {xp,level:lvl,pct:Math.min(100,Math.round((xp-cur)/(next-cur)*100)),toNext:next-xp};}
+window.__xpInfo=xpInfo;
+let xpSyncT=null;
+function syncXP(){const u=me();if(!u||!db)return;clearTimeout(xpSyncT);
+ xpSyncT=setTimeout(()=>{const i=xpInfo();
+  db.collection("users").doc(u.uid).set({xp:i.xp,level:i.level},{merge:true}).catch(()=>{})},4000);}
+function renderXP(){const el=$("xpCard");if(!el)return;const i=xpInfo();
+ el.innerHTML="⭐ <b>Level "+i.level+"</b> · "+i.xp+" XP · next level lai "+i.toNext+" XP baki"+
+  '<div class="lvlBar"><i style="width:'+i.pct+'%"></i></div>'+
+  '<small style="color:#bfe6ff">XP paune: room message +5 · private chat +3 · game +10 · gift +15 · room join +10 · daily login +25</small>';}
+function addXP(n,why){if(!n)return;const before=xpInfo().level;
+ xpState.xp=(xpState.xp||0)+n;save("whatsnep-xp",xpState);renderXP();syncXP();
+ const after=xpInfo().level;
+ if(after>before){const bonus=20*after;
+  if(window.__addCoins)window.__addCoins(bonus,"Level "+after+" bonus");
+  toast("🎉 LEVEL UP! Level "+after+" pugnu bhayo! +"+bonus+" coins bonus ⭐");
+  notify("⭐ Level up! Level "+after+" · +"+bonus+" coins bonus");}}
+window.__addXP=addXP;
+/* XP card in Games view */
+(function(){const g=$("gamesCard");if(!g||$("xpCard"))return;
+ const d=document.createElement("div");d.id="xpCard";g.appendChild(d);renderXP();})();
+/* XP hooks (capture: read inputs before existing handlers clear them) */
+document.addEventListener("click",e=>{
+ const t=e.target.closest?e.target.closest("button"):null;if(!t)return;
+ const now=Date.now();
+ if(t.id==="roomSendBtn"&&$("roomInput").value.trim()&&now-(xpState.lastMsg||0)>8000&&!(typeof mutedLeft==="function"&&mutedLeft()>0)){
+   xpState.lastMsg=now;save("whatsnep-xp",xpState);addXP(5,"room message");}
+ else if(t.id==="sendBtn"&&$("textInput").value.trim()&&now-(xpState.lastPvt||0)>8000){
+   xpState.lastPvt=now;save("whatsnep-xp",xpState);addXP(3,"private chat");}
+ else if(["diceBtn","guessBtn","quizBtn"].includes(t.id))addXP(10,"game");
+ else if(t.id==="dailyBtn"&&store("whatsnep-daily","")!==new Date().toDateString())addXP(20,"daily reward");
+ else if(t.closest&&t.closest("#giftGrid")&&$("giftTo").value.trim())addXP(15,"gift");
+},true);
+$("textInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&$("textInput").value.trim()&&Date.now()-(xpState.lastPvt||0)>8000){
+  xpState.lastPvt=Date.now();save("whatsnep-xp",xpState);addXP(3,"private chat");}},true);
+setInterval(renderXP,5000);
+
+/* ---------- 🏠 Room session: members + moderation + gifts ---------- */
+let curRoom=null,members=[],modDocs={},rolesMap={},unsubs=[],presenceT=null;
+let modCache=store("whatsnep-modcache",{});
+function myMod(roomId){return modCache[roomId]||null}
+function gateMsg(roomId){const m=myMod(roomId);if(!m)return "";
+ if(m.action==="ban")return "🚫 Tapai yo room bata BAN hunuhuncha — join garna mildaina.";
+ if(m.action==="kick"&&m.until>Date.now())
+  return "👢 Kick bhayeko chha — "+Math.ceil((m.until-Date.now())/1000)+" sec pachi join garnus.";
+ return "";}
+function mutedLeft(){if(!curRoom)return 0;const m=myMod(curRoom.id);
+ return (m&&m.action==="mute"&&m.until>Date.now())?m.until-Date.now():0;}
+
+/* join gate + session start (capture runs before the existing Join handler) */
+document.addEventListener("click",e=>{
+ const b=e.target.closest?e.target.closest("[data-room]"):null;if(!b)return;
+ const id=b.dataset.room,blocked=gateMsg(id);
+ if(blocked){e.stopPropagation();e.preventDefault();toast(blocked);notify(blocked);return;}
+ const row=b.closest(".room"),name=row?row.querySelector("b").textContent:id;
+ if(curRoom&&curRoom.id!==id)endRoomSession();
+ curRoom={id,name};
+ const today=new Date().toDateString();
+ if(xpState.joins[id]!==today){xpState.joins[id]=today;save("whatsnep-xp",xpState);
+  setTimeout(()=>addXP(10,"room join"),600);}
+ setTimeout(startRoomSession,350);
+},true);
+$("leaveRoomBtn").addEventListener("click",()=>{endRoomSession();curRoom=null;});
+/* mute gate on send */
+document.addEventListener("click",e=>{
+ if(e.target.closest&&e.target.closest("#roomSendBtn")&&mutedLeft()>0){
+  e.stopPropagation();e.preventDefault();
+  toast("🔇 Mute ma hunuhuncha — "+Math.ceil(mutedLeft()/60000)+" min baki chha.");}},true);
+$("roomInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&mutedLeft()>0){e.stopPropagation();e.preventDefault();
+  toast("🔇 Mute ma hunuhuncha — "+Math.ceil(mutedLeft()/60000)+" min baki chha.");}},true);
+
+function ensureRoomUI(){
+ if(!$("roomMembers")){
+  const m=document.createElement("div");m.id="roomMembers";
+  $("roomChat").insertBefore(m,$("roomMsgs"));
+  const note=document.createElement("div");note.id="modNote";
+  $("roomChat").insertBefore(note,$("roomMsgs"));
+  const g=document.createElement("div");g.id="roomGiftBar";
+  g.innerHTML='<div class="gh">🎁 Room ma Gift pathaunus</div>'+
+   '<select id="roomGiftTo"><option value="">🎁 Room sabai lai</option></select>'+
+   '<div id="roomGiftGrid"></div>';
+  $("roomChat").insertBefore(g,$("roomMsgs").nextSibling);
+  const gifts=window.__gifts||[];
+  $("roomGiftGrid").innerHTML=gifts.map((x,i)=>
+   `<button data-rgift="${i}">${x[0]}<small>${esc(x[1])} · ${x[2]}🪙</small></button>`).join("");
+  $("roomGiftGrid").querySelectorAll("[data-rgift]").forEach(b=>
+   b.onclick=()=>sendRoomGift(+b.dataset.rgift));
+ }}
+function endRoomSession(){
+ unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];clearInterval(presenceT);
+ const u=me();
+ if(u&&db&&curRoom)db.collection("rooms").doc(curRoom.id).collection("members")
+  .doc(u.uid).set({online:false,lastSeen:Date.now()},{merge:true}).catch(()=>{});
+ members=[];modDocs={};}
+function startRoomSession(){
+ if(!curRoom)return;ensureRoomUI();endRoomSessionKeep();
+ const u=me();
+ if(!u||!db){members=[{uid:"guest",name:myName(),peerId:myPeer(),role:window.__myRole||"member",online:true,ts:Date.now()}];
+  renderMembers();updateModNote();return;}
+ const roomRef=db.collection("rooms").doc(curRoom.id);
+ const writePresence=()=>roomRef.collection("members").doc(u.uid).set(
+  {uid:u.uid,name:myName(),peerId:myPeer(),role:window.__myRole||"member",
+   online:true,ts:Date.now(),lastSeen:Date.now()},{merge:true}).catch(()=>{});
+ writePresence();presenceT=setInterval(writePresence,30000);
+ unsubs.push(roomRef.collection("members").onSnapshot(snap=>{
+  members=[];snap.forEach(d=>members.push(d.data()));renderMembers();},()=>{}));
+ unsubs.push(roomRef.collection("mod").onSnapshot(snap=>{
+  modDocs={};snap.forEach(d=>{modDocs[d.id]=d.data()});renderMembers();},()=>{}));
+ unsubs.push(roomRef.collection("mod").doc(u.uid).onSnapshot(doc=>{
+  const m=doc.exists?doc.data():null;
+  if(m)modCache[curRoom.id]={action:m.action,until:m.until||0,byName:m.byName||""};
+  else delete modCache[curRoom.id];
+  save("whatsnep-modcache",modCache);updateModNote();
+  const blocked=gateMsg(curRoom.id);
+  if(blocked){toast(blocked);notify(blocked);$("leaveRoomBtn").click();}
+ },()=>{}));
+ unsubs.push(db.collection("roles").onSnapshot(snap=>{
+  rolesMap={};snap.forEach(d=>{const r=d.data();if(r.target)rolesMap[String(r.target).toLowerCase()]=r.role});
+  renderMembers();},()=>{}));
+ renderMembers();updateModNote();}
+function endRoomSessionKeep(){ /* clear listeners without touching curRoom */
+ unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];clearInterval(presenceT);}
+function updateModNote(){const el=$("modNote");if(!el)return;const left=mutedLeft();
+ if(left>0){el.style.display="block";
+  el.textContent="🔇 Tapai MUTE ma hunuhuncha — "+Math.ceil(left/60000)+" min baki. Message pathauna mildaina.";}
+ else el.style.display="none";}
+setInterval(updateModNote,15000);
+
+function memberRole(m){
+ if(m.role==="owner")return "owner";
+ const byPeer=rolesMap[String(m.peerId||"").toLowerCase()];
+ return byPeer||m.role||"member";}
+function renderMembers(){const el=$("roomMembers");if(!el||!curRoom)return;
+ const now=Date.now(),u=me();
+ const list=members.filter(m=>m.online&&now-(m.ts||0)<90000)
+  .sort((a,b)=>(RANK[memberRole(b)]||1)-(RANK[memberRole(a)]||1));
+ const sel=$("roomGiftTo"),prev=sel?sel.value:"";
+ if(sel)sel.innerHTML='<option value="">🎁 Room sabai lai</option>'+list
+  .filter(m=>!u||m.uid!==u.uid)
+  .map(m=>`<option value="${esc(m.uid)}|${esc(m.name||"")}">${esc(m.name||"Member")} lai</option>`).join("");
+ if(sel&&prev)sel.value=prev;
+ el.innerHTML='<div class="mh">👥 Room Members ('+list.length+' online)'+
+  (u?"":" · Login gare live member + moderation chalchha")+'</div>'+
+  (list.length?list.map(m=>{
+   const role=memberRole(m),isMe=u&&m.uid===u.uid;
+   const mod=modDocs[m.uid]||{};
+   const muted=mod.action==="mute"&&mod.until>now,banned=mod.action==="ban";
+   const canAct=!isMe&&myRank()>=2&&myRank()>(RANK[role]||1);
+   let btns="";
+   if(!isMe&&m.peerId)btns+=`<button data-mpvt="${esc(m.peerId)}" data-pname="${esc(m.name||"")}" title="Private chat">💬</button>`+
+    `<button data-mcall="${esc(m.peerId)}" title="Voice call">📞</button>`+
+    `<button data-mfriend="${esc(m.peerId)}" title="Friend add">➕</button>`;
+   if(canAct){
+    btns+=muted?`<button data-mod="none" data-uid="${esc(m.uid)}" data-name="${esc(m.name||"")}" title="Unmute">🔊</button>`
+      :`<button data-mod="mute" data-uid="${esc(m.uid)}" data-name="${esc(m.name||"")}" title="Mute 10 min">🔇</button>`;
+    if(myRank()>=3)btns+=`<button data-mod="kick" data-uid="${esc(m.uid)}" data-name="${esc(m.name||"")}" title="Kick">👢</button>`;
+    if(myRank()>=4)btns+=banned
+      ?`<button data-mod="none" data-uid="${esc(m.uid)}" data-name="${esc(m.name||"")}" title="Unban">✅</button>`
+      :`<button data-mod="ban" data-uid="${esc(m.uid)}" data-name="${esc(m.name||"")}" title="Ban">🚫</button>`;}
+   return `<div class="memberRow"><span>🟢</span><span class="mn"><b>${esc(m.name||"Member")}</b>`+
+    (role!=="member"?`<span class="roleBadge ${esc(role)}">${esc(role.toUpperCase())}</span>`:"")+
+    (isMe?' <small>(ma)</small>':"")+
+    (muted?' <span class="mutedTag">🔇 muted</span>':"")+
+    (banned?' <span class="mutedTag">🚫 banned</span>':"")+
+    `</span>${btns}</div>`;}).join("")
+   :'<p class="hint">Ahile member dekhiyena — login garera join garnus.</p>');
+ el.querySelectorAll("[data-mod]").forEach(b=>b.onclick=()=>
+  modAction(b.dataset.uid,b.dataset.name,b.dataset.mod));
+ el.querySelectorAll("[data-mpvt]").forEach(b=>b.onclick=()=>privateChat(b.dataset.mpvt,b.dataset.pname,false));
+ el.querySelectorAll("[data-mcall]").forEach(b=>b.onclick=()=>privateChat(b.dataset.mcall,"",true));
+ el.querySelectorAll("[data-mfriend]").forEach(b=>b.onclick=()=>addFriendFromRoom(b.dataset.mfriend));}
+
+async function roomSys(text){const u=me();if(!curRoom)return;
+ if(u&&db){try{await db.collection("rooms").doc(curRoom.id).collection("messages").add(
+  {text,name:"WhatsNep",uid:u.uid,kind:"sys",ts:Date.now()});return}catch(e){}}
+ const d=document.createElement("div");d.className="rmsg sys";d.textContent=text;
+ $("roomMsgs").appendChild(d);$("roomMsgs").scrollTop=1e9;}
+async function modAction(uid,name,action){
+ const u=me();
+ if(!u||!db)return toast("⚠️ Moderation ko lagi login garnus.");
+ if(!curRoom)return;
+ const until=action==="mute"?Date.now()+10*60000:action==="kick"?Date.now()+60000:0;
+ const label={mute:"🔇 10 min MUTE",kick:"👢 KICK",ban:"🚫 BAN",none:"✅ sajaya hatayo"}[action];
+ try{
+  await db.collection("rooms").doc(curRoom.id).collection("mod").doc(uid).set(
+   {action,until,by:u.uid,byName:myName(),name:name||"",ts:Date.now()});
+  toast(label+": "+(name||uid));
+  notify("🛡️ Room moderation: "+(name||uid)+" → "+label+" ("+curRoom.name+")");
+  roomSys("🛡️ "+myName()+" le "+(name||"member")+" lai "+label+" garyo.");
+ }catch(e){toast("⚠️ Moderation save bhayena — Firestore rules update chahinchha (staff email role).");}}
+
+/* ---------- 🎁 Gifts in room ---------- */
+async function sendRoomGift(i){
+ const gifts=window.__gifts||[],g=gifts[i];if(!g||!curRoom)return;
+ const coins=window.__getCoins?window.__getCoins():0;
+ if(coins<g[2])return toast("🪙 Coins pugena! Games/Daily Reward bata kamaunus.");
+ const sel=$("roomGiftTo").value,toName=sel?sel.split("|")[1]:"room sabai";
+ const text="🎁 "+myName()+" le "+toName+" lai "+g[0]+" "+g[1]+" gift diyo! ("+g[2]+"🪙)";
+ if(window.__addCoins)window.__addCoins(-g[2]);
+ const line=g[0]+" "+g[1]+" ("+g[2]+"🪙) → "+toName+" · "+curRoom.name+" · "+new Date().toLocaleString();
+ if(window.__recordGift)window.__recordGift(line);
+ notify("🎁 Room gift: "+line);toast("🎁 "+g[1]+" gift pathaiyo!");addXP(15,"room gift");
+ const u=me();
+ if(u&&db){try{await db.collection("rooms").doc(curRoom.id).collection("messages").add(
+   {text,name:myName(),uid:u.uid,peerId:myPeer(),role:window.__myRole||"member",
+    kind:"gift",gift:g[0],ts:Date.now()});return}catch(e){}}
+ const local=store("whatsnep-room-"+curRoom.id,[]);
+ local.push({text,name:myName(),me:true,kind:"gift",gift:g[0]});
+ save("whatsnep-room-"+curRoom.id,local.slice(-50));
+ const d=document.createElement("div");d.className="rmsg me gift";
+ d.innerHTML="<small>"+esc(myName())+'</small><span class="giftBig">'+esc(g[0])+"</span>"+esc(text);
+ $("roomMsgs").appendChild(d);$("roomMsgs").scrollTop=1e9;}
+
+/* ---------- 💬 Private chat / call / friend from room ---------- */
+function privateChat(peerId,name,call){
+ if(!peerId)return toast("⚠️ Yo member ko ID chhaina.");
+ if(peerId===myPeer())return toast("Yo tapai kai ID ho 😄");
+ $("friendId").value=dispId(peerId);
+ if(call){$("callBtn").click();}
+ else{$("connectBtn").click();if(window.__openChat)window.__openChat(name||dispId(peerId));}
+ toast((call?"📞 Calling ":"💬 Private chat: ")+(name||dispId(peerId)));}
+function addFriendFromRoom(peerId){
+ if(!peerId||peerId===myPeer())return;
+ $("addFriendId").value=dispId(peerId);$("addFriendBtn").click();}
+document.addEventListener("click",e=>{
+ const p=e.target.closest?e.target.closest("[data-pvt]"):null;
+ if(p){privateChat(p.dataset.pvt,p.dataset.pname,false);return;}
+ const c=e.target.closest?e.target.closest("[data-pcall]"):null;
+ if(c){privateChat(c.dataset.pcall,"",true);return;}
+ const del=e.target.closest?e.target.closest("[data-delmsg]"):null;
+ if(del&&curRoom&&db&&me()){
+  if(myRank()<2)return toast("⚠️ Message delete staff lai matra.");
+  db.collection("rooms").doc(curRoom.id).collection("messages").doc(del.dataset.delmsg)
+   .delete().then(()=>toast("🗑️ Message delete bhayo."))
+   .catch(()=>toast("⚠️ Delete bhayena — Firestore rules update chahinchha."));}
+});
+
+/* ---------- login: XP cloud load, daily XP, mod prefetch ---------- */
+if(typeof auth!=="undefined"&&auth)auth.onAuthStateChanged(async u=>{
+ if(!u||!db)return;
+ try{const doc=await db.collection("users").doc(u.uid).get();
+  const cloud=doc.exists?(doc.data().xp||0):0;
+  if(cloud>(xpState.xp||0)){xpState.xp=cloud;save("whatsnep-xp",xpState);renderXP();}
+ }catch(e){}
+ const today=new Date().toDateString();
+ if(xpState.loginDay!==today){xpState.loginDay=today;save("whatsnep-xp",xpState);
+  setTimeout(()=>addXP(25,"daily login"),1200);}
+ try{const rooms=store("whatsnep-rooms",[]);
+  for(const r of rooms.slice(0,15)){
+   const d=await db.collection("rooms").doc(r.id).collection("mod").doc(u.uid).get();
+   if(d.exists){const m=d.data();
+    modCache[r.id]={action:m.action,until:m.until||0,byName:m.byName||""};}
+   else delete modCache[r.id];}
+  save("whatsnep-modcache",modCache);
+ }catch(e){}
+ if(curRoom)startRoomSession();
+});
+renderXP();
 })();
 </script>
 </body>

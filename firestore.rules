@@ -1,6 +1,30 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email == 'manoj09shrestha@gmail.com';
+    }
+    function roleOf() {
+      return (request.auth != null
+        && exists(/databases/$(database)/documents/roles/$(request.auth.token.email)))
+        ? get(/databases/$(database)/documents/roles/$(request.auth.token.email)).data.role
+        : 'member';
+    }
+    function isStaff() {
+      return isOwner() || roleOf() in ['admin', 'mod', 'dmod'];
+    }
+    function isAdmin() {
+      return isOwner() || roleOf() == 'admin';
+    }
+    function isMutedOrBanned(roomId) {
+      let p = /databases/$(database)/documents/rooms/$(roomId)/mod/$(request.auth.uid);
+      return exists(p) && (
+        get(p).data.action == 'ban'
+        || ((get(p).data.action == 'mute' || get(p).data.action == 'kick')
+            && get(p).data.until > request.time.toMillis())
+      );
+    }
     match /users/{uid} {
       allow read: if request.auth != null;
       allow write: if request.auth != null && request.auth.uid == uid;
@@ -14,8 +38,26 @@ service cloud.firestore {
       allow create: if request.auth != null;
       match /messages/{mid} {
         allow read: if request.auth != null;
-        allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
-        allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+        allow create: if request.auth != null
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.get('role', 'member') == (isOwner() ? 'owner' : roleOf())
+          && !isMutedOrBanned(roomId);
+        allow delete: if request.auth != null
+          && (resource.data.uid == request.auth.uid || isStaff());
+      }
+      match /members/{uid} {
+        allow read: if request.auth != null;
+        allow write: if request.auth != null && request.auth.uid == uid
+          && request.resource.data.get('role', 'member') == (isOwner() ? 'owner' : roleOf());
+      }
+      match /mod/{uid} {
+        allow read: if request.auth != null;
+        // Staff (role assigned by email) can mute/kick/unmute; ban/unban is Admin/Owner only.
+        allow create, update: if isStaff() && uid != request.auth.uid
+          && (request.resource.data.action in ['mute', 'kick', 'none'] || isAdmin())
+          && (!exists(/databases/$(database)/documents/rooms/$(roomId)/mod/$(uid))
+              || resource.data.action != 'ban' || isAdmin());
+        allow delete: if isAdmin();
       }
     }
     match /roles/{rid} {

@@ -98,3 +98,11 @@ Installed, it opens full-screen from the home screen with the Nepali logo. Calls
 - Branding: **Powered by neshanrai.blogspot.com · Created by DJNeshan**
 
 > Firestore: publish updated `firestore.rules` (rooms/messages) in Firebase Console for live room chat across users.
+
+## 🏠 Full Mig33 System — Room Moderation · Level/XP · Room Gifts · Private Chat
+- **👥 Room members**: login users ko live member list (online, role badge) harek room ma.
+- **🛡️ Moderation wired**: D-Mod+ le 🔇 Mute 10 min, Mod+ le 👢 Kick (1 min rejoin block), Admin/Owner le 🚫 Ban / ✅ Unban, staff le message 🗑️ delete. Sajaya paune user ko app ma turuntai lagu huncha (mute ma message pathauna mildaina, kick/ban ma room bata bahira + rejoin block) ra Firestore rules le pani muted/banned user ko message rokchha. Staff role **email bata** assign gare cloud moderation power chalchha.
+- **⭐ Level/XP**: room message +5, private chat +3, game +10, gift +15, room join +10/day, daily login +25. Level up ma coin bonus. XP profile bar + Games ma dekhinchha, login bhaye Firestore ma sync huncha.
+- **🎁 Gifts in rooms**: room bhitrai member chhanera wa room sabai lai gift — thulo gift animation message sabai le dekhchhan, coins katinchha.
+- **💬 Private chat from room**: member list wa message batai 💬 private chat, 📞 voice call, ➕ friend add.
+- Guest mode: local device matra (live member/moderation/gift-sync ko lagi login chahinchha). Coins/XP local wallet + XP cloud sync; real paisa hoina.
