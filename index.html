@@ -116,6 +116,99 @@ input:focus{outline:2px solid #00a88488}
 #storyView{display:none;position:fixed;inset:0;background:#000e;z-index:11;align-items:center;justify-content:center}
 #storyView.show{display:flex}.storyBox{background:var(--panel);border-radius:20px;padding:22px;width:min(380px,94vw);text-align:center}
 .storyBox img{max-width:100%;max-height:55dvh;border-radius:14px}
+
+/* ===== Messenger-style redesign v3: login first, friend-list main ===== */
+:root{--bg:#000;--panel:#14181d;--panel2:#242a31;--text:#f5f7fa;--muted:#9aa7b1;--grad:linear-gradient(135deg,#00c6ff,#0078ff 55%,#a033ff);--bubble-me:#0078ff;--bubble-them:#2a3138}
+body{background:radial-gradient(800px 420px at 15% -10%,#0078ff33,transparent),radial-gradient(700px 420px at 110% 0,#dc143c2e,transparent),#000}
+main{overflow-y:auto;padding-bottom:14px}
+.viewTitle{font-size:26px;font-weight:800;margin:2px 0 10px;letter-spacing:-.4px}
+.np{color:#ff3355}
+/* splash */
+#splash{position:fixed;inset:0;background:#000;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .35s}
+#splash img{width:118px;height:118px;border-radius:30px;box-shadow:0 18px 50px #0078ff55}
+#splash h1{font-size:34px}#splash p{color:var(--muted)}
+#splash.hide{opacity:0;pointer-events:none}
+/* toast */
+#toast{position:fixed;left:50%;bottom:86px;transform:translate(-50%,16px);background:#1d242ce8;color:#fff;padding:11px 16px;border-radius:22px;font-size:14px;max-width:92vw;text-align:center;opacity:0;pointer-events:none;transition:.25s;z-index:40;box-shadow:0 10px 30px #000a}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+/* header (Messenger) */
+#appHeader{background:#0b0e12e8;border-bottom:1px solid #ffffff12;padding:10px 14px}
+#headerAvatarBtn{background:none;padding:0;border-radius:50%}
+#headerAvatar{width:44px;height:44px;border-radius:50%;object-fit:cover;display:block;border:2px solid #25d366}
+.hTitle{flex:1;min-width:0}.hTitle h1{font-size:21px}.hTitle p{font-size:12px;color:var(--muted)}
+/* bottom nav */
+#bottomNav{display:flex;background:#0b0e12f2;backdrop-filter:blur(16px);border-top:1px solid #ffffff14;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:6}
+#bottomNav button{flex:1;background:none;color:var(--muted);font-size:12px;font-weight:600;border-radius:16px;padding:7px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}
+#bottomNav button span{font-size:21px;line-height:1}
+#bottomNav button.active{color:#fff;background:#ffffff14}
+/* cards / rows */
+.card{border-radius:22px;background:#14181df2}
+button.primary{background:var(--grad);box-shadow:0 8px 22px #0078ff44}
+.authTabs button.active{background:var(--grad)}
+input[type=text],input[type=email],input[type=password]{border-radius:22px;background:#1d232a;border-color:#ffffff14;padding:13px 16px}
+.friend{padding:11px 4px;border-bottom:1px solid #ffffff0d;border-radius:16px}
+.friend:active{background:#ffffff10}
+.friend img{width:56px;height:56px}
+.friend b{font-size:16px}
+.friend>button{border-radius:50%;width:42px;height:42px;padding:0;font-size:17px;flex:none}
+#storyStrip{padding:10px 2px 4px}
+.storyItem img{width:58px;height:58px;border:3px solid transparent;background:linear-gradient(#14181d,#14181d) padding-box,var(--grad) border-box}
+/* chat screen */
+#chatScreen{display:none;flex-direction:column;height:100%;min-height:0}
+#chatHead{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0b0e12e8;border-bottom:1px solid #ffffff12}
+#backBtn{background:none;font-size:34px;line-height:1;padding:0 6px;color:#fff}
+#chatAvatar{width:42px;height:42px;border-radius:50%;object-fit:cover}
+.chInfo{flex:1;min-width:0}.chInfo b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chInfo small{color:var(--muted)}
+#chatHead>button:not(#backBtn){background:none;font-size:21px;padding:8px}
+#chat{background:transparent;padding:14px}
+.msg{border-radius:20px;padding:10px 14px}
+.msg.me{background:var(--grad);border-bottom-right-radius:6px}
+.msg.them{background:var(--bubble-them);border-bottom-left-radius:6px}
+#composer{background:#0b0e12;border-top:1px solid #ffffff10;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.round{background:var(--grad)}
+#callBar{margin:10px}
+/* ===== AUTH MODE: login/signup/forgot only ===== */
+body.auth-mode #appHeader,body.auth-mode #bottomNav,body.auth-mode #installCard,body.auth-mode #idCard,
+body.auth-mode #randomCard,body.auth-mode #friendsCard,body.auth-mode #statusCard,body.auth-mode #chatScreen{display:none!important}
+body.auth-mode main{display:flex;align-items:center;justify-content:center;padding:18px 0}
+body.auth-mode #accountCard{display:flex;flex-direction:column;width:min(430px,94vw);margin:auto;padding:30px 24px 24px;border-radius:30px;background:linear-gradient(165deg,#171e26,#0d1117);box-shadow:0 30px 80px #000c,0 0 0 1px #ffffff14}
+#authHero{display:none;text-align:center;margin-bottom:18px}
+body.auth-mode #authHero{display:block}
+#authLogo{width:112px;height:112px;border-radius:30px;object-fit:cover;box-shadow:0 18px 50px #0078ff55,0 0 0 3px #ffffff22}
+#authHero h1{font-size:36px;font-weight:900;margin-top:14px;letter-spacing:-.5px}
+#authHero p{color:var(--muted);font-size:14px;line-height:1.55;margin-top:6px}
+#authMsg{display:none;background:#3a1414;border:1px solid #ea433566;color:#ffd9d4;border-radius:14px;padding:11px 14px;font-size:14px;line-height:1.45;margin-bottom:12px}
+body.auth-mode #emailAuth{display:block!important;order:2}
+body.auth-mode #authRow{order:3;margin-top:14px}
+body.auth-mode #authPhoto,body.auth-mode #authInfo,body.auth-mode #signOutBtn{display:none!important}
+body.auth-mode #googleBtn{display:flex!important;width:100%;justify-content:center;border-radius:24px;padding:14px;font-size:16px}
+body.auth-mode #profileBox{display:none!important}
+#guestBtn{justify-self:center;font-size:14px;margin-top:4px}
+#emailAuthBtn{border-radius:24px;padding:15px;font-size:16px}
+.authTabs{background:#1d232a;border-radius:24px;padding:4px}
+.authTabs button{background:transparent;border-radius:20px;padding:11px}
+body.auth-mode footer{display:block}
+/* ===== APP MODE views ===== */
+body.app-mode footer{display:none}
+body.app-mode #authHero,body.app-mode #authMsg{display:none!important}
+body.app-mode #accountCard{display:none}
+body.app-mode.view-profile #accountCard{display:block}
+body.app-mode.view-profile #profileBox{display:block!important}
+body.app-mode.logged.view-profile #emailAuth{display:none!important}
+body.app-mode.guest.view-profile #emailAuth{display:block!important;margin-top:14px}
+body.app-mode.logged #googleBtn{display:none!important}
+body.app-mode #installCard,body.app-mode #idCard,body.app-mode #randomCard,body.app-mode #friendsCard,body.app-mode #statusCard{display:none}
+body.app-mode.view-chats #friendsCard,body.app-mode.view-chats #idCard{display:block}
+body.app-mode.view-chats #installCard,body.app-mode.view-profile #installCard{display:block}
+body.app-mode.view-random #randomCard{display:block}
+body.app-mode.view-story #statusCard{display:block}
+body.app-mode.view-chat #chatScreen{display:flex}
+body.app-mode.view-chat #appHeader,body.app-mode.view-chat #bottomNav{display:none}
+body.app-mode.view-chat main{overflow:hidden;padding-bottom:0}
+#friendsCard{order:1}#idCard{order:2}#installCard{order:3}
+main{display:flex;flex-direction:column}
+@media(min-width:760px){.card{margin-left:0;margin-right:0}#chatBar{margin-left:0;margin-right:0}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -124,10 +217,10 @@ input:focus{outline:2px solid #00a88488}
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="WhatsNep">
 </head>
-<body>
-<header>
-  <img class="logo" src="data:image/webp;base64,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" alt="WhatsNep logo — Himalaya chat phone, Nepal">
-  <div><h1>Whats<span class="np">Nep</span> 🇳🇵</h1><p>Free video call · Voice call · Voice message</p></div>
+<body class="auth-mode view-chats">
+<header id="appHeader">
+  <button id="headerAvatarBtn" title="Profile"><img id="headerAvatar" src="icon-192.png" alt="WhatsNep profile"></button>
+  <div class="hTitle"><h1>Whats<span class="np">Nep</span> 🇳🇵</h1><p id="headerSub">Chats</p></div>
   <div id="status"><span class="dot" id="dot"></span><span id="statusText">Connecting…</span></div>
 </header>
 
@@ -143,7 +236,13 @@ input:focus{outline:2px solid #00a88488}
     </div>
   </section>
 
-  <section class="card" aria-label="Account">
+  <section class="card" id="accountCard" aria-label="Account">
+    <div id="authHero">
+      <img id="authLogo" src="icon-512.png" alt="WhatsNep logo">
+      <h1>Whats<span class="np">Nep</span> 🇳🇵</h1>
+      <p>Free video call · Voice call · Voice message<br>Nepali haru ko afnai messenger</p>
+    </div>
+    <div id="authMsg" role="alert"></div>
     <div id="authRow">
       <img id="authPhoto" alt="">
       <div id="authInfo">
@@ -162,13 +261,15 @@ input:focus{outline:2px solid #00a88488}
         <button class="primary" id="emailAuthBtn">Login garnus</button>
         <div class="row"><button class="linkBtn" id="forgotBtn">Password birsinu bhayo? Reset email pathaunus</button><button class="linkBtn" id="verifyBtn" style="display:none">✉️ Email verify garnus</button></div>
         <div class="hint">Email/password wa Gmail — duitai le eutai real WhatsNep ID. Password Firebase ma safe chha, WhatsNep le dekhdaina.</div>
+        <button class="linkBtn" id="guestBtn" type="button">Login nagari Guest ma chalaunus →</button>
       </div>
     </div>
     <div id="profileBox">
-      <label>✏️ PROFILE EDIT — naam ra ID change garnus</label>
+      <label>✏️ PROFILE EDIT — naam, photo ra ID change garnus</label>
+      <button id="profilePhotoBtn2" type="button" style="width:100%;margin-bottom:8px">🖼️ Profile Photo Change garnus</button>
       <div class="formGrid">
         <input type="text" id="editName" placeholder="Display name">
-        <input type="text" id="editId" placeholder="Custom ID e.g. neshan (whatsnap-neshan huncha)">
+        <input type="text" id="editId" placeholder="Custom ID e.g. neshan (whatsnep-neshan huncha)">
         <div class="hint">ID: 3-20 character, sano akshar/number/_ . - matra. ID online huda matra reserve huncha — aru le use gariraheko bhaye purano ID ma farkincha.</div>
         <button class="primary" id="saveProfileBtn">💾 Naam + ID Save garnus</button>
         <div class="row"><input type="password" id="newPassword" placeholder="Naya password set garnus" autocomplete="new-password"><button id="setPwBtn">🔑 Set</button></div>
@@ -177,12 +278,12 @@ input:focus{outline:2px solid #00a88488}
     </div>
   </section>
 
-  <section class="card">
-    <label>YOUR ID — share this with your friend</label>
+  <section class="card" id="idCard">
+    <label>🆔 MERO ID — friend lai share garnus</label>
     <div class="row"><input type="text" id="myId" readonly value="generating…"><button id="copyBtn">Copy</button><button id="shareBtn">Share</button></div>
-    <label style="margin-top:14px">FRIEND'S ID — paste it, then chat / call</label>
+    <label style="margin-top:14px">💬 NEW CHAT — friend ko ID halera chat / call garnus</label>
     <div class="row">
-      <input type="text" id="friendId" placeholder="e.g. whatsnap-x7k2p9">
+      <input type="text" id="friendId" placeholder="e.g. whatsnep-x7k2p9">
       <button class="primary" id="connectBtn">💬 Chat</button>
       <button class="primary" id="callBtn" title="Voice call">📞 Voice</button>
       <button class="primary" id="videoBtn" title="Video call">📹 Video</button>
@@ -190,7 +291,7 @@ input:focus{outline:2px solid #00a88488}
   </section>
 
   <section class="card" id="randomCard" aria-label="Random stranger chat">
-    <label>🎲 RANDOM CHAT — nayaan sathi sanga kura garnus (18+)</label>
+    <h2 class="viewTitle">🎲 Random Chat</h2><label>nayaan sathi sanga kura garnus (18+)</label>
     <div class="row">
       <button class="primary" id="randomBtn">🎲 Random Stranger</button>
       <button id="aiBtn">🌸 Sathi AI sanga kura</button>
@@ -206,15 +307,17 @@ input:focus{outline:2px solid #00a88488}
 
 
   <section class="card" id="friendsCard" aria-label="Friends">
-    <label>👥 FRIENDS — ID halera add garnus, online/offline hernus</label>
-    <div class="row"><input type="text" id="addFriendId" placeholder="Friend ko WhatsNep ID e.g. whatsnap-neshan"><button class="primary" id="addFriendBtn">➕ Add Friend</button></div>
+    <h2 class="viewTitle">Chats</h2>
+    <input type="text" id="friendSearch" placeholder="🔍 Friend search garnus" autocomplete="off">
+    <label style="margin-top:12px">👥 FRIENDS — ID halera add garnus, online/offline hernus</label>
+    <div class="row"><input type="text" id="addFriendId" placeholder="Friend ko WhatsNep ID e.g. whatsnep-neshan"><button class="primary" id="addFriendBtn">➕ Add Friend</button></div>
     <div class="hint" id="friendHint">Login gare friend list sabai device ma save huncha. Guest ma yo device ma matra.</div>
     <div id="requestList"></div>
     <div id="friendList"></div>
   </section>
 
   <section class="card" id="statusCard" aria-label="Status and story">
-    <label>🌟 STATUS / STORY — 24 ghanta</label>
+    <h2 class="viewTitle">🌟 Story</h2><label>STATUS / STORY — 24 ghanta</label>
     <div id="storyStrip"></div>
     <div class="formGrid">
       <input type="text" id="myStatus" placeholder="Mero status e.g. 🇳🇵 Dubai bata namaste!">
@@ -227,6 +330,14 @@ input:focus{outline:2px solid #00a88488}
     </div>
   </section>
 
+  <section id="chatScreen" aria-label="Chat">
+    <div id="chatHead">
+      <button id="backBtn" title="Back">‹</button>
+      <img id="chatAvatar" src="icon-192.png" alt="">
+      <div class="chInfo"><b id="chatTitle">WhatsNep Chat</b><small id="chatSub">message · voice · call</small></div>
+      <button id="chatVoiceBtn" title="Voice call">📞</button>
+      <button id="chatVideoBtn" title="Video call">📹</button>
+    </div>
   <div id="callBar">
     <video id="remoteVideo" autoplay playsinline></video>
     <video id="localVideo" autoplay playsinline muted></video>
@@ -249,7 +360,16 @@ input:focus{outline:2px solid #00a88488}
     <button class="round" id="micBtn" title="Voice message: tap to record, tap again to send">🎙️</button>
     <button class="round" id="sendBtn" title="Send">➤</button>
   </div>
+  </section>
 </main>
+<nav id="bottomNav" aria-label="WhatsNep menu">
+  <button data-view="chats" class="active"><span>💬</span>Chats</button>
+  <button data-view="random"><span>🎲</span>Random</button>
+  <button data-view="story"><span>🌟</span>Story</button>
+  <button data-view="profile"><span>👤</span>Profile</button>
+</nav>
+<div id="toast" role="status"></div>
+<div id="splash"><img src="icon-512.png" alt="WhatsNep"><h1>Whats<span class="np">Nep</span> 🇳🇵</h1><p>Loading…</p></div>
 <footer>WhatsNep 🇳🇵 by <a href="https://github.com/Nepalianonymous" target="_blank" rel="noopener">DJ Neshan</a> · <a href="https://neshanrai.blogspot.com" target="_blank" rel="noopener">neshanrai.blogspot.com</a> · Not affiliated with WhatsApp</footer>
 
 <div id="storyView"><div class="storyBox"><h3 id="storyWho"></h3><img id="storyImg" alt=""><p id="storyTxt" style="margin:12px 0"></p><button id="storyClose">Close</button></div></div>
@@ -274,8 +394,12 @@ input:focus{outline:2px solid #00a88488}
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
+const dispId=id=>String(id||"").replace(/^whatsnap-/i,"whatsnep-").replace(/whatsnap-/gi,"whatsnep-");
+const normId=id=>String(id||"").trim().replace(/^whatsnep-/i,"whatsnap-");
 const chat=$("chat");
-function sys(t){const d=document.createElement("div");d.className="msg sys";d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;}
+function sys(t){t=dispId(t);const d=document.createElement("div");d.className="msg sys";d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
+  const am=$("authMsg");if(am&&document.body.classList.contains("auth-mode")&&/⚠️|✉️|🎉|✅ Login|reset/i.test(t)){am.textContent=t;am.style.display="block";}
+  if(window.__toast)window.__toast(t);}
 function bubble(who,node){const d=document.createElement("div");d.className="msg "+who;
   if(typeof node==="string")d.textContent=node;else d.appendChild(node);
   const t=document.createElement("time");t.textContent=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});d.appendChild(t);
@@ -340,9 +464,9 @@ function initPeer(id){
   if(peer&&peer.id===id&&!peer.destroyed)return;
   if(peer){try{peer.destroy();}catch(e){}}
   conn=null;
-  $("dot").classList.remove("on");$("statusText").textContent="Connecting…";$("myId").value=id;
+  $("dot").classList.remove("on");$("statusText").textContent="Connecting…";$("myId").value=dispId(id);
   peer=new Peer(id,{debug:0,config:ICE});
-  peer.on("open",pid=>{$("myId").value=pid;$("dot").classList.add("on");$("statusText").textContent="Online";
+  peer.on("open",pid=>{$("myId").value=dispId(pid);$("dot").classList.add("on");$("statusText").textContent="Online";
     sys("✅ Online — tapai ko ID: "+pid+" . Share garnus, wa friend ko ID halera chat/call garnus.");});
   peer.on("error",e=>{
     if(e.type==="peer-unavailable")sys("⚠️ Friend offline chha wa ID wrong chha.");
@@ -537,11 +661,11 @@ async function startCall(video){
     }else return sys("⚠️ Mic blocked — browser ma Allow garnus.");
   }
   ensureConn(id); /* chat pani sangai */
-  showCall((video?"📹 Video calling ":"📞 Calling ")+id+"…",video);
+  showCall((video?"📹 Video calling ":"📞 Calling ")+dispId(id)+"…",video);
   startRing(false);
   const c=peer.call(id,localStream,{metadata:{video:!!video,name:myDisplayName(),photo:myPhoto()}});
   if(!c){endCall("⚠️ Call start bhayena — feri try garnus.");return;}
-  bindCall(c,video,id);
+  bindCall(c,video,dispId(id));
   clearTimeout(missTimer);
   missTimer=setTimeout(()=>{if(call&&!$("remoteVideo").srcObject&&!$("remoteAudio").srcObject)
     endCall("📵 No answer — friend le page kholeko chha ki check garnus.");},45000);
@@ -553,7 +677,7 @@ function onIncomingCall(c){
   if(call){try{c.close();}catch(e){}return;} /* busy */
   pendingCall=c;
   const md=c.metadata||{};
-  const who=md.name?md.name+" ("+c.peer+")":c.peer;
+  const who=md.name?md.name+" ("+dispId(c.peer)+")":dispId(c.peer);
   $("inWho").textContent=who;
   $("inKind").textContent=md.video?"WhatsNep 📹 video call":"WhatsNep 📞 voice call";
   $("acceptBtn").textContent=md.video?"📹":"📞";
@@ -569,7 +693,7 @@ $("acceptBtn").onclick=async()=>{
   if(!pendingCall)return;
   const c=pendingCall;pendingCall=null;
   const video=!!(c.metadata&&c.metadata.video);
-  const label=(c.metadata&&c.metadata.name)||c.peer;
+  const label=(c.metadata&&c.metadata.name)||dispId(c.peer);
   try{localStream=await getMedia(video);}
   catch(e){
     if(video){try{localStream=await getMedia(false);sys("⚠️ Camera bhayena — voice matra join bhayo.");}
@@ -646,7 +770,7 @@ $("saveProfileBtn").onclick=async()=>{
   if(currentUser&&name)await currentUser.updateProfile({displayName:name});
   const key=currentUser?currentUser.uid:"guest";
   if(id)localStorage.setItem("whatsnap-custom-"+key,id);
-  sys("💾 Save bhayo!"+(id?" Naya ID: whatsnap-"+id:""));
+  sys("💾 Save bhayo!"+(id?" Naya ID: whatsnep-"+id:""));
   if(currentUser){$("authName").textContent=(currentUser.displayName||name||"WhatsNep user")+(currentUser.emailVerified?" ✓":"");}
   initPeer(currentUser?userId(currentUser):guestId());
  }catch(e){friendly(e);}
@@ -835,7 +959,7 @@ $2("aiBtn").onclick=()=>{
 };
 })();
 
-sys("🇳🇵 WhatsNep ma swagat chha! Gmail sign-in garnus wa guest ma ID share garera free call garnus.");
+sys("🇳🇵 WhatsNep ma swagat chha! Friend chhannus wa ID halera free call garnus.");
 </script>
 <script>
 /* ===== Friends, presence, profile photo, status/story (Firestore + guest fallback) ===== */
@@ -856,11 +980,11 @@ function renderFriends(list){
  const el=$("friendList");
  if(!list.length){el.innerHTML='<div class="hint" style="padding:8px 0">Ahile friend chhaina — mathi ID halera add garnus 👆</div>';renderStories([]);return;}
  el.innerHTML=list.map(f=>{const on=f.online&&Date.now()-(f.lastSeen||0)<90000;
-  return `<div class="friend"><img src="${esc(f.photo||"")}" onerror="this.style.visibility='hidden'"><div class="fi"><b>${esc(f.name||f.peerId)}</b><small><span class="${on?"onDot":"offDot"}">●</span> ${on?"Online":ago(f.lastSeen)} · ${esc(f.peerId)}${f.status?" · "+esc(f.status):""}</small></div>
+  return `<div class="friend"><img src="${esc(f.photo||"")}" onerror="this.style.visibility='hidden'"><div class="fi"><b>${esc(dispId(f.name||f.peerId))}</b><small><span class="${on?"onDot":"offDot"}">●</span> ${on?"Online":ago(f.lastSeen)} · ${esc(dispId(f.peerId))}${f.status?" · "+esc(f.status):""}</small></div>
   <button data-chat="${esc(f.peerId)}">💬</button><button data-voice="${esc(f.peerId)}">📞</button><button data-video="${esc(f.peerId)}">📹</button><button data-del="${esc(f.uid||f.peerId)}">🗑️</button></div>`;}).join("");
- el.querySelectorAll("[data-chat]").forEach(b=>b.onclick=()=>{$("friendId").value=b.dataset.chat;$("connectBtn").click();});
- el.querySelectorAll("[data-voice]").forEach(b=>b.onclick=()=>{$("friendId").value=b.dataset.voice;$("callBtn").click();});
- el.querySelectorAll("[data-video]").forEach(b=>b.onclick=()=>{$("friendId").value=b.dataset.video;$("videoBtn").click();});
+ el.querySelectorAll("[data-chat]").forEach(b=>b.onclick=()=>{$("friendId").value=dispId(b.dataset.chat);$("connectBtn").click();});
+ el.querySelectorAll("[data-voice]").forEach(b=>b.onclick=()=>{$("friendId").value=dispId(b.dataset.voice);$("callBtn").click();});
+ el.querySelectorAll("[data-video]").forEach(b=>b.onclick=()=>{$("friendId").value=dispId(b.dataset.video);$("videoBtn").click();});
  el.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>removeFriend(b.dataset.del));
  renderStories(list);
 }
@@ -869,10 +993,10 @@ function renderStories(list){
  const mine=JSON.parse(localStorage.getItem("whatsnap-mystory")||"null");
  if(mine&&now-mine.ts<864e5)items.push({name:"Mero Story",photo:myPhoto(),story:mine});
  list.forEach(f=>{if(f.story&&now-(f.story.ts||0)<864e5)items.push(f);});
- $("storyStrip").innerHTML=items.length?items.map((f,i)=>`<div class="storyItem" data-story="${i}"><img src="${esc(f.photo||"")}" onerror="this.style.visibility='hidden'"><span>${esc(f.name||f.peerId)}</span></div>`).join("")
+ $("storyStrip").innerHTML=items.length?items.map((f,i)=>`<div class="storyItem" data-story="${i}"><img src="${esc(f.photo||"")}" onerror="this.style.visibility='hidden'"><span>${esc(dispId(f.name||f.peerId))}</span></div>`).join("")
   :'<div class="hint">Story chhaina — pahilo story post garnus 🌟</div>';
  $("storyStrip").querySelectorAll("[data-story]").forEach(el=>el.onclick=()=>{const f=items[+el.dataset.story];
-  $("storyWho").textContent=f.name||f.peerId;$("storyTxt").textContent=f.story.text||"";
+  $("storyWho").textContent=dispId(f.name||f.peerId);$("storyTxt").textContent=f.story.text||"";
   $("storyImg").src=f.story.photo||"";$("storyImg").style.display=f.story.photo?"block":"none";
   $("storyView").classList.add("show");});
 }
@@ -884,7 +1008,7 @@ async function removeFriend(key){
 }
 async function publishProfile(extra){
  if(!currentUser||!db)return;
- const data=Object.assign({name:myDisplayName(),photo:myPhoto(),peerId:$("myId").value,
+ const data=Object.assign({name:myDisplayName(),photo:myPhoto(),peerId:normId($("myId").value),
   status:localStorage.getItem("whatsnap-status")||"",online:true,lastSeen:Date.now()},extra||{});
  try{await db.collection("users").doc(currentUser.uid).set(data,{merge:true});}
  catch(e){$("friendHint").textContent="⚠️ Firestore setup baki chha (database + rules) — friend list ahile yo device ma save huncha.";}
@@ -902,29 +1026,29 @@ function watchFriends(){
  },e=>{$("friendHint").textContent="⚠️ Firestore permission/setup check garnus — local list dekhaiyeko chha.";renderFriends(localFriends());}));
  unsubs.push(db.collection("friendRequests").where("to","==",currentUser.uid).onSnapshot(snap=>{
    const reqs=snap.docs.map(d=>({id:d.id,...d.data()}));
-   $("requestList").innerHTML=reqs.map(r=>`<div class="friend"><img src="${esc(r.photo||"")}" onerror="this.style.visibility='hidden'"><div class="fi"><b>${esc(r.name||r.peerId)}</b><small>Friend request · ${esc(r.peerId)}</small></div><button data-acc="${r.id}" data-from="${r.from}">✅ Accept</button><button data-rej="${r.id}">✖</button></div>`).join("");
+   $("requestList").innerHTML=reqs.map(r=>`<div class="friend"><img src="${esc(r.photo||"")}" onerror="this.style.visibility='hidden'"><div class="fi"><b>${esc(dispId(r.name||r.peerId))}</b><small>Friend request · ${esc(dispId(r.peerId))}</small></div><button data-acc="${r.id}" data-from="${r.from}">✅ Accept</button><button data-rej="${r.id}">✖</button></div>`).join("");
    $("requestList").querySelectorAll("[data-acc]").forEach(b=>b.onclick=async()=>{
      const r=reqs.find(x=>x.id===b.dataset.acc);
      await db.collection("users").doc(currentUser.uid).collection("friends").doc(r.from).set({peerId:r.peerId,name:r.name||"",photo:r.photo||""});
-     await db.collection("users").doc(r.from).collection("friends").doc(currentUser.uid).set({peerId:$("myId").value,name:myDisplayName(),photo:myPhoto()}).catch(()=>{});
-     await db.collection("friendRequests").doc(r.id).delete();sys("✅ Friend add bhayo: "+(r.name||r.peerId));});
+     await db.collection("users").doc(r.from).collection("friends").doc(currentUser.uid).set({peerId:normId($("myId").value),name:myDisplayName(),photo:myPhoto()}).catch(()=>{});
+     await db.collection("friendRequests").doc(r.id).delete();sys("✅ Friend add bhayo: "+dispId(r.name||r.peerId));});
    $("requestList").querySelectorAll("[data-rej]").forEach(b=>b.onclick=()=>db.collection("friendRequests").doc(b.dataset.rej).delete());
  },()=>{}));
 }
 $("addFriendBtn").onclick=async()=>{
  const id=$("addFriendId").value.trim().replace(/^whatsnep-/i,"whatsnap-");if(!id)return sys("Friend ko ID halnus.");
- if(id===$("myId").value)return sys("Aafai lai add garna mildaina 😄");
+ if(id===normId($("myId").value))return sys("Aafai lai add garna mildaina 😄");
  if(currentUser&&db){
    try{const q=await db.collection("users").where("peerId","==",id).limit(1).get();
      if(q.empty)return sys("⚠️ Yo ID ko user bhettiyena — friend le login garera ekchoti online hunu parcha.");
      const doc=q.docs[0];
      await db.collection("friendRequests").doc(doc.id+"_"+currentUser.uid).set(
-       {to:doc.id,from:currentUser.uid,peerId:$("myId").value,name:myDisplayName(),photo:myPhoto(),ts:Date.now()});
+       {to:doc.id,from:currentUser.uid,peerId:normId($("myId").value),name:myDisplayName(),photo:myPhoto(),ts:Date.now()});
      sys("📨 Friend request pathaiyo — friend le Accept gare list ma aauchha.");$("addFriendId").value="";return;
    }catch(e){sys("⚠️ Firestore setup/permission baki — local ma add gardai chhu.");}
  }
- const f=localFriends();if(!f.some(x=>x.peerId===id)){f.push({peerId:id,name:id});saveLocalFriends(f);}
- renderFriends(f);sys("✅ Friend add bhayo (yo device ma): "+id);$("addFriendId").value="";
+ const f=localFriends();if(!f.some(x=>x.peerId===id)){f.push({peerId:id,name:dispId(id)});saveLocalFriends(f);}
+ renderFriends(f);sys("✅ Friend add bhayo (yo device ma): "+dispId(id));$("addFriendId").value="";
 };
 $("saveStatusBtn").onclick=async()=>{const v=$("myStatus").value.trim();
  localStorage.setItem("whatsnap-status",v);await publishProfile({status:v});sys("💾 Status save bhayo: "+v);};
@@ -978,6 +1102,104 @@ setInterval(()=>{if(!currentUser)renderFriends(localFriends());},60000);
   if('serviceWorker' in navigator){
     window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   }
+})();
+</script>
+
+<script>
+/* ===== Messenger-style screens: login first -> friend list main ===== */
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+let toastTimer=null;
+window.__toast=t=>{const el=$("toast");if(!el||!document.body.classList.contains("app-mode"))return;el.textContent=t;el.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3400);};
+const titles={chats:"Chats",random:"Random Chat",story:"Story",profile:"Profile",chat:"Chat"};
+function showView(v){
+  document.body.classList.remove("view-chats","view-random","view-story","view-profile","view-chat");
+  document.body.classList.add("view-"+v);
+  document.querySelectorAll("#bottomNav button").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
+  $("headerSub").textContent=titles[v]||"Chats";
+  if(v!=="chat")document.querySelector("main").scrollTop=0;
+}
+window.__showView=showView;
+function enterApp(logged){
+  const wasAuth=document.body.classList.contains("auth-mode");
+  document.body.classList.remove("auth-mode");document.body.classList.add("app-mode");
+  document.body.classList.toggle("logged",!!logged);document.body.classList.toggle("guest",!logged);
+  if(wasAuth)showView("chats");
+  hideSplash();
+}
+function enterAuth(){
+  document.body.classList.remove("app-mode","logged","guest");document.body.classList.add("auth-mode");
+  showView("chats");hideSplash();
+}
+let splashHidden=false;
+function hideSplash(){if(splashHidden)return;splashHidden=true;
+  const sp=$("splash");sp.classList.add("hide");setTimeout(()=>sp.remove(),450);}
+setTimeout(hideSplash,3000); /* firebase slow/bhaye pani login screen dekhincha */
+
+document.querySelectorAll("#bottomNav button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
+$("headerAvatarBtn").onclick=()=>showView("profile");
+$("guestBtn").onclick=()=>{try{sessionStorage.setItem("whatsnep-guest","1");}catch(e){}enterApp(false);};
+$("signOutBtn").addEventListener("click",()=>{try{sessionStorage.removeItem("whatsnep-guest");}catch(e){}});
+$("profilePhotoBtn2").onclick=()=>$("profilePhotoInput").click();
+/* forgot link: login ma matra */
+$("tabSignup").addEventListener("click",()=>$("forgotBtn").style.display="none");
+$("tabLogin").addEventListener("click",()=>$("forgotBtn").style.display="");
+/* Enter = login/signup */
+["authEmailInput","authPassword","authDisplayName"].forEach(id=>{
+  $(id).addEventListener("keydown",e=>{if(e.key==="Enter")$("emailAuthBtn").click();});});
+/* verify button profile ma sarne (login bhaye emailAuth lukchha) */
+$("profileBox").appendChild($("verifyBtn"));
+/* stranger Next/Report/Block chat screen ma (match bhaye chat khulchha) */
+$("chatScreen").insertBefore($("strangerBar"),$("callBar"));
+$("strangerBar").style.padding="8px 12px";
+/* story strip chats ko mathi (Messenger jasari) */
+$("friendsCard").insertBefore($("storyStrip"),$("friendsCard").children[1]||null);
+/* friend search */
+$("friendSearch").addEventListener("input",e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll("#friendList .friend").forEach(r=>{
+    r.style.display=!q||r.textContent.toLowerCase().includes(q)?"":"none";});});
+
+/* chat screen kholne */
+function openChat(title,photo){
+  if(title)$("chatTitle").textContent=dispId(title);
+  if(photo)$("chatAvatar").src=photo;
+  showView("chat");
+  const c=$("chat");c.scrollTop=c.scrollHeight;
+}
+window.__openChat=openChat;
+$("backBtn").onclick=()=>showView("chats");
+$("chatVoiceBtn").onclick=()=>$("callBtn").click();
+$("chatVideoBtn").onclick=()=>$("videoBtn").click();
+$("connectBtn").addEventListener("click",()=>{
+  const v=$("friendId").value.trim();if(v)openChat(v.startsWith("🎲")?"🎲 Stranger":v);});
+$("callBtn").addEventListener("click",()=>{const v=$("friendId").value.trim();if(v)openChat(v);});
+$("videoBtn").addEventListener("click",()=>{const v=$("friendId").value.trim();if(v)openChat(v);});
+document.addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest("[data-chat]");
+  if(b){const row=b.closest(".friend"),name=row?row.querySelector("b").textContent:b.dataset.chat;
+    const img=row?row.querySelector("img"):null;
+    openChat(name,img&&img.getAttribute("src")?img.getAttribute("src"):null);}});
+$("aiBtn").addEventListener("click",()=>openChat("🌸 Sathi AI"));
+$("acceptBtn").addEventListener("click",()=>openChat($("inWho").textContent.replace(/\s*\(.*\)$/,"")));
+/* random match bhaye chat kholne */
+setInterval(()=>{
+  if(document.body.classList.contains("app-mode")&&document.body.classList.contains("view-random")
+     &&$("strangerBar").classList.contains("show"))openChat("🎲 Stranger");
+  /* header avatar sync */
+  try{const ph=myPhoto();if(ph&&$("headerAvatar").src!==ph)$("headerAvatar").src=ph;}catch(e){}
+},1200);
+
+/* auth state -> screen (login bhaye sidha friend list, nabhaye login screen) */
+if(typeof auth!=="undefined"&&auth){
+  auth.onAuthStateChanged(u=>{
+    if(u)enterApp(true);
+    else if(sessionStorage.getItem("whatsnep-guest")==="1")enterApp(false);
+    else enterAuth();
+  });
+}else{enterAuth();}
 })();
 </script>
 </body>

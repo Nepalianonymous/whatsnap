@@ -8,7 +8,7 @@
 
 ### 👉 Try it now: https://nepalianonymous.github.io/whatsnap/
 
-> Existing IDs (`whatsnap-…`), the live URL/repo name, and the Firebase project stay unchanged for compatibility — only the app name is now **WhatsNep**.
+> Your ID now shows as **`whatsnep-…`** everywhere in the app. Old IDs still connect (the app normalizes them automatically), and the live URL/repo name stays the same so existing links keep working.
 
 ## ✨ Features
 
@@ -16,16 +16,16 @@
 |---|---|
 | 📹 **Free video call** | Peer-to-peer WebRTC video — camera on/off, switch camera, mute, timer |
 | 📞 **Free voice call** | Real peer-to-peer WebRTC call — mute, hang up, call timer, incoming-call screen |
-| 🔐 **Gmail sign-in** | Firebase Google login — verified email ✓, profile photo, fixed real ID (`whatsnap-…`) |
+| 🔐 **Gmail sign-in** | Firebase Google login — verified email ✓, profile photo, fixed real ID (`whatsnep-…`) |
 | 🎙️ **Voice messages** | Tap mic, record, tap again to send — plays right in the chat |
 | 💬 **Chat** | Instant text messages with timestamps, WhatsApp-style bubbles |
-| 🆔 **No sign-up** | Your ID (e.g. `whatsnap-x7k2p9`) is created instantly and remembered on your device |
+| 🆔 **No sign-up** | Your ID (e.g. `whatsnep-x7k2p9`) is created instantly and remembered on your device |
 | 🔗 **Share invite** | One-tap Copy / Share your ID via any app |
 | 📱 **Mobile friendly** | Dark theme, big touch buttons, works on phone & desktop browsers |
 
 ## 🚀 How it works
 
-1. Open the [live demo](https://nepalianonymous.github.io/whatsnap/) — you instantly get **Your ID**.
+1. Open the [live demo](https://nepalianonymous.github.io/whatsnap/) — first screen is **Login / Sign up / Forgot password** with the WhatsNep logo (Gmail, email+password, or Guest). After login you land on the **Chats** screen: story strip + friend list (online/offline) + your ID.
 2. **Share** your ID with a friend (Copy / Share button).
 3. Your friend opens WhatsNep, pastes your ID, and taps **📹 Video** / **📞 Voice** (or **💬 Chat** first).
 4. Allow microphone/camera permission — talk free! 🎉
@@ -70,8 +70,8 @@ WhatsNep is an independent open-source project by **DJ Neshan**. It is **not aff
 ## 🔐 Email/Password + Editable ID + Premium UI
 - **Sign up / Login** with email + password (Firebase Auth), show/hide password, forgot-password reset email, email verification.
 - **Gmail users can set a password** in Profile Edit, then log in with email+password too.
-- **Editable display name + custom ID** (`whatsnap-<your-id>`, 3–20 chars). Honest limit: without a database, a custom ID is reserved only while you're online; if someone else is using it, the app falls back to your default ID and tells you. Custom ID is remembered on that device/browser.
-- **Premium UI**: glass header, gradient cards/buttons, Nepali red/green accents.
+- **Editable display name + custom ID** (`whatsnep-<your-id>`, 3–20 chars). Honest limit: without a database, a custom ID is reserved only while you're online; if someone else is using it, the app falls back to your default ID and tells you. Custom ID is remembered on that device/browser.
+- **Messenger-style UI**: login-first screen with logo, then Chats (stories + friend list) / Random / Story / Profile bottom tabs, full-screen chat with back button + call buttons, gradient message bubbles, profile edit (name, photo, ID, password) in the Profile tab.
 - **Call/voice reliability**: ICE restart on disconnect, PeerJS reconnect with backoff, visibility-change reconnect, 25s chat heartbeat, voice messages sent in 64 KB chunks and reassembled (large voice notes no longer fail as one giant packet).
 
 > ⚠️ One-time Firebase Console step for the owner: Authentication → Sign-in method → **Email/Password → Enable**. Until then email signup shows a clear in-app message. Gmail login already works.
@@ -79,7 +79,7 @@ WhatsNep is an independent open-source project by **DJ Neshan**. It is **not aff
 ## 👥 Friends, Online/Offline, Profile Photo, Status/Story
 - Add friend by WhatsNep ID → friend request → Accept; friend list shows 🟢 online / offline + last seen, with 💬 chat / 📞 voice / 📹 video buttons.
 - Profile photo upload (compressed), status text, and 24-hour story (text + photo) visible to friends.
-- Login users: data syncs via **Cloud Firestore** (project `whatsnap-3e7e0`). Guests: local device only.
+- Login users: data syncs via **Cloud Firestore**. Guests: local device only.
 - **One-time Firebase setup (admin):** Console → Firestore Database → Create database (production mode) → Rules → paste `firestore.rules` from this repo → Publish. Until then the app falls back to local friend list and shows a setup hint.
 
 ## 📲 Install as App (PWA — Android + iPhone)
