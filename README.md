@@ -33,6 +33,7 @@ Live: https://nepalianonymous.github.io/whatsnap/
 - 🔔 Notifications: private chat/voice, incoming call (ring+vibrate) / missed call, friend request, room @mention — permission button, unread badge, tap garda app khulchha
 - Random Stranger (18+) + Sathi AI, Level/XP, VIP, notifications
 - Owner/Admin/Mod/D-Mod roles + Admin Panel (djneshan = Owner/CEO/MD via owner login)
+- 👤 Profile screenshot style (full change): cover photo + edit ✏️, round profile photo, name + verified U badge, nickname, country · Level, gender/member-since, blue Edit Profile button, Badges row, Statistics grid (Likes/Footprints/Friends/Chatrooms/Followers/Following/Gift Sent/Gift Received — friends/gift/room count real data bata), Recent Post + afno post garne; edit ma gender/nickname/cover photo thapiyo
 - Email hidden from other users everywhere
 
 ## Backend

@@ -236,6 +236,26 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 .hdmgrid{display:grid;grid-template-columns:repeat(4,56px);gap:8px;justify-content:center;margin-top:10px}
 .hdmcell{height:64px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(160deg,#facc15,#f59e0b);color:#713f12;font-size:30px;font-weight:1000;box-shadow:0 7px 15px rgba(0,0,0,.3)}
 .hdmcell.open{background:linear-gradient(160deg,#fff,#e0e7ff)}
+
+/* PROFILE screenshot style */
+#v-profile{margin:0 -14px;background:#fdf0f3;color:#111;padding-bottom:14px}
+#v-profile>.card{margin:12px 14px}
+.pfCover{height:190px;background:linear-gradient(135deg,#000,#13233f 60%,#7c2d12);background-size:cover;background-position:center;position:relative}
+.pfCover .pfEditFab{position:absolute;right:16px;top:16px;width:52px;height:52px;border-radius:50%;background:#ff6a3d;color:#fff;font-size:22px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.pfHead{display:flex;gap:10px;align-items:flex-end;padding:0 14px;margin-top:-58px;position:relative}
+.pfAvWrap{position:relative;flex:none}.pfAvWrap img{width:112px;height:112px;border-radius:50%;object-fit:cover;border:4px solid #111;background:#123}
+.pfAvWrap button{position:absolute;right:0;bottom:4px;width:36px;height:36px;border-radius:50%;background:#ff6a3d;color:#fff;font-size:16px}
+.pfCard{flex:1;background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.08);min-width:0}
+.pfCard h2{margin:0;color:#1683c7;font-size:24px;display:inline}.pfVerify{display:inline-flex;width:26px;height:26px;border-radius:50%;background:#12a5e5;color:#fff;align-items:center;justify-content:center;font-weight:900;margin-left:6px;vertical-align:middle}
+.pfNick{color:#64748b;font-size:17px;margin-top:2px}.pfMeta{font-size:16px;margin-top:4px;line-height:1.45}
+.pfEditBtn{margin-top:12px;background:#0787d8;color:#fff;border-radius:8px;padding:12px 22px;font-weight:800;font-size:16px}
+.pfSec{background:#fff;border-radius:14px;margin:14px;padding:18px;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+.pfSec h3{color:#1683c7;font-size:20px;margin-bottom:14px}
+.pfBadgeRow{display:flex;gap:10px;flex-wrap:wrap;min-height:44px}.pfBadgeIcon{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;background:linear-gradient(145deg,#fff7ed,#fde68a);border:2px solid #f59e0b}
+.pfStats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.pfStat{background:#fff;border:1px solid #f1f5f9;border-radius:12px;padding:12px 2px}.pfStat b{font-size:19px}.pfStat b i{color:#1683c7;font-style:normal}.pfStat span{display:block;font-size:12px;margin:3px 0 8px}.pfStat em{font-style:normal;font-size:24px}
+.pfPostHead{display:flex;gap:10px;align-items:center}.pfPostHead img{width:52px;height:52px;border-radius:50%;object-fit:cover}.pfPostHead b{color:#1683c7;font-size:18px}.pfPostText{font-size:17px;line-height:1.55;margin-top:12px;white-space:pre-wrap;word-break:break-word}
+@media(max-width:430px){.pfHead{gap:6px;padding:0 8px}.pfAvWrap img{width:92px;height:92px}.pfCard{padding:12px}.pfCard h2{font-size:20px}.pfMeta{font-size:14px}.pfStats{grid-template-columns:repeat(4,1fr)}.pfStat b{font-size:15px}.pfStat span{font-size:10px}}
 </style></head><body>
 <section id="auth"><div class="box">
 <img class="logo" src="logo.png" alt="WhatsNep">
@@ -384,14 +404,24 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <div class="card"><b>🎁 Gift Shop</b><div class="gtabs" id="shopGiftTabs"></div><div class="grid" id="shopGifts"></div></div></div>
 
 <div class="view hide" id="v-profile">
-<div class="card" style="text-align:center"><img class="av" id="profAv" src="logo.png" style="width:92px;height:92px" alt="">
-<h2 id="profName">Guest</h2><p class="mut" id="profWid"></p><p style="margin:8px 0" id="profBadges"></p>
-<p class="mut">🔒 Email hidden from other users</p></div>
+<div class="pfCover" id="pfCover"><button class="pfEditFab" id="pfCoverBtn" title="Cover photo">✏️</button></div>
+<div class="pfHead"><div class="pfAvWrap"><img id="profAv" src="logo.png" alt=""><button id="pfPhotoBtn" title="Profile photo">✏️</button></div>
+<div class="pfCard"><h2 id="profName">Guest</h2><span class="pfVerify" id="pfVerify" title="Verified">U</span>
+<div class="pfNick" id="pfNick">WhatsNep</div>
+<div class="pfMeta"><span id="pfCountry">Nepal</span> &nbsp;<span id="pfLevel">Level 1</span> 🐸<br><span id="pfGender">Member</span> · <span id="pfSince">Member</span><br><span class="mut" id="profWid"></span></div>
+<p style="margin:8px 0" id="profBadges"></p>
+<button class="pfEditBtn" id="pfEditBtn">✏️ Edit Profile</button>
+<p class="mut" style="margin-top:8px">🔒 Email hidden from other users</p></div></div>
+<div class="pfSec"><h3 id="pfBadgeTitle">Badges (0)</h3><div class="pfBadgeRow" id="pfBadgeRow"></div></div>
+<div class="pfSec"><h3>Statistics</h3><div class="pfStats" id="pfStats"></div></div>
+<div class="pfSec"><h3>Recent Post</h3><div id="pfPostBox"></div>
+<textarea class="inp" id="pfPostInput" rows="3" placeholder="✍️ Naya post lekhnus... (profile ma dekhinchha)" style="background:#f8fafc;color:#111;border-color:#e2e8f0"></textarea>
+<button class="pfEditBtn" id="pfPostBtn">📝 Post Garnus</button></div>
 <div class="card"><b>✏️ Edit Profile</b>
 <input class="inp" id="pName" placeholder="Display name"><input class="inp" id="pBio" placeholder="Bio">
-<input class="inp" id="pCountry" placeholder="Country"><input class="inp" id="pStatus" placeholder="Status message">
+<input class="inp" id="pCountry" placeholder="Country"><select class="inp" id="pGender"><option value="">Gender (optional)</option><option>Male</option><option>Female</option><option>Other</option></select><input class="inp" id="pNick" placeholder="Nickname (e.g. NeYo)"><input class="inp" id="pStatus" placeholder="Status message">
 <input class="inp" id="pWid" placeholder="Custom ID (a-z 0-9 _ . -)">
-<label class="mut">Profile photo <input type="file" id="pPhoto" accept="image/*"></label>
+<label class="mut">Profile photo <input type="file" id="pPhoto" accept="image/*"></label><br><label class="mut">Cover photo <input type="file" id="pCover" accept="image/*"></label>
 <button class="btn" id="pSave" style="margin-top:10px">Save Profile</button>
 <input class="inp" id="pPass" type="password" placeholder="New password (set/change)">
 <button class="btn g" id="pPassBtn">🔑 Set Password</button>
@@ -479,9 +509,36 @@ function renderMe(){const n=user&&user.email===OWNER_EMAIL?"djneshan":displayNam
  const src=photo||(user&&user.photoURL)||"logo.png";$("myAv").src=src;$("profAv").src=src;
  $("profWid").textContent=myWid();$("myWid").textContent=myWid();$("shopCoins").textContent=coins;const gc=$("giftCoins");if(gc)gc.textContent=coins;
  $("profBadges").innerHTML=badgeHtml(myRole)+' <span class="badge">⭐ Lv.'+level()+'</span> <span class="badge">🪙 '+coins+'</span> <span class="badge">👑 VIP '+Math.min(10,level())+'</span>';
- $("homeHello").textContent="Namaste, "+n+" 🙏";$("myDot").className="dot"+(invisible?"":" on");
+ renderProfilePage(n,src);$("homeHello").textContent="Namaste, "+n+" 🙏";$("myDot").className="dot"+(invisible?"":" on");
  $("adminCard").classList.toggle("hide",!["owner","admin","mod","dmod","merchant","mentor"].includes(myRole));
  $("roleBox").classList.toggle("hide",!["owner","admin"].includes(myRole));renderCreateRoom()}
+
+function pfStat(v,l,icon,goTo){return '<button class="pfStat" data-pfgo="'+(goTo||"")+'"><b>'+v+' <i>›</i></b><span>'+l+'</span><em>'+icon+'</em></button>'}
+let pfFriendsN=0;
+function renderProfilePage(n,src){
+ const badges=[];if(myRole!=="member")badges.push("👑");if(level()>=5)badges.push("⭐");if(store.get("shop",[]).length)badges.push("🖼️");if(gameStats().w>0)badges.push("🏆");if(store.get("giftInv",[]).length)badges.push("🎁");if(!badges.length)badges.push("🇳🇵");
+ $("pfBadgeTitle").textContent="Badges ("+badges.length+")";
+ $("pfBadgeRow").innerHTML=badges.map(b=>'<span class="pfBadgeIcon">'+b+'</span>').join("");
+ $("pfNick").textContent=store.get("nick","")||store.get("status","")||"WhatsNep";
+ $("pfCountry").textContent=store.get("country","")||"Nepal";
+ $("pfLevel").textContent="Level "+level();
+ $("pfGender").textContent=store.get("gender","")||"Member";
+ const since=store.get("memberSince",0);if(!since)store.set("memberSince",Date.now());
+ const yrs=since?Math.floor((Date.now()-since)/(365.25*864e5)):0;
+ $("pfSince").textContent=yrs>=1?("Member since "+yrs+" year"+(yrs>1?"s":"")+" ago"):"New member";
+ $("pfVerify").style.display=user?"inline-flex":"none";
+ const cover=store.get("cover","");$("pfCover").style.backgroundImage=cover?("url("+cover+")"):"";
+ const likes=store.get("likes",0),foot=store.get("footprints",0);
+ $("pfStats").innerHTML=
+  pfStat(likes,"Likes","❤️")+pfStat(foot,"Footprints","👁️")+pfStat(pfFriendsN,"Friends","👥","friends")+pfStat(store.get("recentRooms",[]).length,"Chatrooms","💬","rooms")+
+  pfStat(store.get("followers",0),"Followers","👥")+pfStat(store.get("following",0),"Following","👥")+pfStat(store.get("giftSent",0),"Gift Sent","🎁","shop")+pfStat(store.get("giftInv",[]).length,"Gift Received","🎁","shop");
+ $("pfStats").querySelectorAll("[data-pfgo]").forEach(b=>b.onclick=()=>{if(b.dataset.pfgo)go(b.dataset.pfgo)});
+ const post=store.get("myPost",null);
+ $("pfPostBox").innerHTML=post?('<div class="pfPostHead"><img src="'+esc(src)+'"><span><b>'+esc(n)+'</b> <span class="pfVerify" style="width:22px;height:22px;font-size:12px">U</span><br><span class="mut">'+level()+' · '+esc(store.get("country","")||"Nepal")+'</span></span><span style="flex:1"></span><span class="mut">'+new Date(post.t).toLocaleDateString()+'</span></div><div class="pfPostText">'+esc(post.text)+'</div>')
+  :'<p class="mut">Ahile post chhaina — tala bata pahilo post garnus ✍️</p>';
+ if(!$("pGender").value)$("pGender").value=store.get("gender","");if(!$("pNick").value)$("pNick").value=store.get("nick","");if(!$("pCountry").value)$("pCountry").value=store.get("country","");
+ if(user)db.collection("users").doc(user.uid).collection("friends").get().then(s=>{if(pfFriendsN!==s.size){pfFriendsN=s.size;const el=$("pfStats");if(el&&currentView==="profile")renderProfilePage(n,src)}}).catch(()=>{});
+}
 function go(v){currentView=v;document.querySelectorAll(".view").forEach(x=>x.classList.add("hide"));$("v-"+v).classList.remove("hide");
  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===v));window.scrollTo(0,0);
  if(v==="rooms"||v==="home")renderRooms();if(v==="friends")renderFriends();if(v==="shop")renderShop();if(v==="games")renderLobby();
@@ -886,7 +943,7 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#ro
 $("giftSend").onclick=()=>{const g=GIFTS[selGift],total=g[2]*giftQty;
  if(!room)return toast("Room join garnus pahila");
  if(coins<total)return toast("🪙 Coins pugena — 🪙"+total+" chahinchha");
- addCoins(-total);addXp(15);
+ addCoins(-total);addXp(15);store.set("giftSent",store.get("giftSent",0)+giftQty);
  const to=($("giftTo")&&$("giftTo").value)||"";
  postRoom("🎁 "+displayName()+" le "+(to?to+" lai ":"room sabai lai ")+g[0]+" "+g[1]+" ×"+giftQty+" gift pathayo! (🪙"+total+" WhatsNep Coin)\n[[GIFT:"+g[0]+":"+g[1]+"]]","gift");
  notify("🎁 Gift sent "+g[1]+" ×"+giftQty);toast("🎁 Gift pathaiyo!");migTab("chat")};
@@ -1674,13 +1731,24 @@ $("avSave").onclick=()=>{const c=document.createElement("canvas");c.width=c.heig
  x.font="130px serif";x.textAlign="center";x.fillText(avFace,128,165);if(avAcc){x.font="70px serif";x.fillText(avAcc,190,80)}
  photo=c.toDataURL("image/jpeg",.85);store.set("photo",photo);renderMe();setPresence(true);toast("✅ Avatar saved")};
 /* PROFILE */
+$("pfEditBtn").onclick=()=>{$("pName").scrollIntoView({behavior:"smooth"});$("pName").focus()};
+$("pfPhotoBtn").onclick=()=>$("pPhoto").click();
+$("pfCoverBtn").onclick=()=>$("pCover").click();
+$("pCover").onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();
+ img.onload=()=>{const c=document.createElement("canvas");c.width=900;c.height=420;const x=c.getContext("2d");
+  const sc=Math.max(900/img.width,420/img.height);x.drawImage(img,(900-img.width*sc)/2,(420-img.height*sc)/2,img.width*sc,img.height*sc);
+  store.set("cover",c.toDataURL("image/jpeg",.8));renderMe();toast("🖼️ Cover photo saved")};
+ img.src=URL.createObjectURL(f)};
+$("pfPostBtn").onclick=()=>{const t=$("pfPostInput").value.trim();if(!t)return toast("Post lekhnus pahila");
+ store.set("myPost",{text:t.slice(0,500),t:Date.now()});$("pfPostInput").value="";renderMe();toast("✅ Post bhayo")};
+
 $("pPhoto").onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();
  img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");
   const s=Math.min(img.width,img.height);x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,256,256);
   photo=c.toDataURL("image/jpeg",.82);store.set("photo",photo);renderMe();toast("🖼️ Photo ready — Save garnus")};
  img.src=URL.createObjectURL(f)};
 $("pSave").onclick=async()=>{if($("pName").value.trim()){myNameS=$("pName").value.trim();store.set("name",myNameS)}
- store.set("bio",$("pBio").value.trim());store.set("country",$("pCountry").value.trim());store.set("status",$("pStatus").value.trim());
+ store.set("bio",$("pBio").value.trim());store.set("gender",$("pGender").value);store.set("nick",$("pNick").value.trim());store.set("country",$("pCountry").value.trim());store.set("status",$("pStatus").value.trim());
  const cid=$("pWid").value.trim().toLowerCase().replace(/^whatsnep-/,"");
  if(cid){if(!/^[a-z0-9_.-]{3,20}$/.test(cid))return toast("ID 3-20 char: a-z 0-9 _ . -");customId=cid;store.set("customId",cid)}
  if(user&&myNameS)await user.updateProfile({displayName:myNameS}).catch(()=>{});
