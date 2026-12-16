@@ -1,6 +1,6 @@
 // WhatsNep service worker — app-shell cache only.
 // Firebase / PeerJS / call traffic is cross-origin and never cached.
-const CACHE = 'whatsnep-v22';
+const CACHE = 'whatsnep-v23';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './logo.png',
   './icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png'];
 

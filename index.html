@@ -711,8 +711,13 @@ function enterApp(){$("auth").classList.add("hide");$("app").classList.remove("h
  if(startGo==="gaming")joinRoom("gaming");
  else if(["rooms","friends","profile","games"].includes(startGo))go(startGo);
  const d=new Date().toDateString();if(store.get("loginDay","")!==d){store.set("loginDay",d);addXp(25)}}
-async function setPresence(on){if(!user)return;try{await db.collection("users").doc(user.uid).set(
- {name:user.email===OWNER_EMAIL?"djneshan":displayName(),wid:myWid(),photo:photo||user.photoURL||"",status:store.get("status",""),bio:store.get("bio",""),country:store.get("country",""),level:level(),online:!!on&&!invisible,last:Date.now()},{merge:true})}catch(e){}}
+async function setPresence(on){if(!user)return;const nm=user.email===OWNER_EMAIL?"djneshan":displayName();
+ try{await db.collection("users").doc(user.uid).set(
+ {name:nm,wid:myWid(),photo:photo||user.photoURL||"",status:store.get("status",""),bio:store.get("bio",""),country:store.get("country",""),level:level(),online:!!on&&!invisible,last:Date.now()},{merge:true})}catch(e){}
+ /* Friend ID index: ID bata sathi khojna users list query garnu pardaina
+    (permission error ko mukhya karan tyahi query thiyo). Email chhaina. */
+ try{await db.collection("widIndex").doc(myWid()).set(
+ {uid:user.uid,name:nm,wid:myWid(),photo:photo||user.photoURL||"",last:Date.now()},{merge:true})}catch(e){}}
 
 /* ===== GAME LOBBY (screenshot style) — PLAY NOW = gaming room table =====
    No gambling game chhaina, sabai free. */
@@ -1582,13 +1587,30 @@ $("micBtn").onclick=async()=>{try{if(micStream){micStream.getTracks().forEach(t=
 $("copyWid").onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(myWid());toast("📋 ID copied")};
 $("shareWid").onclick=()=>{const t="WhatsNep ma mero ID: "+myWid()+" — https://nepalianonymous.github.io/whatsnap/";
  if(navigator.share)navigator.share({text:t});else if(navigator.clipboard){navigator.clipboard.writeText(t);toast("📋 Share text copied")}};
-$("addFriend").onclick=async()=>{const id=$("friendId").value.trim().toLowerCase();if(!id)return;
- if(!user)return toast("Login garnus pahila");
- try{const s=await db.collection("users").where("wid","==",id).limit(1).get();
-  if(s.empty)return toast("❌ ID bhettiyena — sathi login bhayeko hunu parchha");
-  const to=s.docs[0].id;if(to===user.uid)return toast("Afai lai hoina 😄");
+$("addFriend").onclick=async()=>{let id=$("friendId").value.trim().toLowerCase().replace(/\s+/g,"");
+ if(!id)return toast("Sathi ko WhatsNep ID halnus");
+ if(!id.startsWith("whatsnep-"))id="whatsnep-"+id.replace(/^whatsnap-/,"");
+ if(!user)return toast("Login garnus pahila — guest ma friend add hudaina");
+ if(id===myWid())return toast("Afai lai hoina 😄");
+ const btn=$("addFriend");btn.disabled=true;btn.textContent="⏳ Pathaudai...";
+ try{let to="",toName="";
+  /* 1) widIndex doc sidhai herne (list query hoina — permission safe) */
+  try{const d=await db.collection("widIndex").doc(id).get();
+   if(d.exists){to=d.data().uid||"";toName=d.data().name||""}}catch(e){}
+  /* 2) Purano user (index nabhayeko) ko lagi users query fallback */
+  if(!to){try{const s=await db.collection("users").where("wid","==",id).limit(1).get();
+   if(!s.empty){to=s.docs[0].id;toName=s.docs[0].data().name||""}}catch(e){}}
+  if(!to)return toast("❌ ID bhettiyena — sathi le 1 choti login garera app kholeko hunu parchha, ID feri check garnus");
+  if(to===user.uid)return toast("Afai lai hoina 😄");
+  const already=await db.collection("users").doc(user.uid).collection("friends").doc(to).get().catch(()=>null);
+  if(already&&already.exists)return toast("✅ "+maskEmail(toName||"Sathi")+" pahilai friend chha");
   await db.collection("friendRequests").add({from:user.uid,to:to,fromName:displayName(),fromWid:myWid(),t:Date.now()});
-  toast("✅ Request pathaiyo");notify("👥 Friend request sent")}catch(e){toast("❌ "+e.message)}};
+  $("friendId").value="";toast("✅ Friend request pathaiyo"+(toName?" — "+maskEmail(toName):""));
+  notify("👥 Friend request sent");
+ }catch(e){toast(e&&e.code==="permission-denied"
+   ?"❌ Permission error — page reload garera feri login garnus, ani try garnus"
+   :"❌ Request gayena — internet check garera feri try garnus")}
+ finally{btn.disabled=false;btn.textContent="Send Request"}};
 let prevReqIds=null;
 function watchRequests(){if(!user)return;
  db.collection("friendRequests").where("to","==",user.uid).onSnapshot(s=>{const rs=[];s.forEach(d=>rs.push(Object.assign({id:d.id},d.data())));
@@ -1599,6 +1621,9 @@ function watchRequests(){if(!user)return;
   $("reqBox").innerHTML=rs.map(r=>'<div class="row"><span class="grow"><b>'+esc(maskEmail(r.fromName))+'</b><br><span class="mut">'+esc(r.fromWid||"")+'</span></span><button class="btn s" data-acc="'+r.id+'" data-from="'+r.from+'" data-wid="'+esc(r.fromWid||"")+'" data-nm="'+esc(maskEmail(r.fromName))+'">Accept</button><button class="btn g s" data-rej="'+r.id+'">✖</button></div>').join("");
   $("reqBox").querySelectorAll("[data-acc]").forEach(b=>b.onclick=async()=>{
    await db.collection("users").doc(user.uid).collection("friends").doc(b.dataset.from).set({name:b.dataset.nm,wid:b.dataset.wid,t:Date.now()});
+   /* Request pathaune ko list ma pani thapne (duwai tira friend dekhinchha) */
+   try{await db.collection("users").doc(b.dataset.from).collection("friends").doc(user.uid)
+    .set({name:displayName(),wid:myWid(),t:Date.now()})}catch(e){}
    await db.collection("friendRequests").doc(b.dataset.acc).delete();toast("✅ Friend added");renderFriends()});
   $("reqBox").querySelectorAll("[data-rej]").forEach(b=>b.onclick=()=>db.collection("friendRequests").doc(b.dataset.rej).delete());
  },()=>{})}
@@ -1617,7 +1642,8 @@ async function renderFriends(){const el=$("friendList");
   el.querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>openChat(b.dataset.pm,b.dataset.nm));
   el.querySelectorAll("[data-call]").forEach(b=>b.onclick=()=>startCall(b.dataset.call,false));
   el.querySelectorAll("[data-vcall]").forEach(b=>b.onclick=()=>startCall(b.dataset.vcall,true));
- }catch(e){el.innerHTML='<div class="card"><p class="mut">Friend list load bhayena.</p></div>'}}
+ }catch(e){el.innerHTML='<div class="card"><p class="mut">Friend list load bhayena — internet check garnus.</p><button class="btn s" id="friendRetry">🔄 Feri try</button></div>';
+  const rb=$("friendRetry");if(rb)rb.onclick=()=>renderFriends()}}
 /* PEER CHAT + CALL — WebRTC (PeerJS) + STUN/TURN relay.
    K bata chalcha: duijana online + page khulla + mic/camera permission +
    internet. TURN relay le farak network (WiFi/mobile data) ma pani

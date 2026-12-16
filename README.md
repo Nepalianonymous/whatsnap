@@ -57,3 +57,8 @@ MIT
 - Profile Badges post/activity anusar: 1 post First Post · 5 Creator · 10 Star Poster · 25 Influencer, sathai game win/streak, gift sent/received, friends, level, coin-rich, style badge — naam sahit dekhinchha, post history (50 samma) save huncha
 - 🎮 Advance games: 🟩 `.wordle` (5-letter, 6 chance, 🟩🟨 HD tiles, free) + 🂡 `.blackjack` Blackjack 21 (2-4P join table, hit/stand, real HD card, Ace=11/1, free) — Game Lobby ma 19 game, afnai dedicated room
 - 🌟 Daily Challenge: harek din farak game, aaja jite +100🪙 bonus (ek din ma ek choti); 🔥 win streak/best streak, win % lobby + `.score` ma
+
+## 👥 Friend Add Fix (v23)
+- "Missing or insufficient permissions" fix: friend ID khojna aba `widIndex` (whatsnep-xxxx → uid/name, email chhaina) bata sidhai herinchha, users list query garnu pardaina; Firestore rules ma users/friends/friendRequests ko get/list/create spashta garieko chha — **rules publish garnu parchha**.
+- ID matra (whatsnep- nabhayeko) hale pani milcha; pahilai friend bhaye bhancha; Accept garda duwai ko friend list ma thapinchha; friend list load nabhaye 🔄 Feri try button.
+- Sathi le 1 choti login garera app kholeko hunu parchha (ID index tyahi bela banchha); guest ma friend add hudaina.
