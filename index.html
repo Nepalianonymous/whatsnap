@@ -321,6 +321,126 @@ body.auth-mode #homeCard,body.auth-mode #shopCard,body.auth-mode #avatarCard{dis
 .pickRow button.locked{opacity:.45}
 #homeTitleBadge{color:#ffd54a;font-weight:800}
 @media(max-width:420px){.menuGrid{grid-template-columns:repeat(3,1fr)}.shopGrid{grid-template-columns:1fr 1fr}}
+
+/* ===== SCREENSHOT REDESIGN (original): yellow login · blue rooms · dark chat ·
+   purple friends · VIP profile/gifts · neon games · moderation dashboard ===== */
+/* --- yellow classic login --- */
+body.auth-mode{background:linear-gradient(180deg,#ffe600 0,#ffd400 42%,#ff9e00 82%,#f57c00 100%)}
+body.auth-mode main{padding:0;align-items:stretch}
+body.auth-mode #accountCard{width:min(460px,100vw);margin:0 auto;border:none;border-radius:0;background:transparent;color:#5b4300;box-shadow:none;padding:34px 26px 0;display:flex;flex-direction:column}
+body.auth-mode #authHero{background:transparent;margin:0 0 26px;padding:0;border:none}
+body.auth-mode #authLogo{width:150px;height:108px;object-fit:cover;border-radius:50% 46% 52% 48%/58% 52% 48% 42%;border:5px solid #fff;box-shadow:0 8px 22px #0005;background:#00a8e8}
+body.auth-mode #authHero h1{color:#fff;font-size:40px;text-shadow:0 2px 0 #e65100,0 4px 10px #0006;margin-top:10px}
+body.auth-mode #authHero h1 .np{color:#00b0f0}
+body.auth-mode #authHero p{color:#7a5200;font-weight:700}
+body.auth-mode #authHero .brandLine{color:#7a5200}
+body.auth-mode #authHero .brandLine a{color:#045a9c!important}
+body.auth-mode .authTabs{background:#ffffff88;border:1px solid #fff;border-radius:26px;padding:3px;margin-bottom:12px}
+body.auth-mode .authTabs button{color:#8a5a00;border-radius:22px}
+body.auth-mode .authTabs button.active{background:linear-gradient(180deg,#ff7043,#f4511e);color:#fff;box-shadow:0 2px 6px #0004}
+body.auth-mode input{background:#fff;border:1px solid #e0e0e0;color:#333;border-radius:5px;padding:14px 15px;box-shadow:inset 0 1px 3px #0002}
+body.auth-mode input::placeholder{color:#9e9e9e}
+body.auth-mode #showPwBtn{background:#fff;border:1px solid #e0e0e0;color:#f57c00;border-radius:5px}
+body.auth-mode #emailAuthBtn{background:linear-gradient(180deg,#ff8a3d,#ff5722 55%,#f4511e);color:#fff;border:1px solid #d84315;border-radius:5px;font-size:19px;padding:15px;box-shadow:0 3px 0 #bf360c,0 6px 14px #0004;text-shadow:0 1px 2px #0006}
+body.auth-mode #googleBtn{background:#fff;color:#444;border:1px solid #ddd;border-radius:5px;box-shadow:0 2px 6px #0003}
+body.auth-mode .hint,body.auth-mode .linkBtn{color:#7a5200}
+body.auth-mode #authMsg{background:#fff3e0;border-color:#ff9800;color:#bf360c}
+.loginOpts{display:none}
+body.auth-mode .loginOpts{display:flex;gap:18px;align-items:center;margin:2px 2px 12px;font-size:14px;color:#5b4300;font-weight:600}
+.loginOpts label{display:flex;gap:7px;align-items:center;cursor:pointer}
+.loginOpts input[type=checkbox]{width:20px;height:20px;accent-color:#2196f3;flex:none}
+.authFoot{display:none}
+body.auth-mode .authFoot{display:flex;order:9;margin:auto -26px 0;background:linear-gradient(180deg,#616161,#424242);color:#eee}
+.authFoot button{flex:1;background:none;border:none;color:#eee;font-size:13px;padding:15px 2px;border-radius:0}
+.authFoot button+button{border-left:1px solid #ffffff33}
+body.auth-mode footer{display:none}
+/* --- blue rooms list with counts --- */
+body.app-mode.view-rooms{background:#eef4fb}
+body.app-mode.view-rooms #roomsCard{background:#f7fbff;border:none;box-shadow:none;color:#123}
+body.app-mode.view-rooms .viewTitle{color:#045a9c;border:none;font-size:20px}
+body.app-mode.view-rooms .hint{color:#607d8b}
+#roomsCard .chips button{background:#fff;color:#045a9c;border:1px solid #bbdefb}
+#roomsCard .chips button.active{background:#0a6ed1;color:#fff}
+#roomsCard input{background:#fff;color:#123;border:1px solid #cfd8dc;border-radius:24px}
+.roomGroup{color:#37474f;font-weight:900;letter-spacing:.6px;font-size:13px;margin:16px 2px 4px;text-transform:uppercase}
+.room{background:#fff;border:none;border-bottom:1px solid #e3edf7;border-left:none;border-radius:0;margin:0;padding:11px 6px;color:#123}
+.room .ric{width:46px;height:46px;flex:none;display:flex;align-items:center;justify-content:center;font-size:24px;border-radius:11px;background:linear-gradient(145deg,#29b6f6,#0277bd);box-shadow:0 4px 10px #0277bd55}
+.room:nth-child(3n) .ric{background:linear-gradient(145deg,#ec407a,#c2185b)}
+.room:nth-child(4n) .ric{background:linear-gradient(145deg,#ffb300,#f57c00)}
+.room:nth-child(5n) .ric{background:linear-gradient(145deg,#7e57c2,#4527a0)}
+.room .ri b{color:#102a43;font-size:15px;letter-spacing:.3px}
+.room small{color:#78909c}
+.roomCount{color:#0097a7;font-weight:800;font-size:13px;white-space:nowrap}
+.room .primary{background:none;border:none;color:#90a4ae;font-size:20px;padding:4px 6px;box-shadow:none}
+#recentRooms .room{cursor:pointer}
+/* --- dark chat --- */
+#chatScreen{background:radial-gradient(600px 300px at 80% -5%,#1565c033,transparent),#070b14}
+#chatHead{background:#0a0f1acc;border-bottom:1px solid #ffffff14}
+#chat{background:transparent}
+.msg{border-radius:18px;box-shadow:0 2px 8px #0007}
+.msg.me{background:linear-gradient(135deg,#2979ff,#1565ff);color:#fff;border-bottom-right-radius:5px}
+.msg.them{background:#1c2433;color:#eceff1;border-bottom-left-radius:5px}
+.msg small{opacity:.75}
+#composer{background:#0a0f1a;border-top:1px solid #ffffff14}
+#composer input{background:#161e2c;border:1px solid #ffffff1a;color:#fff;border-radius:24px}
+/* --- purple friends online/offline --- */
+body.app-mode.view-friends,body.app-mode.view-chats{background:linear-gradient(180deg,#1a0533,#12002b)}
+body.app-mode.view-friends #friendsCard,body.app-mode.view-chats #friendsCard{background:transparent;border:none;box-shadow:none}
+#friendsCard .viewTitle{font-size:30px;color:#fff;border:none}
+#friendsCard input{background:#ffffff14;border:1px solid #ffffff22;color:#fff;border-radius:22px}
+.friendGroup{display:flex;align-items:center;gap:9px;color:#fff;font-weight:800;margin:16px 2px 7px}
+.friendGroup i{font-style:normal;background:#00c853;color:#fff;border-radius:50%;min-width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;padding:0 5px}
+.friendGroup.off i{background:#616161}
+.friend{background:#ffffff10;border:none;border-left:none;border-radius:30px;padding:8px 12px;margin:7px 0}
+.friend img{width:46px;height:46px;border-radius:50%;border:2px solid #00c853;object-fit:cover;background:#311b92}
+.friend .fi b{color:#fff}.friend small{color:#b39ddb}
+.friend button{background:#ffffff18;border:none;border-radius:50%;width:38px;height:38px;flex:none}
+/* --- VIP profile + gifts --- */
+#vipHero{display:none}
+body.app-mode.view-profile #vipHero{display:block;order:-1}
+#vipHero{background:radial-gradient(500px 220px at 50% -40px,#ff8f0055,transparent),linear-gradient(180deg,#1b1b1b,#0d0d0d);border:1px solid #ffb30055;border-radius:16px;padding:20px 14px 14px;text-align:center;color:#fff}
+.vipRing{width:118px;height:118px;margin:0 auto;border-radius:50%;padding:5px;background:conic-gradient(#ffd54a,#ff8f00,#fff8e1,#ffb300,#ffd54a);box-shadow:0 0 26px #ffb30088}
+.vipRing img{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#263238}
+#vipHero h2{margin:10px 0 2px;font-size:23px}
+#vipHero .vipSub{color:#bdbdbd;font-size:13px}
+.vipBadges{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:9px 0}
+.vipBadges span{background:#263238;border:1px solid #ffb30066;color:#ffd54a;border-radius:12px;padding:3px 9px;font-size:11px;font-weight:800}
+.vipLevels{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
+.vipLevels div{border-radius:12px;padding:10px 4px;background:linear-gradient(160deg,#311b92,#1a0533);border:1px solid #7e57c266}
+.vipLevels div:nth-child(2){background:linear-gradient(160deg,#4e2600,#211100);border-color:#ffb30066}
+.vipLevels div:nth-child(3){background:linear-gradient(160deg,#123524,#04150b);border-color:#00c85366}
+.vipLevels b{display:block;font-size:17px}.vipLevels small{color:#cfd8dc}
+.vipBtns{display:flex;gap:10px}.vipBtns button{flex:1;border-radius:26px;padding:13px;font-size:15px;font-weight:900;border:none}
+#vipEditBtn{background:linear-gradient(90deg,#ff7043,#ff5722);color:#fff}
+#vipGiftBtn{background:linear-gradient(90deg,#d84315,#bf360c);color:#fff}
+body.app-mode.view-profile #giftsCard{background:linear-gradient(180deg,#161616,#0d0d0d);border-color:#ffb30044}
+.giftTabs{display:flex;gap:4px;margin:10px 0;border-bottom:1px solid #ffffff22}
+.giftTabs button{flex:1;background:none;border:none;color:#bdbdbd;border-radius:0;padding:10px 2px;font-weight:700}
+.giftTabs button.active{color:#ffb300;border-bottom:3px solid #ff8f00}
+#giftGrid button{background:linear-gradient(160deg,#263238,#141414);border:1px solid #ffb30033;border-radius:14px;color:#fff}
+#giftGrid small{color:#ffd54a}
+/* --- neon games --- */
+body.app-mode.view-games{background:radial-gradient(700px 380px at 50% -60px,#311b9266,transparent),#05030f}
+.gameBox{background:linear-gradient(165deg,#120a2e,#070418);border:1px solid #00e5ff55;box-shadow:0 0 18px #2979ff33,inset 0 0 24px #7c4dff18;border-radius:18px;color:#e3f2fd}
+.gameBox h3{color:#fff;text-shadow:0 0 12px #00e5ff}
+.diceFace{filter:drop-shadow(0 0 14px #00e5ff)}
+.gameBox .primary{background:linear-gradient(90deg,#7c4dff,#2979ff);color:#fff;border:1px solid #00e5ff;border-radius:22px;box-shadow:0 0 16px #2979ff88}
+.ttt{display:grid;grid-template-columns:repeat(3,52px);gap:6px;justify-content:center;margin:10px 0}
+.ttt button{height:52px;font-size:24px;font-weight:900;background:#0d1b3e;border:1px solid #00e5ff66;color:#00e5ff;border-radius:10px}
+.lowCards{font-size:52px;letter-spacing:8px;margin:8px 0}
+/* --- moderation dashboard --- */
+#modDash{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+#modDash .md{border-radius:16px;padding:15px;background:#1c1c22;border:1px solid #ffffff1a;color:#eceff1;text-align:left}
+#modDash .md b{display:block;font-size:27px;margin:7px 0 2px}
+#modDash .md small{color:#b0bec5}
+#modDash .md.rep{background:linear-gradient(150deg,#3a0d12,#1c0508);border-color:#d32f2f66}
+#modDash .md.rep b{color:#ff5252}
+#modDash .md.mem{background:linear-gradient(150deg,#3a2a00,#1c1400);border-color:#ffb30066}
+#modDash .md.mem b{color:#ffd54a}
+#modDash .md.aud b{color:#eceff1}
+#modDash .md.post b{color:#80d8ff}
+@media(max-width:420px){#roomGiftGrid{grid-template-columns:repeat(4,1fr)}.vipLevels{gap:6px}}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -371,7 +491,7 @@ body.auth-mode #homeCard,body.auth-mode #shopCard,body.auth-mode #avatarCard{dis
         <input type="text" id="authDisplayName" placeholder="Tapai ko naam (sign up ma)" autocomplete="name" style="display:none">
         <input type="email" id="authEmailInput" placeholder="Email address" autocomplete="email">
         <div class="row"><input type="password" id="authPassword" placeholder="Password (kamti ma 6 character)" autocomplete="current-password"><button id="showPwBtn" type="button">👁️</button></div>
-        <button class="primary" id="emailAuthBtn">Login garnus</button>
+        <div class="loginOpts"><label><input type="checkbox" id="autoLoginChk" checked> Auto Login</label><label><input type="checkbox" id="invisibleChk"> Login as Invisible</label></div><button class="primary" id="emailAuthBtn">Login</button>
         <div class="row"><button class="linkBtn" id="forgotBtn">Password birsinu bhayo? Reset email pathaunus</button><button class="linkBtn" id="verifyBtn" style="display:none">✉️ Email verify garnus</button></div>
         <div class="hint">Email/password wa Gmail — duitai le eutai real WhatsNep ID. Password Firebase ma safe chha, WhatsNep le dekhdaina.</div>
         <button class="linkBtn" id="guestBtn" type="button">Login nagari Guest ma chalaunus →</button>
@@ -389,7 +509,10 @@ body.auth-mode #homeCard,body.auth-mode #shopCard,body.auth-mode #avatarCard{dis
         <div class="hint">Gmail bata login bhaye pani yaha password set garera pachhi email+password le login garna milchha.</div>
       </div>
     </div>
+  <div class="authFoot"><button type="button" id="footSignup">Create Account</button><button type="button" id="footFun">Fun Things To Do</button><button type="button" id="footHelp">Help</button></div>
   </section>
+
+  <section class="card" id="vipHero" aria-label="VIP profile"><div class="vipRing"><img id="vipPhoto" src="icon-192.png" alt=""></div><h2 id="vipName">WhatsNep</h2><div class="vipSub" id="vipSub">ID: — · 🔒 email hidden</div><div class="vipBadges" id="vipBadges"></div><div class="vipLevels"><div><b id="vipWealth">Lv.1</b><small>💎 Wealth</small></div><div><b id="vipPopular">Lv.1</b><small>🔥 Popular</small></div><div><b id="vipLevel">VIP 1</b><small>👑 VIP Level</small></div></div><div class="vipBtns"><button type="button" id="vipEditBtn">✏️ Edit Profile</button><button type="button" id="vipGiftBtn">🎁 Send Gift</button></div></section>
 
   <section class="card" id="idCard">
     <label>🆔 MERO ID — friend lai share garnus</label>
@@ -658,7 +781,7 @@ $("googleBtn").onclick=async()=>{
 };
 $("signOutBtn").onclick=()=>auth&&auth.signOut().catch(authError);
 
-function myDisplayName(){return currentUser?(currentUser.displayName||currentUser.email||"WhatsNep user"):"Guest";}
+function myDisplayName(){const n=currentUser?(currentUser.displayName||""):"";return n&&!/^[^\s@]+@[^\s@]+$/.test(n)?n:(currentUser?"WhatsNep user":"Guest");}
 function myPhoto(){return localStorage.getItem("whatsnap-myphoto")||(currentUser&&currentUser.photoURL?currentUser.photoURL:"");}
 
 /* ================= Identity + PeerJS ================= */
@@ -708,7 +831,7 @@ if(auth){
       $("authPhoto").src=u.photoURL||"";$("authPhoto").style.display=u.photoURL?"block":"none";
       $("authName").textContent=(u.displayName||"WhatsNep user")+(u.emailVerified?" ✓":"");
       $("authName").classList.toggle("verified",!!u.emailVerified);
-      $("authEmail").textContent=(u.email||"")+(u.emailVerified?" · Gmail verified ✓":" · Gmail not verified");
+      $("authEmail").textContent="🔒 Email hidden"+(u.emailVerified?" · Verified ✓":" · Not verified");
       $("googleBtn").style.display="none";$("signOutBtn").style.display="block";
       sys("🙏 Namaste "+(u.displayName||"")+"! Gmail login bhayo — tapai ko real ID fixed chha.");
       initPeer(userId(u));
@@ -956,7 +1079,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&peer&&pee
 let mode="login";
 const setMode=m=>{mode=m;$("tabLogin").classList.toggle("active",m==="login");$("tabSignup").classList.toggle("active",m==="signup");
  $("authDisplayName").style.display=m==="signup"?"block":"none";
- $("emailAuthBtn").textContent=m==="signup"?"✨ Account banaunus":"Login garnus";
+ $("emailAuthBtn").textContent=m==="signup"?"✨ Create Account":"Login";
  $("authPassword").autocomplete=m==="signup"?"new-password":"current-password";};
 $("tabLogin").onclick=()=>setMode("login");$("tabSignup").onclick=()=>setMode("signup");
 $("showPwBtn").onclick=()=>{const i=$("authPassword");i.type=i.type==="password"?"text":"password";};
@@ -971,14 +1094,14 @@ $("emailAuthBtn").onclick=async()=>{
   if(mode==="signup"){const r=await auth.createUserWithEmailAndPassword(email,pw);
    if(name)await r.user.updateProfile({displayName:name});
    try{await r.user.sendEmailVerification();sys("✉️ Verification email pathaiyo — inbox/spam check garnus.");}catch(e){}
-   sys("🎉 Account banyo! Namaste "+(name||email));}
+   sys("🎉 Account banyo! Namaste "+(name||"WhatsNep user"));}
   else{await auth.signInWithEmailAndPassword(email,pw);sys("✅ Login bhayo!");}
   $("authPassword").value="";
  }catch(e){friendly(e);}finally{$("emailAuthBtn").disabled=false;}
 };
 $("forgotBtn").onclick=async()=>{const email=$("authEmailInput").value.trim()||(currentUser&&currentUser.email)||"";
  if(!email)return sys("Pahila email halnus, ani reset thichnus.");
- try{await auth.sendPasswordResetEmail(email);sys("✉️ Password reset email pathaiyo: "+email+" (inbox/spam check garnus)");}catch(e){friendly(e);}};
+ try{await auth.sendPasswordResetEmail(email);sys("✉️ Password reset email pathaiyo (inbox/spam check garnus)");}catch(e){friendly(e);}};
 $("verifyBtn").onclick=async()=>{if(!currentUser)return;
  try{await currentUser.sendEmailVerification();sys("✉️ Verification email pathaiyo.");}catch(e){friendly(e);}};
 $("saveProfileBtn").onclick=async()=>{
@@ -1592,7 +1715,7 @@ function refreshRoleUI(){myRole=computeRole();window.__myRole=myRole;
  renderRoleList()}
 function renderRoleList(){const el=$("roleList");if(!el)return;
  const items=Object.values(roles).filter(r=>r.role&&r.role!=="member");
- el.innerHTML=(myRole==="owner"?`<div class="roleRow"><div class="ri"><b>djneshan</b>${badge("owner")}<small>${OWNER_EMAIL}</small></div></div>`:"")
+ el.innerHTML=(myRole==="owner"?`<div class="roleRow"><div class="ri"><b>djneshan</b>${badge("owner")}<small>🔒 email hidden</small></div></div>`:"")
   +(items.length?items.map(r=>`<div class="roleRow"><div class="ri"><b>${esc(dispKey(r.target))}</b>${badge(r.role)}<small>${esc(r.by||"")} · ${r.ts?new Date(r.ts).toLocaleDateString():""}</small></div><button data-unrole="${esc(r.target)}">Hataune</button></div>`).join("")
   :'<p class="hint">Ahile staff chhaina — mathi bata Admin/Mod/D-Mod banaunus.</p>');
  el.querySelectorAll("[data-unrole]").forEach(b=>b.onclick=()=>setRole(b.dataset.unrole,"member"))}
@@ -1600,7 +1723,7 @@ async function setRole(targetRaw,role){if(!["owner","admin"].includes(myRole))re
  const target=normKey(targetRaw);if(!target)return toast("Email wa WhatsNep ID halnus");
  if(target===OWNER_EMAIL)return toast("👑 djneshan Owner/CEO/MD ho — role change mildaina");
  if(!["admin","mod","dmod","member"].includes(role))return toast("⚠️ Yo role dina mildaina");
- const rec={target,role,by:(me()&&me().email)||"djneshan",ts:Date.now()};
+ const rec={target,role,by:myRole==="owner"?"djneshan":"staff",ts:Date.now()};
  if(role==="member")delete roles[target];else roles[target]=rec;
  save("whatsnep-roles",roles);refreshRoleUI();
  let cloud=false;
@@ -2005,6 +2128,238 @@ $("avSaveBtn").onclick=()=>{
  if(window.__addXP)window.__addXP(5,"avatar");};
 setInterval(()=>{$("coinBal3").textContent=coins()},3000);
 applyShop();
+})();
+</script>
+
+<script>
+/* ===== Screenshot redesign layer + email privacy (original, additive) ===== */
+(function(){"use strict";const $=id=>document.getElementById(id);
+const store=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const esc=t=>String(t||"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast=t=>{if(window.__toast)window.__toast(t)};
+let db=null;try{db=firebase.firestore()}catch(e){}
+const me=()=>{try{return (typeof currentUser!=="undefined")?currentUser:null}catch(e){return null}};
+
+/* ---- 🔒 email privacy: mask any email that reaches the visible UI
+   (old Firestore docs may still hold an email as display name) ---- */
+const EMAIL_RE=/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+function scrub(node){
+  if(!node)return;
+  const walk=document.createTreeWalker(node,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
+    const p=n.parentElement;
+    if(!p||/^(SCRIPT|STYLE|INPUT|TEXTAREA)$/.test(p.tagName))return NodeFilter.FILTER_REJECT;
+    return n.nodeValue&&n.nodeValue.includes("@")?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
+  const hits=[];while(walk.nextNode())hits.push(walk.currentNode);
+  hits.forEach(n=>{const v=n.nodeValue.replace(EMAIL_RE,"🔒 hidden");
+    if(v!==n.nodeValue)n.nodeValue=v;});
+}
+let scrubT=null;
+new MutationObserver(()=>{clearTimeout(scrubT);scrubT=setTimeout(()=>scrub(document.body),120);})
+  .observe(document.body,{childList:true,subtree:true,characterData:true});
+scrub(document.body);
+
+/* ---- yellow login: Auto Login (Firebase persistence) + Invisible presence ---- */
+const autoChk=$("autoLoginChk"),invChk=$("invisibleChk");
+if(autoChk){autoChk.checked=store("whatsnep-autologin",true);
+  autoChk.onchange=()=>{save("whatsnep-autologin",autoChk.checked);
+    try{if(typeof auth!=="undefined"&&auth&&firebase.auth.Auth)
+      auth.setPersistence(autoChk.checked?firebase.auth.Auth.Persistence.LOCAL
+        :firebase.auth.Auth.Persistence.SESSION);}catch(e){}};}
+if(invChk){invChk.checked=store("whatsnep-invisible",false);
+  invChk.onchange=()=>{save("whatsnep-invisible",invChk.checked);applyInvisible();};}
+function applyInvisible(){
+  const u=me();if(!u||!db)return;
+  if(store("whatsnep-invisible",false))
+    db.collection("users").doc(u.uid).set({online:false,lastSeen:Date.now()},{merge:true}).catch(()=>{});}
+setInterval(applyInvisible,35000);
+$("footSignup").onclick=()=>$("tabSignup").click();
+$("footFun").onclick=()=>{try{sessionStorage.setItem("whatsnep-guest","1")}catch(e){}
+  document.body.classList.remove("auth-mode");document.body.classList.add("app-mode","guest");
+  if(window.__showView)window.__showView("games");};
+$("footHelp").onclick=()=>{const m=$("authMsg");m.style.display="block";
+  m.textContent="🆘 Help: Email + password wa Gmail le login garnus. Password birsiye 'Password birsinu bhayo?' thichnus. Login nagari Guest ma pani chalauna milchha. Support: neshanrai.blogspot.com";};
+
+/* ---- blue rooms: group headers, live counts (n/80), recent rooms ---- */
+let roomCounts={};
+async function loadRoomCounts(){
+  const u=me();if(!u||!db)return;
+  const ids=[...document.querySelectorAll("#roomList [data-room]")].map(b=>b.dataset.room);
+  await Promise.all(ids.map(async id=>{
+    try{const snap=await db.collection("rooms").doc(id).collection("members").get();
+      const now=Date.now();let n=0;
+      snap.forEach(d=>{const m=d.data();if(m.online&&now-(m.ts||0)<90000)n++;});
+      roomCounts[id]=n;}catch(e){}}));
+  decorateRooms();}
+function decorateRooms(){
+  const list=$("roomList");if(!list)return;
+  list.querySelectorAll(".roomGroup").forEach(e=>e.remove());
+  const rows=[...list.querySelectorAll(".room")];
+  let lastGroup="";
+  rows.forEach(row=>{
+    const btn=row.querySelector("[data-room]");if(!btn)return;
+    const id=btn.dataset.room;
+    let cnt=row.querySelector(".roomCount");
+    if(!cnt){cnt=document.createElement("span");cnt.className="roomCount";
+      row.insertBefore(cnt,btn);}
+    cnt.textContent="("+(roomCounts[id]!==undefined?roomCounts[id]:"·")+"/80)";
+    btn.textContent="›";btn.title="Join room";
+    const small=(row.querySelector("small")||{}).textContent||"";
+    const group=/Gaming|Game/i.test(small)?"🎮 Play Games":"⭐ Official";
+    if(group!==lastGroup){lastGroup=group;
+      const h=document.createElement("div");h.className="roomGroup";h.textContent=group;
+      list.insertBefore(h,row);}
+  });
+  renderRecent();}
+function renderRecent(){
+  let box=$("recentRooms");
+  if(!box){box=document.createElement("div");box.id="recentRooms";
+    $("roomList").after(box);}
+  const recent=store("whatsnep-recent-rooms",[]);
+  if(!recent.length){box.innerHTML="";return;}
+  box.innerHTML='<div class="roomGroup">🕐 Recent Rooms</div>'+recent.map(r=>
+    `<div class="room" data-recent="${esc(r.id)}"><div class="ric">${esc(r.icon||"🏠")}</div>
+     <div class="ri"><b>${esc(r.name)}</b><small>Recent</small></div>
+     <span class="roomCount">(${roomCounts[r.id]!==undefined?roomCounts[r.id]:"·"}/80)</span><span>›</span></div>`).join("");
+  box.querySelectorAll("[data-recent]").forEach(el=>el.onclick=()=>{
+    const b=document.querySelector('#roomList [data-room="'+el.dataset.recent+'"]');
+    if(b)b.click();else toast("⚠️ Yo room ahile list ma chhaina — search garnus.");});}
+document.addEventListener("click",e=>{
+  const b=e.target.closest?e.target.closest("#roomList [data-room]"):null;if(!b)return;
+  const row=b.closest(".room"),name=row?row.querySelector("b").textContent:b.dataset.room;
+  const icon=row?(row.querySelector(".ric")||{}).textContent:"🏠";
+  let recent=store("whatsnep-recent-rooms",[]).filter(r=>r.id!==b.dataset.room);
+  recent.unshift({id:b.dataset.room,name,icon});save("whatsnep-recent-rooms",recent.slice(0,5));
+  setTimeout(()=>{decorateRooms();loadRoomCounts();},400);},true);
+const roomObs=new MutationObserver(()=>{clearTimeout(window.__rcT);
+  window.__rcT=setTimeout(()=>{roomObs.disconnect();decorateRooms();
+    roomObs.observe($("roomList"),{childList:true});},150);});
+roomObs.observe($("roomList"),{childList:true});
+setInterval(()=>{if(document.body.classList.contains("view-rooms"))loadRoomCounts();},60000);
+setTimeout(()=>{decorateRooms();loadRoomCounts();},1500);
+
+/* ---- purple friends: Online / Offline groups with counts ---- */
+function decorateFriends(){
+  const list=$("friendList");if(!list)return;
+  list.querySelectorAll(".friendGroup").forEach(e=>e.remove());
+  const rows=[...list.querySelectorAll(".friend")];
+  if(!rows.length)return;
+  const on=rows.filter(r=>r.querySelector(".onDot"));
+  const off=rows.filter(r=>!r.querySelector(".onDot"));
+  const mk=(label,n,cls)=>{const h=document.createElement("div");
+    h.className="friendGroup "+cls;h.innerHTML="<i>"+n+"</i> "+label;return h;};
+  if(on.length)list.insertBefore(mk("Online",on.length,""),on[0]);
+  if(off.length)list.insertBefore(mk("Offline",off.length,"off"),off[0]);
+  /* keep online first */
+  on.forEach(r=>list.appendChild(r));off.forEach(r=>list.appendChild(r));
+  const oh=list.querySelector(".friendGroup:not(.off)"),fh=list.querySelector(".friendGroup.off");
+  if(oh&&on[0])list.insertBefore(oh,on[0]);
+  if(fh&&off[0])list.insertBefore(fh,off[0]);}
+let friendT=null;
+const friendObs=new MutationObserver(()=>{clearTimeout(friendT);
+  friendT=setTimeout(()=>{friendObs.disconnect();decorateFriends();
+    friendObs.observe($("friendList"),{childList:true});},150);});
+friendObs.observe($("friendList"),{childList:true});
+
+/* ---- VIP profile hero + gift tabs ---- */
+function refreshVIP(){
+  const name=(typeof myDisplayName==="function")?myDisplayName():"Guest";
+  $("vipName").textContent=(window.__myRole==="owner")?"djneshan":name;
+  $("vipSub").textContent="ID: "+($("myId").value||"—")+" · 🔒 email hidden";
+  try{const ph=myPhoto();if(ph)$("vipPhoto").src=ph;}catch(e){}
+  const coins=window.__getCoins?window.__getCoins():store("whatsnep-coins",100);
+  const xi=window.__xpInfo?window.__xpInfo():{level:1,xp:0};
+  const gifts=(window.__giftHist?window.__giftHist():[]).length;
+  const friends=document.querySelectorAll("#friendList .friend").length;
+  $("vipWealth").textContent="Lv."+Math.max(1,Math.floor(coins/200)+1);
+  $("vipPopular").textContent="Lv."+Math.max(1,Math.floor((friends*2+gifts)/3)+1);
+  $("vipLevel").textContent="VIP "+Math.min(10,Math.max(1,Math.floor(xi.level/2)+1));
+  const role=window.__myRole||"member";
+  $("vipBadges").innerHTML=
+    (role!=="member"?'<span>'+esc(role.toUpperCase())+"</span>":"")+
+    "<span>⭐ Level "+xi.level+"</span><span>🪙 "+coins+"</span>"+
+    "<span>👥 "+friends+" friends</span><span>🎁 "+gifts+" gifts</span>";}
+setInterval(refreshVIP,3000);refreshVIP();
+$("vipEditBtn").onclick=()=>$("profileBox").scrollIntoView({behavior:"smooth"});
+$("vipGiftBtn").onclick=()=>{$("giftsCard").scrollIntoView({behavior:"smooth"});
+  setTimeout(()=>$("giftTo").focus(),500);};
+(function giftTabs(){
+  const grid=$("giftGrid");if(!grid||$("giftTabs"))return;
+  const tabs=document.createElement("div");tabs.className="giftTabs";tabs.id="giftTabs";
+  const cats=[["all","🎁 All"],["hot","🔥 Hot"],["event","🎉 Event"],["exclusive","💎 Exclusive"]];
+  tabs.innerHTML=cats.map((c,i)=>'<button data-gt="'+c[0]+'" class="'+(i===0?"active":"")+'">'+c[1]+"</button>").join("");
+  grid.before(tabs);
+  const priceOf=b=>{const m=(b.textContent||"").match(/(\d+)\s*🪙/);return m?+m[1]:0;};
+  tabs.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    tabs.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
+    grid.querySelectorAll("button").forEach(g=>{
+      const p=priceOf(g),c=b.dataset.gt;
+      g.style.display=(c==="all"||(c==="hot"&&p<=50)||(c==="event"&&p>50&&p<500)||(c==="exclusive"&&p>=500))?"":"none";});});
+})();
+
+/* ---- neon games: Low Card + Tic-Tac-Toe vs CPU ---- */
+(function extraGames(){
+  const grid=document.querySelector(".gameGrid");if(!grid||$("lowCardBox"))return;
+  const coins=()=>window.__getCoins?window.__getCoins():0;
+  const add=(n,w)=>{if(window.__addCoins)window.__addCoins(n,w);
+    if(window.__addXP)window.__addXP(10,"game");};
+  const lc=document.createElement("div");lc.className="gameBox";lc.id="lowCardBox";
+  lc.innerHTML='<h3>🃏 Low Card</h3><div class="lowCards" id="lowCards">🂠 🂠</div>'+
+    '<p class="hint" id="lowMsg">Dealer bhanda sano card aaye jitchhau! (5 coins)</p>'+
+    '<button class="primary" id="lowBtn" style="width:100%;margin-top:8px">🃏 Card Tannus (5 coins)</button>';
+  grid.appendChild(lc);
+  const faces=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+  $("lowBtn").onclick=()=>{if(coins()<5)return toast("🪙 Coins pugena — Daily Reward linus!");
+    add(-5);const mine=1+Math.floor(Math.random()*13),dealer=1+Math.floor(Math.random()*13);
+    $("lowCards").textContent="🃏"+faces[mine-1]+"  🂠"+faces[dealer-1];
+    if(mine<dealer){add(15,"Low Card jityo");$("lowMsg").textContent="🎉 Jityau! +15 coins";}
+    else if(mine===dealer){add(5,"Low Card draw");$("lowMsg").textContent="🤝 Draw — 5 coins farkiyo";}
+    else $("lowMsg").textContent="😅 Dealer ko card sano — feri try garnus";};
+  const tt=document.createElement("div");tt.className="gameBox";tt.id="tttBox";
+  tt.innerHTML='<h3>❌ Tic-Tac-Toe</h3><div class="ttt" id="tttGrid"></div>'+
+    '<p class="hint" id="tttMsg">Tapai ❌, CPU ⭕ — jite 25 coins!</p>'+
+    '<button class="primary" id="tttBtn" style="width:100%">🔄 Naya Game (5 coins)</button>';
+  grid.appendChild(tt);
+  let board=Array(9).fill(""),live=false;
+  const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  const winner=b=>{for(const w of wins)if(b[w[0]]&&b[w[0]]===b[w[1]]&&b[w[1]]===b[w[2]])return b[w[0]];
+    return b.every(x=>x)?"draw":"";};
+  function drawTTT(){$("tttGrid").innerHTML=board.map((v,i)=>
+    '<button data-ttt="'+i+'">'+(v==="X"?"❌":v==="O"?"⭕":"")+"</button>").join("");
+    $("tttGrid").querySelectorAll("button").forEach(b=>b.onclick=()=>playTTT(+b.dataset.ttt));}
+  function endTTT(w){live=false;
+    if(w==="X"){add(25,"Tic-Tac-Toe jityo");$("tttMsg").textContent="🎉 Jityau! +25 coins";}
+    else if(w==="O")$("tttMsg").textContent="😅 CPU jityo — feri try garnus";
+    else{add(5,"Tic-Tac-Toe draw");$("tttMsg").textContent="🤝 Draw — 5 coins farkiyo";}}
+  function playTTT(i){if(!live||board[i])return;board[i]="X";drawTTT();
+    let w=winner(board);if(w)return endTTT(w);
+    const empty=board.map((v,j)=>v?"":j).filter(v=>v!=="");
+    let move=empty.find(j=>{const b2=board.slice();b2[j]="O";return winner(b2)==="O";});
+    if(move===undefined)move=empty.find(j=>{const b2=board.slice();b2[j]="X";return winner(b2)==="X";});
+    if(move===undefined)move=empty[Math.floor(Math.random()*empty.length)];
+    board[move]="O";drawTTT();w=winner(board);if(w)endTTT(w);}
+  $("tttBtn").onclick=()=>{if(coins()<5)return toast("🪙 Coins pugena — Daily Reward linus!");
+    add(-5);board=Array(9).fill("");live=true;
+    $("tttMsg").textContent="Tapai ko palo ❌";drawTTT();};
+  drawTTT();
+})();
+
+/* ---- moderation dashboard (staff panel top) ---- */
+function refreshModDash(){
+  const card=$("adminCard");if(!card)return;
+  let dash=$("modDash");
+  if(!dash){dash=document.createElement("div");dash.id="modDash";
+    const stats=$("adminStats");card.insertBefore(dash,stats);}
+  const reports=store("whatsnap-blocked",[]).length;
+  const audit=store("whatsnep-notifs",[]).length;
+  const members=document.querySelectorAll("#friendList .friend").length;
+  const gifts=(window.__giftHist?window.__giftHist():[]).length;
+  dash.innerHTML=
+    '<div class="md rep">🚩<b>'+reports+'</b><small>Reports / Blocked (yo device)</small></div>'+
+    '<div class="md aud">🕐<b>'+audit+'</b><small>Audit log (notifications)</small></div>'+
+    '<div class="md mem">👥<b>'+members+'</b><small>Members (mero friends)</small></div>'+
+    '<div class="md post">🎁<b>'+gifts+'</b><small>Gifts pathaieko</small></div>';}
+setInterval(refreshModDash,4000);refreshModDash();
 })();
 </script>
 </body>

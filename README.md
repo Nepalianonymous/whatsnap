@@ -114,3 +114,14 @@ Installed, it opens full-screen from the home screen with the Nepali logo. Calls
 - **🛍️ Shop**: coins le frame (Gold/Neon/Royal/Nepal), background (Himalaya/Sunset/Night) ra title (Star/King/Queen) kinnus, inventory, equip — profile bar/header ma frame + Home ma title dekhinchha. Coins local wallet, real paisa hoina.
 - **🧑‍🎨 Avatar builder**: face + accessory + background + frame chhanera canvas bata profile photo banaunus (header/friend/call ma dekhinchha, login bhaye Firestore sync try).
 - Sabai purano system same: login, friends, rooms+moderation, games, gifts, call/voice, Random, Sathi AI, PWA, Owner/Admin/Mod/D-Mod.
+
+## 🎨 Screenshot Redesign + 🔒 Email Privacy
+- **Yellow classic login**: yellow/orange gradient, oval logo, white inputs, orange Login button, **Auto Login** (Firebase persistence) + **Login as Invisible** (presence offline) checkboxes, bottom bar — Create Account / Fun Things To Do / Help. Login/Sign up/Forgot/Gmail/Guest sabai same backend.
+- **Blue rooms list**: white rows, coloured room icons, **OFFICIAL / PLAY GAMES** group headers, live member count **(n/80)** (login users, Firestore members), **Recent Rooms** section.
+- **Dark chat**: near-black chat screen, blue sent bubbles, grey received bubbles.
+- **Purple friends**: dark-purple friend screen, **Online / Offline** groups with counts, round avatars with green ring.
+- **VIP profile + gifts**: gold-ring avatar, Wealth / Popular / VIP levels (coins, friends+gifts, XP bata), role/level/coins badges, Edit Profile + Send Gift buttons; gift tabs **All / Hot / Event / Exclusive** (price anusar filter).
+- **Neon games**: existing Dice/Quiz/Number Guess + naya **🃏 Low Card** ra **❌ Tic-Tac-Toe vs CPU** (coins/XP same wallet).
+- **Moderation dashboard**: Admin Panel mathi Reports/Blocked, Audit log, Members, Gifts cards (staff matra).
+- **🔒 Email privacy**: aru user ko profile/room/friend/chat ma email **kahile dekhdaina** — display name email fallback hataiyo, afno profile ma pani "🔒 Email hidden · Verified ✓" matra, role list ma email mask, purano doc ma email naam bhaye UI le mask garchha, ra Firestore rules ma role doc (email-keyed) Owner/Admin bahek aru le list garna mildaina. **Admin: updated `firestore.rules` Firebase Console ma publish garnus.**
+- Sabai purano system same: login, friends, rooms+moderation, level/XP, shop/avatar, gifts, call/voice, Random, Sathi AI, PWA, Owner/Admin/Mod/D-Mod. Branding: Powered by neshanrai.blogspot.com · Created by DJNeshan.
