@@ -1593,40 +1593,67 @@ $("addFriend").onclick=async()=>{let id=$("friendId").value.trim().toLowerCase()
  if(!user)return toast("Login garnus pahila — guest ma friend add hudaina");
  if(id===myWid())return toast("Afai lai hoina 😄");
  const btn=$("addFriend");btn.disabled=true;btn.textContent="⏳ Pathaudai...";
- try{let to="",toName="";
+ try{let to="",toName="",lookErr="";
   /* 1) widIndex doc sidhai herne (list query hoina — permission safe) */
   try{const d=await db.collection("widIndex").doc(id).get();
-   if(d.exists){to=d.data().uid||"";toName=d.data().name||""}}catch(e){}
+   if(d.exists){to=d.data().uid||d.data().ownerUid||"";toName=d.data().name||""}}catch(e){lookErr=(e&&e.code)||""}
   /* 2) Purano user (index nabhayeko) ko lagi users query fallback */
   if(!to){try{const s=await db.collection("users").where("wid","==",id).limit(1).get();
-   if(!s.empty){to=s.docs[0].id;toName=s.docs[0].data().name||""}}catch(e){}}
-  if(!to)return toast("❌ ID bhettiyena — sathi le 1 choti login garera app kholeko hunu parchha, ID feri check garnus");
+   if(!s.empty){to=s.docs[0].id;toName=s.docs[0].data().name||""}}catch(e){lookErr=(e&&e.code)||lookErr}}
+  if(!to)return toast(lookErr==="permission-denied"
+   ?"❌ Permission error (permission-denied) — sathi le app reload garera 1 choti login garnu parchha"
+   :"❌ ID bhettiyena — sathi le 1 choti login garera app kholeko hunu parchha, ID feri check garnus");
   if(to===user.uid)return toast("Afai lai hoina 😄");
   const already=await db.collection("users").doc(user.uid).collection("friends").doc(to).get().catch(()=>null);
   if(already&&already.exists)return toast("✅ "+maskEmail(toName||"Sathi")+" pahilai friend chha");
-  await db.collection("friendRequests").add({from:user.uid,to:to,fromName:displayName(),fromWid:myWid(),t:Date.now()});
+  /* v24: merged live rules le fromUid_toUid doc ID + status pending khojeko
+     thiyo, code le from/to auto-ID pathautheo — tyahi mismatch le permission
+     error. Aba duwai schema: deterministic ID + from/to + fromUid/toUid +
+     status pending. Strict rules bhaye purano/minimal schema fallback pani. */
+  const _t=Date.now(),_rid=user.uid+"_"+to;
+  const _req={from:user.uid,to:to,fromUid:user.uid,toUid:to,fromName:displayName(),
+   toName:toName||"",fromWid:myWid(),toWid:id,status:"pending",t:_t,createdAt:_t};
+  try{const ex=await db.collection("friendRequests").doc(_rid).get().catch(()=>null);
+   if(ex&&ex.exists&&(ex.data().status||"pending")==="pending")
+    return toast("⏳ Request pahilai pathaisakeko chha — sathi le Accept garnu parchha");
+   await db.collection("friendRequests").doc(_rid).set(_req);
+  }catch(e1){
+   try{await db.collection("friendRequests").doc(_rid)
+     .set({fromUid:user.uid,toUid:to,fromName:displayName(),fromWid:myWid(),status:"pending",t:_t});
+   }catch(e2){await db.collection("friendRequests")
+     .add({from:user.uid,to:to,fromName:displayName(),fromWid:myWid(),status:"pending",t:_t})}}
   $("friendId").value="";toast("✅ Friend request pathaiyo"+(toName?" — "+maskEmail(toName):""));
   notify("👥 Friend request sent");
  }catch(e){toast(e&&e.code==="permission-denied"
-   ?"❌ Permission error — page reload garera feri login garnus, ani try garnus"
+   ?"❌ Permission error (permission-denied) — page reload garera feri login garnus, ani try garnus"
    :"❌ Request gayena — internet check garera feri try garnus")}
  finally{btn.disabled=false;btn.textContent="Send Request"}};
-let prevReqIds=null;
+let prevReqIds=null,reqById={};
 function watchRequests(){if(!user)return;
- db.collection("friendRequests").where("to","==",user.uid).onSnapshot(s=>{const rs=[];s.forEach(d=>rs.push(Object.assign({id:d.id},d.data())));
+ /* v24: to ra toUid duwai query (purano ra merged-rules schema duwai) */
+ const draw=()=>{const rs=Object.values(reqById)
+   .filter(r=>(r.status||"pending")==="pending");
   if(prevReqIds)rs.filter(r=>!prevReqIds.has(r.id)).forEach(r=>
    notify("👥 "+maskEmail(r.fromName||"Sathi")+" le friend request pathayo",
     {title:"WhatsNep friend request 👥",tag:"friend-request"}));
   prevReqIds=new Set(rs.map(r=>r.id));
   $("reqBox").innerHTML=rs.map(r=>'<div class="row"><span class="grow"><b>'+esc(maskEmail(r.fromName))+'</b><br><span class="mut">'+esc(r.fromWid||"")+'</span></span><button class="btn s" data-acc="'+r.id+'" data-from="'+r.from+'" data-wid="'+esc(r.fromWid||"")+'" data-nm="'+esc(maskEmail(r.fromName))+'">Accept</button><button class="btn g s" data-rej="'+r.id+'">✖</button></div>').join("");
-  $("reqBox").querySelectorAll("[data-acc]").forEach(b=>b.onclick=async()=>{
-   await db.collection("users").doc(user.uid).collection("friends").doc(b.dataset.from).set({name:b.dataset.nm,wid:b.dataset.wid,t:Date.now()});
-   /* Request pathaune ko list ma pani thapne (duwai tira friend dekhinchha) */
+  $("reqBox").querySelectorAll("[data-acc]").forEach(b=>b.onclick=async()=>{try{
+   await db.collection("users").doc(user.uid).collection("friends").doc(b.dataset.from)
+    .set({uid:b.dataset.from,name:b.dataset.nm,wid:b.dataset.wid,t:Date.now()});
    try{await db.collection("users").doc(b.dataset.from).collection("friends").doc(user.uid)
-    .set({name:displayName(),wid:myWid(),t:Date.now()})}catch(e){}
-   await db.collection("friendRequests").doc(b.dataset.acc).delete();toast("✅ Friend added");renderFriends()});
-  $("reqBox").querySelectorAll("[data-rej]").forEach(b=>b.onclick=()=>db.collection("friendRequests").doc(b.dataset.rej).delete());
- },()=>{})}
+    .set({uid:user.uid,name:displayName(),wid:myWid(),t:Date.now()})}catch(e){}
+   try{await db.collection("friendRequests").doc(b.dataset.acc).update({status:"accepted"})}catch(e){}
+   try{await db.collection("friendRequests").doc(b.dataset.acc).delete()}catch(e){}
+   delete reqById[b.dataset.acc];toast("✅ Friend added");draw();renderFriends();
+  }catch(e){toast("❌ Accept bhayena ("+((e&&e.code)||"error")+") — reload garera try garnus")}});
+  $("reqBox").querySelectorAll("[data-rej]").forEach(b=>b.onclick=async()=>{
+   try{await db.collection("friendRequests").doc(b.dataset.rej).update({status:"rejected"})}catch(e){}
+   try{await db.collection("friendRequests").doc(b.dataset.rej).delete()}catch(e){}
+   delete reqById[b.dataset.rej];draw()})};
+ ["to","toUid"].forEach(f=>db.collection("friendRequests").where(f,"==",user.uid)
+  .onSnapshot(s=>{s.forEach(d=>{const r=Object.assign({id:d.id},d.data());
+    r.from=r.from||r.fromUid||"";r.to=r.to||r.toUid||"";reqById[d.id]=r});draw()},()=>{}))}
 async function renderFriends(){const el=$("friendList");
  if(!user){el.innerHTML='<div class="card"><p class="mut">Login garda friend list cloud ma save huncha.</p></div>';return}
  try{const s=await db.collection("users").doc(user.uid).collection("friends").get();const fs=[];

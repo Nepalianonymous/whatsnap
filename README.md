@@ -58,6 +58,15 @@ MIT
 - 🎮 Advance games: 🟩 `.wordle` (5-letter, 6 chance, 🟩🟨 HD tiles, free) + 🂡 `.blackjack` Blackjack 21 (2-4P join table, hit/stand, real HD card, Ace=11/1, free) — Game Lobby ma 19 game, afnai dedicated room
 - 🌟 Daily Challenge: harek din farak game, aaja jite +100🪙 bonus (ek din ma ek choti); 🔥 win streak/best streak, win % lobby + `.score` ma
 
+## 👥 Friend Fix v24 — merged-rules mismatch
+Live merged rules le `fromUid_toUid` doc ID + `status:"pending"` khojeko thiyo,
+code le `from/to` auto-ID pathautheo — permission error ko karan tyahi.
+Aba code le deterministic ID + `from/to` + `fromUid/toUid` + `status:"pending"`
+pathauchha (strict fallback pani), request `to`/`toUid` duwai bata herchha,
+Accept ma status accepted + delete. `firestore.rules` aba canonical full file
+(wallets/coinTransactions/coinPurchases sahit) — **verbatim publish garnus,
+merge nagarnus**. Cache `whatsnep-v24`.
+
 ## 👥 Friend Add Fix (v23)
 - "Missing or insufficient permissions" fix: friend ID khojna aba `widIndex` (whatsnep-xxxx → uid/name, email chhaina) bata sidhai herinchha, users list query garnu pardaina; Firestore rules ma users/friends/friendRequests ko get/list/create spashta garieko chha — **rules publish garnu parchha**.
 - ID matra (whatsnep- nabhayeko) hale pani milcha; pahilai friend bhaye bhancha; Accept garda duwai ko friend list ma thapinchha; friend list load nabhaye 🔄 Feri try button.

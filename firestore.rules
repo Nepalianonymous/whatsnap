@@ -135,17 +135,58 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid;
       allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
     }
+    // v24 CANONICAL: yo file nai verbatim publish garnus, merge nagarnus.
+    // Friend request duwai schema: from/to (code) ra fromUid/toUid (merged
+    // rules), status pending/absent, doc ID auto wa fromUid_toUid duwai.
     match /friendRequests/{rid} {
       allow get, list: if request.auth != null
-        && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
+        && (resource.data.get('to', '') == request.auth.uid
+            || resource.data.get('toUid', '') == request.auth.uid
+            || resource.data.get('from', '') == request.auth.uid
+            || resource.data.get('fromUid', '') == request.auth.uid);
       allow create: if request.auth != null
-        && request.resource.data.from == request.auth.uid
-        && request.resource.data.to is string
-        && request.resource.data.to != request.auth.uid;
+        && (request.resource.data.get('from', '') == request.auth.uid
+            || request.resource.data.get('fromUid', '') == request.auth.uid)
+        && (request.resource.data.get('to', '') is string
+            || request.resource.data.get('toUid', '') is string)
+        && request.resource.data.get('to', request.resource.data.get('toUid', ''))
+             != request.auth.uid
+        && request.resource.data.get('status', 'pending') == 'pending';
       allow update: if request.auth != null
-        && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
+        && (resource.data.get('to', '') == request.auth.uid
+            || resource.data.get('toUid', '') == request.auth.uid
+            || resource.data.get('from', '') == request.auth.uid
+            || resource.data.get('fromUid', '') == request.auth.uid)
+        && request.resource.data.get('status', 'pending')
+             in ['pending', 'accepted', 'rejected'];
       allow delete: if request.auth != null
-        && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
+        && (resource.data.get('to', '') == request.auth.uid
+            || resource.data.get('toUid', '') == request.auth.uid
+            || resource.data.get('from', '') == request.auth.uid
+            || resource.data.get('fromUid', '') == request.auth.uid);
+    }
+    // Purano published rules ma bhayeka, ahile code le naprayog garne
+    // collections — verbatim publish garda naharaos bhanera yaha pani chha.
+    match /wallets/{uid} {
+      allow get, list: if request.auth != null
+        && (request.auth.uid == uid || isCoinSeller());
+      allow create, update: if request.auth != null
+        && (request.auth.uid == uid || isCoinSeller());
+      allow delete: if isAdmin();
+    }
+    match /coinTransactions/{txId} {
+      allow get, list: if request.auth != null
+        && (resource.data.get('uid', '') == request.auth.uid || isCoinSeller());
+      allow create: if request.auth != null
+        && (request.resource.data.get('uid', '') == request.auth.uid || isCoinSeller());
+      allow update, delete: if isCoinSeller();
+    }
+    match /coinPurchases/{pid} {
+      allow get, list: if request.auth != null
+        && (resource.data.get('uid', '') == request.auth.uid || isCoinSeller());
+      allow create: if request.auth != null
+        && request.resource.data.get('uid', '') == request.auth.uid;
+      allow update, delete: if isCoinSeller();
     }
   }
 }
