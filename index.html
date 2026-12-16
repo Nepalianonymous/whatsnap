@@ -53,7 +53,7 @@ nav .in{display:flex;width:100%;max-width:760px}nav button{flex:1;background:non
 .msg.me{align-self:flex-end;background:linear-gradient(135deg,#0077ff,#805cff);border-radius:16px;border-bottom-right-radius:4px}
 .msg.sys{align-self:center;background:#0b2a4d;color:#bfe3ff;font-size:13px;text-align:center}
 .msg.game{align-self:center;background:linear-gradient(90deg,#3b0764,#0b2a4d);border:1px solid var(--pur);text-align:center}
-.msg .who{font-size:11px;color:var(--cyan);font-weight:800;margin-bottom:2px}.msg .tm{font-size:10px;opacity:.65;margin-top:3px;text-align:right}
+.msg img.chatMedia,.msg video.chatMedia{max-width:100%;width:260px;border-radius:12px;display:block}.leaveBtn{background:#e11d48!important;color:#fff!important;font-weight:900;border-radius:99px;padding:8px 10px;font-size:12px;flex:none}.msg .who{font-size:11px;color:var(--cyan);font-weight:800;margin-bottom:2px}.msg .tm{font-size:10px;opacity:.65;margin-top:3px;text-align:right}
 .composer{display:flex;gap:8px;position:sticky;bottom:76px;background:#050812;padding:8px 0}.composer input{flex:1;padding:13px;border-radius:99px;border:1px solid var(--line);background:#0b1425;color:#fff;min-width:0}
 .composer button{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--pur));color:#fff;font-size:19px;flex:none}
 .chips{display:flex;gap:7px;overflow-x:auto;padding:8px 0}.chips button{flex:none;background:#16263f;color:#bfe3ff;padding:7px 12px;border-radius:99px;font-size:12px;font-weight:700}
@@ -270,7 +270,7 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <button class="tile" id="tileRandom"><span>🎲</span>Random</button>
 <button class="tile" id="tileDaily"><span>🎁</span>Daily +50</button>
 <button class="tile" data-go="profile"><span>👑</span>VIP</button></div>
-<div class="card">📣 <b>Announcement</b><p class="mut" style="margin-top:6px">Welcome to WhatsNep 🇳🇵 🎮 Game Lobby bata PLAY NOW — Snakes, Connect Four, Memory, LowCard, Cricket sabai gaming room ma, free (gambling chhaina) 😘</p></div>
+<div class="card">📣 <b>Announcement</b><p class="mut" style="margin-top:6px">Welcome to WhatsNep 🇳🇵 🎮 Jun game click garnus, tyahi game ko room ma jancha — tyo room ma tyahi game matra khelna milcha 😘</p></div>
 <div class="card" id="installCard"><b>📲 WhatsNep App Install Garnus</b>
 <p class="mut" id="installStatus" style="margin:6px 0">Android / iPhone home screen ma app jasari chalaunus — chat ra call notification pani aauchha 🔔</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn o s" id="installHome">📲 Install App</button>
@@ -293,7 +293,7 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 
 <div class="view hide" id="v-games">
 <div class="lobbyHero"><h2>🎮 Game Zone<span class="livePill">● LIVE</span></h2>
-<p class="mut" style="color:#dbeafe;margin-top:6px">Popular Games — PLAY NOW thichnus, sidhai 🎮 Gaming Room ma table open huncha, sathi <b>.join</b> garera khelchha (eklo bhaye CPU 🤖)</p>
+<p class="mut" style="color:#dbeafe;margin-top:6px">Popular Games — PLAY NOW thichnus, sidhai <b>tyahi game ko dedicated room</b> ma jancha ra tyaha <b>tyahi game matra</b> table open huncha, sathi <b>.join</b> garera khelchha (eklo bhaye CPU 🤖)</p>
 <div class="lobbyStats"><span>🪙 <b id="lobbyCoins">0</b> WhatsNep Coin</span><span>🏆 Jiteko <b id="lobbyWins">0</b></span><span>⭐ Lv.<b id="lobbyLevel">1</b></span><span>👥 Gaming Room <b id="lobbyOnline">…</b> online</span></div></div>
 <div class="lchips" id="lobbyCats">
 <button data-lcat="All" class="on">▦ All</button><button data-lcat="Multiplayer">👥 Multiplayer</button>
@@ -302,7 +302,7 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <h2>🕐 Recently Played</h2><div id="lobbyRecent"><p class="mut">Ahile samma kei kheleko chhaina — PLAY NOW bata suru garnus 🎮</p></div>
 <div class="card"><b>📊 My Game Statistics</b><p class="mut" id="lobbyStats" style="margin-top:6px"></p>
 <p class="mut" style="margin-top:6px">✅ Sabai game <b>free</b> ho — gambling game chhaina, paisa halne/nikalne system pani chhaina. WhatsNep Coin game/gift/shop ko virtual coin matra ho.</p>
-<button class="btn o s" id="lobbyRoom" style="margin-top:10px">🎮 Gaming Room Join</button></div></div>
+<button class="btn o s" id="lobbyRoom" style="margin-top:10px">🎮 Sabai Game Room Hernus</button></div></div>
 
 <div class="view hide" id="v-room"><div class="mig">
 <div class="migTabs" id="migTabs">
@@ -313,7 +313,7 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <button data-mtab="seats">🎙️ Seats</button></div>
 <div class="migHead"><button id="roomBack" title="Back">‹</button><img id="migAv" src="logo.png" alt="">
 <div class="grow"><b id="roomTitle">Room</b><span class="sub" id="roomSub"></span></div>
-<span class="migOnline" id="migOnline">● 0 online</span><button id="membersBtn" title="Members">👥</button></div>
+<span class="migOnline" id="migOnline">● 0 online</span><button id="membersBtn" title="Members">👥</button><button id="leaveRoomBtn" class="leaveBtn" title="Chatroom leave">🚪 Leave</button></div>
 <div class="migTopic">📣 <span id="roomTopic">Welcome! Respect garnus, spam nagarnus. .help = commands</span></div>
 <div id="memberScrim" class="scrim hide"></div>
 <aside id="memberBox" class="drawer hide"><div class="dhead"><b>Online</b><span class="onbadge" id="memberCount">0</span><span class="mut" id="drawerRoom"></span><button class="x" id="memberClose">✕</button></div>
@@ -322,9 +322,9 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <div class="joinBar hide" id="joinBar"><span class="grow" id="joinTxt"></span><button id="joinBtn">🎮 JOIN</button><button id="startBtn" class="start hide">▶ START</button></div>
 <div class="emojiBar hide" id="emojiBar"></div>
 <div class="migComposer"><button id="emojiBtn" title="Emoji">😊</button><input id="roomInput" placeholder="Type message... (.help)"><button id="roomSend" title="Send">➤</button></div></div>
-<div class="migPanel" id="mp-games"><div class="migSec"><b>🎮 Mig33 Text Games</b> <span class="mut">— table open, .join garera khelne, result sabai le dekhchhan</span>
+<div class="migPanel" id="mp-games"><div class="migSec"><b id="gamePanelTitle">🎮 Mig33 Text Games</b> <span class="mut" id="gamePanelNote">— table open, .join garera khelne, result sabai le dekhchhan</span>
 <div id="gameLock" class="gameLock hide">🔒 <b>Games gaming room ma matra!</b><p class="mut" style="margin:8px 0">Yo room ma chat / gift / seats matra chha. Text game khelna Gaming room join garnus.</p>
-<button class="btn o s" id="joinGaming">🎮 Gaming Room Join</button></div>
+<button class="btn o s" id="joinGaming">🎮 Game Room Chhannus</button></div>
 <div id="gameList">
 <div class="cmdlist">
 <button data-tgame=".quiz"><b>.quiz</b><br>🧠 Quiz HD — A/B/C type</button>
@@ -367,16 +367,17 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <div class="view hide" id="v-chat">
 <div id="chatHead"><button class="btn g s" id="chatBack">‹</button><img class="av sm" src="logo.png" alt="">
 <div style="flex:1;min-width:0"><b id="chatName">Friend</b><br><span class="mut" id="chatSub"></span></div>
-<button class="btn g s" id="callVoice">📞</button><button class="btn g s" id="callVideo">📹</button></div>
+<button class="btn g s" id="callVoice" title="Voice call">📞</button><button class="btn g s" id="callVideo" title="Video call">📹</button></div>
 <div id="chatMsgs"></div>
-<div class="composer"><button id="voiceMsgBtn" style="background:#16263f">🎙️</button><input id="chatInput" placeholder="Message..."><button id="chatSend">➤</button></div></div>
+<div class="composer"><button id="mediaBtn" style="background:#16263f" title="Photo / Video pathaune">📷</button><input type="file" id="mediaFile" accept="image/*,video/*" class="hide"><button id="voiceMsgBtn" style="background:#16263f" title="Voice message">🎙️</button><input id="chatInput" placeholder="Message..."><button id="chatSend">➤</button></div><p class="mut" style="margin:4px 2px">📷 Photo/Video · 🎙️ Voice message · 📞 Voice call · 📹 Video call — duijana online + app khulla hunu parchha</p></div>
 
 <div class="view hide" id="v-shop"><h2>🛍️ Shop</h2><p class="mut">🪙 <b id="shopCoins">0</b> WhatsNep Coins — game, gift, shop sabai ma yahi coin chha</p>
 <div class="card coinpack"><b>🪙 WhatsNep Coin Buy — Mig33 Merchant System</b>
 <p class="mut" style="margin:6px 0">Pack choose garera order garnus. Payment Owner / Merchant / Mentor sanga bahira confirm bhaye pachi seller le approve garchha, ani coin auto wallet ma aauchha. App bhitra card/password kahile nahalnus 🔒</p>
 <div class="packgrid" id="coinPacks"></div>
 <select class="inp" id="coinSeller"><option value="owner">👑 Owner — djneshan</option><option value="merchant">🏪 App Merchant</option><option value="mentor">🧭 Mentor</option></select>
-<select class="inp" id="coinPay"><option>eSewa</option><option>Khalti</option><option>Bank Transfer</option><option>Cash / Direct</option><option>Other</option></select>
+<div class="card" style="margin:10px 0;background:#0b2a4d"><b>💙 PayPal bata Coin Buy</b><p class="mut" style="margin:6px 0">Buy garne haru ko lagi PayPal ID / email:</p><p style="font-size:17px;font-weight:900;word-break:break-all">djneyodj@gmail.com</p><button class="btn s" id="copyPayPal" type="button">📋 PayPal ID Copy</button><p class="mut" style="margin-top:8px">PayPal ma payment pathaye pachi tala <b>PayPal</b> choose garera order garnus, note ma sender name/time lekhnus. Payment sanchhai confirm bhaye pachi matra Owner/Merchant/Mentor le coin Approve garchha — screenshot matra le hudaina.</p></div>
+<select class="inp" id="coinPay"><option value="PayPal (djneyodj@gmail.com)">💙 PayPal — djneyodj@gmail.com</option><option>eSewa</option><option>Khalti</option><option>Bank Transfer</option><option>Cash / Direct</option><option>Other</option></select>
 <input class="inp" id="coinNote" placeholder="Note (optional) — payment gareko name/time">
 <button class="btn o" id="coinBuy">🪙 Coin Order Garnus</button><div id="myOrders" style="margin-top:10px"></div></div>
 <div id="shopList"></div>
@@ -592,6 +593,11 @@ const LOBBY_GAMES=[
  [".math","➗","Math Race","Hisab answer type — ⚡ 60 sec","Skill","ALL · OPEN","gc6"],
  [".rps","✊","Rock Paper Scissors","⚡ Auto draw HD hand","Multiplayer","2P · AUTO","gc4"],
  [".coin","🪙","Coinflip","⚡ Auto pick + HD coin flip","Multiplayer","2-6P · AUTO","gc3"]];
+const GAME_ALIAS={".qz":".quiz",".lc":".lowcard",".coinflip":".coin",".snake":".snakes",".c4":".connect",".hl":".highlow"};
+const canonGame=c=>GAME_ALIAS[c]||c;
+const gameRoomId=cmd=>"game-"+canonGame(cmd).slice(1);
+const gameForRoom=id=>LOBBY_GAMES.find(g=>gameRoomId(g[0])===id)||null;
+const GAME_ROOMS=LOBBY_GAMES.map((g,i)=>[gameRoomId(g[0]),g[1]+" "+g[2]+" Room","Games",["#ea580c","#9333ea","#0284c7","#16a34a","#db2777"][i%5],g[1],true,g[2]+" matra khelne room — "+g[0]+" type garnus",""]);
 let lobbyCat="All";
 function lobbyCard(g){return '<div class="gcard '+g[6]+'"><span class="gmode">'+g[5]+'</span><span class="gic">'+g[1]+'</span><b>'+g[2]+'</b><span class="gdesc">'+g[3]+'</span><button class="play" data-play="'+g[0]+'">▶ PLAY NOW</button></div>'}
 async function renderLobby(){const st=gameStats();
@@ -606,16 +612,16 @@ async function renderLobby(){const st=gameStats();
  $("lobbyOnline").textContent=await roomCount("gaming")}
 $("lobbyCats").querySelectorAll("button").forEach(b=>b.onclick=()=>{lobbyCat=b.dataset.lcat;
  $("lobbyCats").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));renderLobby()});
-$("lobbyRoom").onclick=()=>joinRoom("gaming");
-async function playLobby(cmd){store.set("recentGames",[cmd,...store.get("recentGames",[]).filter(x=>x!==cmd)].slice(0,4));
- await joinRoom("gaming");migTab("chat");
+$("lobbyRoom").onclick=()=>{roomCat="Games";go("rooms");renderRooms()};
+async function playLobby(cmd){cmd=canonGame(cmd);store.set("recentGames",[cmd,...store.get("recentGames",[]).filter(x=>x!==cmd)].slice(0,4));
+ await joinRoom(gameRoomId(cmd));migTab("chat");
  setTimeout(()=>handleCmd(cmd),350)}
 
 /* ROOMS */
 const ROOMS=[["nepal","🇳🇵 Nepal Chat","Nepal","#dc2626","🇳🇵"],["world","🌍 Worldwide","World","#0284c7","🌍"],["friendship","🤝 Friendship","Fun","#db2777","🤝"],["music","🎵 Music Lovers","Music","#7c3aed","🎵"],["gaming","🎮 Gaming Room","Games","#ea580c","🎮"],["quiz-arena","🧠 Quiz Arena","Games","#9333ea","🧠"],["dice-arena","🎲 Dice & Cards","Games","#b45309","🎲"],["fun","😂 Entertainment","Fun","#ca8a04","😂"],["tech","💻 Technology","Tech","#0891b2","💻"],["love","❤️ Love","Fun","#e11d48","❤️"],["students","📚 Students","Nepal","#16a34a","📚"],["abroad","✈️ Abroad Nepali","World","#2563eb","✈️"]];
 let customRooms=store.get("publicRooms",[]),publicRoomsAt=0;
-function allRooms(){const ids=new Set(ROOMS.map(r=>r[0]));
- return ROOMS.concat(customRooms.filter(r=>r&&r[0]&&!ids.has(r[0])))}
+function allRooms(){const base=ROOMS.concat(GAME_ROOMS),ids=new Set(base.map(r=>r[0]));
+ return base.concat(customRooms.filter(r=>r&&r[0]&&!ids.has(r[0])))}
 function roomMeta(id){return allRooms().find(r=>r[0]===id)||null}
 function isGamingRoom(id){const r=roomMeta(id);return !!r&&(r[2]==="Games"||r[5]===true)}
 function isStaffRole(){return["owner","admin","mod","dmod"].includes(myRole)}
@@ -636,7 +642,7 @@ async function roomCount(id){if(!user)return"·";try{const s=await db.collection
 async function renderRooms(){await loadPublicRooms();renderCreateRoom();
  const q=($("roomSearch").value||"").toLowerCase();
  const list=allRooms().filter(r=>(roomCat==="All"||r[2]===roomCat)&&r[1].toLowerCase().includes(q));
- const html=await Promise.all(list.map(async r=>{const custom=!ROOMS.find(x=>x[0]===r[0]);
+ const html=await Promise.all(list.map(async r=>{const custom=!ROOMS.find(x=>x[0]===r[0])&&!GAME_ROOMS.find(x=>x[0]===r[0]);
   return '<div class="row" style="padding:0;overflow:hidden"><button data-room="'+r[0]+'" style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;background:none;color:#fff;text-align:left;padding:12px"><span class="ic" style="background:'+r[3]+'">'+r[4]+'</span><span class="grow"><b>'+esc(r[1])+'</b><span class="mut">'+r[2]+(r[2]==="Games"?" · 🎮 text games":"")+(custom?" · 🌐 public":"")+(r[6]?" · "+esc(r[6]):"")+'</span></span><span class="cnt">('+await roomCount(r[0])+"/80) ›</span></button>"
   +(custom&&isStaffRole()&&user?'<button data-delroom="'+r[0]+'" title="Delete public room" style="background:none;color:#fb7185;font-size:18px;padding:12px">🗑️</button>':"")+"</div>"}));
  $("roomList").innerHTML='<p class="mut" style="margin:8px 0">⭐ OFFICIAL rooms · 🎮 Games category = text games chalne gaming room matra</p>'+html.join("");
@@ -677,8 +683,10 @@ async function writeMember(id){
 async function joinRoom(id){room=id;go("room");migTab("chat");$("roomTitle").textContent=roomName(id);
  $("migAv").src=photo||(user&&user.photoURL)||"logo.png";
  const meta=roomMeta(id),gaming=isGamingRoom(id);
- $("roomTopic").textContent=(meta&&meta[6]?meta[6]+" · ":"Welcome to "+roomName(id)+"! ")
-  +(gaming?"🎮 Text games yahi chha: .games .quiz .dice .lowcard — table open garera .join":"Respect garnus, spam nagarnus. 🎮 Games ko lagi Gaming Room join garnus");
+ const dg=gameForRoom(id);
+ $("roomTopic").textContent=dg?("🎮 Yo "+dg[2]+" Room ho — yaha "+dg[2]+" ("+dg[0]+") matra khelna milcha. Table open garera sathi .join, host .start · 🚪 Leave = room chhodne")
+  :((meta&&meta[6]?meta[6]+" · ":"Welcome to "+roomName(id)+"! ")
+  +(gaming?"🎮 Text games yahi chha: .games .quiz .dice .lowcard — table open garera .join":"Respect garnus, spam nagarnus. 🎮 Games ko lagi Game Lobby bata game click garnus"));
  resetRoomGame();renderCmdBar();updateGamePanel();
  $("roomSub").textContent=user?"Live room":"Guest — local matra, login garda live";
  store.set("recentRooms",[id,...store.get("recentRooms",[]).filter(x=>x!==id)].slice(0,5));
@@ -698,10 +706,14 @@ async function joinRoom(id){room=id;go("room");migTab("chat");$("roomTitle").tex
  }else{sysMsg("👋 Guest mode — login garda sabai sanga live chat huncha");
   renderMembers([{name:displayName(),wid:myWid(),role:"member",last:Date.now()}])}
  addXp(5)}
-function leaveRoom(){if(memberTimer)clearInterval(memberTimer);memberTimer=null;
+function leaveRoom(){if(!room){go("rooms");return}
+ const left=roomName(room);
+ if(activeGame)endGame(true);
+ if(memberTimer)clearInterval(memberTimer);memberTimer=null;
  if(user&&room)db.collection("rooms").doc(room).collection("members").doc(user.uid).update({last:0}).catch(()=>{});
- unsub.forEach(u=>u());unsub=[];room=null;remoteLobby=null;updateJoinBar();go("rooms")}
-$("roomBack").onclick=leaveRoom;
+ unsub.forEach(u=>u());unsub=[];room=null;remoteLobby=null;members=[];updateJoinBar();closeMembers();closeOp();go("rooms");renderRooms();
+ toast("🚪 "+left+" leave bhayo")}
+$("roomBack").onclick=leaveRoom;$("leaveRoomBtn").onclick=()=>{if(confirm("Chatroom leave garne ho?"))leaveRoom()};
 function openMembers(){$("memberBox").classList.remove("hide");$("memberScrim").classList.remove("hide");$("drawerRoom").textContent=roomName(room||"")}
 function closeMembers(){$("memberBox").classList.add("hide");$("memberScrim").classList.add("hide")}
 $("membersBtn").onclick=openMembers;$("memberClose").onclick=closeMembers;$("memberScrim").onclick=closeMembers;
@@ -886,15 +898,21 @@ const GAME_CMDS=[".games",".quiz",".dice",".lowcard",".highcard",".guess",".word
 let activeGame=null,remoteLobby=null,seenMsgs=new Set(),msgsInit=false,creditedWins=store.get("creditedWins",[]);
 function resetRoomGame(){if(activeGame&&activeGame.timer)clearTimeout(activeGame.timer);
  activeGame=null;remoteLobby=null;seenMsgs=new Set();msgsInit=false;updateJoinBar()}
-function renderCmdBar(){const base=[".help",".gift",".level",".coins",".members",".rules",".joke"];
- const list=isGamingRoom(room)?[".help",".games",".join",".start",".quiz",".dice",".lowcard",".snakes",".connect",".memory",".highlow",".cricket",".ludo",".gift",".members"]:base;
+function renderCmdBar(){const base=[".help",".gift",".level",".coins",".members",".rules",".joke",".leave"];
+ const dg=gameForRoom(room||"");
+ const list=dg?[".help",dg[0],".join",".start",".players",".leavegame",".score",".gift",".members",".leave"]
+  :isGamingRoom(room)?[".help",".games",".join",".start",".quiz",".dice",".lowcard",".snakes",".connect",".memory",".highlow",".cricket",".ludo",".gift",".members",".leave"]:base;
  $("cmdBar").innerHTML=list.map(c=>'<button data-cmd="'+c+'">'+c+"</button>").join("");
  $("cmdBar").querySelectorAll("button").forEach(b=>b.onclick=()=>handleCmd(b.dataset.cmd))}
-function updateGamePanel(){const g=isGamingRoom(room);
- $("gameLock").classList.toggle("hide",g);$("gameList").classList.toggle("hide",!g)}
-$("joinGaming").onclick=()=>joinRoom("gaming");
+function updateGamePanel(){const g=isGamingRoom(room),dg=gameForRoom(room||"");
+ $("gameLock").classList.toggle("hide",g);$("gameList").classList.toggle("hide",!g);
+ $("gamePanelTitle").textContent=dg?dg[1]+" "+dg[2]+" Room":"🎮 Mig33 Text Games";
+ $("gamePanelNote").textContent=dg?"— yo room ma "+dg[2]+" ("+dg[0]+") matra khelna milcha":"— table open, .join garera khelne, result sabai le dekhchhan";
+ document.querySelectorAll("[data-tgame]").forEach(b=>{const c=canonGame(b.dataset.tgame);
+  b.classList.toggle("hide",!!dg&&c!==dg[0]&&c!==".games")})}
+$("joinGaming").onclick=()=>{roomCat="Games";go("rooms");renderRooms()};
 document.querySelectorAll("[data-tgame]").forEach(b=>b.onclick=()=>{migTab("chat");handleCmd(b.dataset.tgame)});
-function gameLocked(){sysMsg("🔒 Text games 🎮 Gaming room ma matra chha — Rooms bata Gaming Room / Quiz Arena join garnus");return false}
+function gameLocked(){sysMsg("🔒 Text games 🎮 game room ma matra chha — Game Lobby bata jun game khelne ho tyahi click garnus, tyahi game ko room khulchha");return false}
 function gameStats(){return store.get("gameStats",{w:0,l:0})}
 function recordGame(win){const st=gameStats();if(win)st.w++;else st.l++;store.set("gameStats",st)}
 function parseBet(arg){const n=parseInt(arg,10);if(!arg||isNaN(n))return 0;
@@ -1287,6 +1305,12 @@ function isAnswerLike(v){const lv=String(v).trim().toLowerCase();
  return false}
 function handleCmd(raw){const parts=String(raw).trim().toLowerCase().split(/\s+/);const c=parts[0],arg=parts[1]||"",arg2=parts[2]||"";
  const gameCmd=GAME_CMDS.includes(c)||[".qz",".lc",".coinflip",".stopgame",".join",".start",".players",".leavegame"].includes(c);
+ const dg=gameForRoom(room||"");
+ if(c===".leave"||c===".exit"){if(confirm("Chatroom leave garne ho?"))leaveRoom();return}
+ if(dg&&gameCmd&&![dg[0],".games",".score",".join",".start",".players",".leavegame",".stopgame"].includes(canonGame(c)))
+  return sysMsg("🔒 Yo "+dg[2]+" Room ho — yaha "+dg[2]+" ("+dg[0]+") matra khelna milcha. Arko game khelna Game Lobby bata tyo game click garnus 🎮");
+ if(c===".help"&&dg)return sysMsg("⚡ "+dg[2]+" Room: "+dg[0]+" table open · .join · .start · .players · .leavegame · .score · .gift · .members · .leave (room chhodne)");
+ if(c===".games"&&dg)return sysMsg("🎮 Yo room ma "+dg[2]+" matra: "+dg[0]+" type garnus — sathi .join, host .start (45s auto, eklo bhaye CPU) · .players · .leavegame · .stopgame");
  if(c===".help")return sysMsg(isGamingRoom(room)
   ?"⚡ Commands: .games .join .start .players .quiz .dice 20 .lowcard .snakes .connect .memory .highlow .guess .word .math .hangman .rps .coin .cricket .ludo .ttt .score .gift .buy .members .rules"
   :"⚡ Commands: .help .gift .level .coins .members .rules .joke · 🎮 Text games Gaming room ma matra (.games)");
@@ -1446,7 +1470,11 @@ function wireConn(){if(!conn)return;const c=conn;
     {title:"WhatsNep chat 💬",tag:"chat-"+c.peer,force:true})}
   if(d.t==="voice"){chatBubble('<audio controls src="'+d.data+'"></audio>',false,d.name,true);
    if(away)notify("🎙️ "+nm+" le voice message pathayo",
-    {title:"WhatsNep voice message 🎙️",tag:"chat-"+c.peer,force:true})}});
+    {title:"WhatsNep voice message 🎙️",tag:"chat-"+c.peer,force:true})}
+  if(d.t==="media"&&(d.kind==="image"||d.kind==="video")&&typeof d.data==="string"&&d.data.startsWith("data:"+d.kind+"/")){
+   chatBubble(d.kind==="image"?'<img class="chatMedia" src="'+esc(d.data)+'" alt="photo">':'<video class="chatMedia" controls playsinline src="'+esc(d.data)+'"></video>',false,d.name,true);
+   if(away)notify((d.kind==="image"?"📷 Photo: ":"🎬 Video: ")+nm+" le pathayo",
+    {title:"WhatsNep private chat",tag:"chat-"+c.peer,force:true})}});
  c.on("open",()=>{if(pendingChat.length){pendingChat.forEach(m=>{try{c.send(m)}catch(e){}});pendingChat=[]}});
  c.on("error",e=>console.log("conn error",e));
  c.on("close",()=>{if(conn===c)conn=null})}
@@ -1465,7 +1493,7 @@ function chatBubble(text,me,name,html){$("chatMsgs").insertAdjacentHTML("beforee
  '<div class="msg'+(me?" me":"")+'">'+(me?"":'<div class="who">'+esc(maskEmail(name||chatName))+"</div>")+(html?text:esc(maskEmail(text)))+"</div>");
  window.scrollTo(0,document.body.scrollHeight)}
 async function sendChat(){const v=$("chatInput").value.trim();if(!v)return;$("chatInput").value="";chatBubble(v,true);
- if(chatPeer==="sathi-ai"){setTimeout(()=>chatBubble(/namaste|hello|hi/i.test(v)?"Namaste 🙏 Kasto chha?":/room/i.test(v)?"Rooms tab ma Nepal Chat join garnus 💬":/game/i.test(v)?"Text games 🎮 Gaming Room ma matra chha — .quiz .dice type garera khelne!":"Ramro! Aru kei sodhnus 😊",false,"🌸 Sathi AI"),700);return}
+ if(chatPeer==="sathi-ai"){setTimeout(()=>chatBubble(/namaste|hello|hi/i.test(v)?"Namaste 🙏 Kasto chha?":/room/i.test(v)?"Rooms tab ma Nepal Chat join garnus 💬":/game/i.test(v)?"Game Lobby bata jun game click garnus, tyahi game ko room khulchha — tyaha tyahi game matra khelna milcha 🎮":"Ramro! Aru kei sodhnus 😊",false,"🌸 Sathi AI"),700);return}
  const payload={t:"msg",text:v,name:displayName()};
  if(conn&&conn.open&&conn.peer===chatPeer)conn.send(payload);
  else{pendingChat.push(payload);toast("⏳ Connect gardai...");
@@ -1473,6 +1501,24 @@ async function sendChat(){const v=$("chatInput").value.trim();if(!v)return;$("ch
   if(!ok)toast("⚠️ Sathi online chhaina — page khulla hunu parchha")}
  addXp(3)}
 $("chatSend").onclick=sendChat;$("chatInput").onkeydown=e=>{if(e.key==="Enter")sendChat()};
+async function sendChatPayload(payload){if(conn&&conn.open&&conn.peer===chatPeer){conn.send(payload);return true}
+ pendingChat.push(payload);toast("⏳ Connect gardai...");
+ const ok=await connectChat(chatPeer);
+ if(!ok)toast("⚠️ Sathi online chhaina — duijana app khulla hunu parchha");return ok}
+$("mediaBtn").onclick=()=>{if(chatPeer==="sathi-ai")return toast("🌸 Sathi AI lai photo/video jadaina — sathi chhannus");$("mediaFile").click()};
+$("mediaFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+ const kind=f.type.startsWith("image/")?"image":f.type.startsWith("video/")?"video":"";
+ if(!kind)return toast("📷 Photo wa video matra pathauna milcha");
+ if(kind==="video"&&f.size>10*1024*1024)return toast("🎬 Video thulo bhayo — 10 MB bhanda sano video pathaunus");
+ try{let data;
+  if(kind==="image"){const bmp=await createImageBitmap(f);const sc=Math.min(1,1000/Math.max(bmp.width,bmp.height));
+   const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(bmp.width*sc));cv.height=Math.max(1,Math.round(bmp.height*sc));
+   cv.getContext("2d").drawImage(bmp,0,0,cv.width,cv.height);data=cv.toDataURL("image/jpeg",.75)}
+  else data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
+  chatBubble(kind==="image"?'<img class="chatMedia" src="'+data+'" alt="photo">':'<video class="chatMedia" controls playsinline src="'+data+'"></video>',true,"",true);
+  await sendChatPayload({t:"media",kind:kind,data:data,name:displayName()});
+  toast(kind==="image"?"📷 Photo pathaiyo":"🎬 Video pathaiyo");addXp(3);
+ }catch(err){toast("❌ Photo/video pathauna bhayena — feri try garnus")}};
 $("voiceMsgBtn").onclick=async()=>{try{
  if(rec&&rec.state==="recording"){rec.stop();$("voiceMsgBtn").textContent="🎙️";return}
  const s=await navigator.mediaDevices.getUserMedia({audio:true});recChunks=[];rec=new MediaRecorder(s);
@@ -1574,6 +1620,7 @@ function isCoinSeller(){return["owner","admin","merchant","mentor"].includes(myR
 function renderCoinPacks(){$("coinPacks").innerHTML=COIN_PACKS.map((x,i)=>'<div class="pack'+(i===selPack?" sel":"")+'"><div class="big">🪙</div><b>'+x[0].toLocaleString()+'</b> Coins<br><span class="mut">'+x[1]+'</span><br><button class="btn o s" data-pack="'+i+'">Choose</button></div>').join("");
  $("coinPacks").querySelectorAll("[data-pack]").forEach(b=>b.onclick=()=>{selPack=+b.dataset.pack;renderCoinPacks()})}
 renderCoinPacks();
+$("copyPayPal").onclick=async()=>{try{await navigator.clipboard.writeText("djneyodj@gmail.com");toast("📋 PayPal ID copy bhayo: djneyodj@gmail.com")}catch(e){toast("PayPal ID: djneyodj@gmail.com")}};
 $("coinBuy").onclick=async()=>{if(!user)return toast("🪙 Coin buy garna login garnus — guest ma order hudaina");
  const pack=COIN_PACKS[selPack];
  try{await db.collection("coinOrders").add({uid:user.uid,wid:myWid(),name:user.email===OWNER_EMAIL?"djneshan":displayName(),
