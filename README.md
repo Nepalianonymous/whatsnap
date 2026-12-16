@@ -50,3 +50,10 @@ MIT
 - Email signup/login/Gmail/forgot-password auto-retry (3x) on network failure; if account was created but response was lost, it signs in automatically.
 - Firebase/PeerJS CDN fallback (jsDelivr) if the main CDN is blocked by VPN/ad-block/region.
 - Clear Nepali message for `auth/network-request-failed`: turn VPN off, switch WiFi/mobile data, retry. Guest entry still works.
+
+## 🎨 Color / Badge / Advance Games (v22)
+- Admin Dashboard bright color: stat number haru rato/hariyo/pahenlo/gulabi ujyalo — kalo dekhine fix, profile card ko text pani clear
+- djneshan = 👑 **MD · CEO · OWNER** gold badge (U hoina) — profile, post ra chatroom ma; aru verified user lai ✓, Admin/Operator/D-Mod/Merchant/Mentor lai afno role badge
+- Profile Badges post/activity anusar: 1 post First Post · 5 Creator · 10 Star Poster · 25 Influencer, sathai game win/streak, gift sent/received, friends, level, coin-rich, style badge — naam sahit dekhinchha, post history (50 samma) save huncha
+- 🎮 Advance games: 🟩 `.wordle` (5-letter, 6 chance, 🟩🟨 HD tiles, free) + 🂡 `.blackjack` Blackjack 21 (2-4P join table, hit/stand, real HD card, Ace=11/1, free) — Game Lobby ma 19 game, afnai dedicated room
+- 🌟 Daily Challenge: harek din farak game, aaja jite +100🪙 bonus (ek din ma ek choti); 🔥 win streak/best streak, win % lobby + `.score` ma

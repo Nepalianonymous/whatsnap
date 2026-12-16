@@ -260,6 +260,29 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 .pfStat{background:#fff;border:1px solid #f1f5f9;border-radius:12px;padding:12px 2px}.pfStat b{font-size:19px}.pfStat b i{color:#1683c7;font-style:normal}.pfStat span{display:block;font-size:12px;margin:3px 0 8px}.pfStat em{font-style:normal;font-size:24px}
 .pfPostHead{display:flex;gap:10px;align-items:center}.pfPostHead img{width:52px;height:52px;border-radius:50%;object-fit:cover}.pfPostHead b{color:#1683c7;font-size:18px}.pfPostText{font-size:17px;line-height:1.55;margin-top:12px;white-space:pre-wrap;word-break:break-word}
 @media(max-width:430px){.pfHead{gap:6px;padding:0 8px}.pfAvWrap img{width:92px;height:92px}.pfCard{padding:12px}.pfCard h2{font-size:20px}.pfMeta{font-size:14px}.pfStats{grid-template-columns:repeat(4,1fr)}.pfStat b{font-size:15px}.pfStat span{font-size:10px}}
+/* v22 bright colors + MD badge + labeled badges */
+#v-profile .card{color:#f1f7ff}
+#adminCard{background:linear-gradient(160deg,#102a4d,#0a1830);color:#fff;border:2px solid #00a8ff}
+#adminCard>b{color:#fff;font-size:20px}
+#adminCard .mut{color:#bcd7f5}
+.stat{background:linear-gradient(160deg,#16345e,#0b1e3a);border:1.5px solid #2b6cb0}
+.stat .v{color:#fff;text-shadow:0 2px 10px rgba(0,229,255,.45)}
+.stat:nth-child(1) .v{color:#38bdf8}.stat:nth-child(2) .v{color:#4ade80}.stat:nth-child(3) .v{color:#fbbf24}.stat:nth-child(4) .v{color:#f472b6}
+.stat .l{color:#dbeafe;font-weight:800;font-size:13px}
+.atable td{color:#eef6ff}.atable th{color:#7dd3fc}
+#adminSearch{background:#071426;color:#fff;border-color:#2b6cb0}
+.pfVerify.md{width:auto;height:auto;border-radius:99px;padding:4px 11px;background:linear-gradient(90deg,#ffc400,#ff7a00);color:#221100;font-size:12px;letter-spacing:.3px;box-shadow:0 3px 10px rgba(255,150,0,.45)}
+.pfVerify.role{width:auto;height:auto;border-radius:99px;padding:4px 10px;font-size:11px}
+.pfBadgeItem{width:74px;text-align:center}
+.pfBadgeItem .pfBadgeIcon{margin:0 auto}
+.pfBadgeItem span{display:block;font-size:11px;font-weight:800;color:#334155;margin-top:5px;line-height:1.25}
+.pfBadgeNote{color:#64748b;font-size:13px;margin-top:12px;line-height:1.6}
+.pfStats{color:#111}.pfPostHead{color:#111}
+.hdwordle{background:linear-gradient(145deg,#14532d,#166534 60%,#0f766e);text-align:center}
+.wtile{width:42px;height:42px}.wtile.g{background:#22c55e;color:#fff}.wtile.y{background:#eab308;color:#fff}.wtile.x{background:#475569;color:#fff}
+.hdbj{background:linear-gradient(145deg,#052e16,#14532d 60%,#166534);text-align:center}
+.dailyCard{background:linear-gradient(145deg,#7c2d12,#b45309 60%,#f59e0b);color:#fff;border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 12px 28px rgba(180,83,9,.4)}
+.dailyCard .mut{color:#ffedd5}
 </style></head><body>
 <section id="auth"><div class="box">
 <img class="logo" src="logo.png" alt="WhatsNep">
@@ -322,7 +345,7 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <div class="lchips" id="lobbyCats">
 <button data-lcat="All" class="on">▦ All</button><button data-lcat="Multiplayer">👥 Multiplayer</button>
 <button data-lcat="Cards">🃏 Cards</button><button data-lcat="Skill">🧠 Skill</button><button data-lcat="Word">🔤 Word</button></div>
-<h2>🔥 Popular Games</h2><div class="gameGrid" id="lobbyGrid"></div>
+<div class="dailyCard" id="dailyChallenge"></div><h2>🔥 Popular Games</h2><div class="gameGrid" id="lobbyGrid"></div>
 <h2>🕐 Recently Played</h2><div id="lobbyRecent"><p class="mut">Ahile samma kei kheleko chhaina — PLAY NOW bata suru garnus 🎮</p></div>
 <div class="card"><b>📊 My Game Statistics</b><p class="mut" id="lobbyStats" style="margin-top:6px"></p>
 <p class="mut" style="margin-top:6px">✅ Sabai game <b>free</b> ho — gambling game chhaina, paisa halne/nikalne system pani chhaina. WhatsNep Coin game/gift/shop ko virtual coin matra ho.</p>
@@ -368,6 +391,8 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <button data-tgame=".connect"><b>.connect</b><br>🔴 Connect Four — column 1-7, HD board, free</button>
 <button data-tgame=".memory"><b>.memory</b><br>🧠 Memory Match — card number type, HD, free</button>
 <button data-tgame=".highlow"><b>.highlow</b><br>🃏 High &amp; Low — high/low guess, real HD card, free</button>
+<button data-tgame=".wordle"><b>.wordle</b><br>🟩 Wordle — 5 letter, 6 chance, HD tiles, free</button>
+<button data-tgame=".blackjack"><b>.blackjack</b><br>🂡 Blackjack 21 — hit / stand, real HD card, free</button>
 <button data-tgame=".games"><b>.games</b><br>📜 Sabai game list</button>
 </div>
 <p class="mut" style="margin-top:10px">Mig33 style: game command le <b>table open</b> huncha, sathi le <b>.join</b> type garera (wa JOIN button) join garchha, host le <b>.start</b> garchha (45 sec ma auto-start; eklo bhaye CPU sanga). WhatsNep Coin bet default 🪙10, afai chahiye <b>.dice 20</b>; dice/card/rps/coin <b>auto draw</b>, cricket <b>ball-by-ball AUTO</b> (manual hoina) — <b>sabai game HD visual</b> (HD card/dice/scorecard/board/tiles) huncha. Quiz/Guess/Word/Math/Hangman ma answer type garnu nai join ho 🏆 <b>.players</b> list · <b>.leavegame</b> chhodne · <b>.stopgame</b> rokne</p>
@@ -410,13 +435,13 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <div class="view hide" id="v-profile">
 <div class="pfCover" id="pfCover"><button class="pfEditFab" id="pfCoverBtn" title="Cover photo">✏️</button></div>
 <div class="pfHead"><div class="pfAvWrap"><img id="profAv" src="logo.png" alt=""><button id="pfPhotoBtn" title="Profile photo">✏️</button></div>
-<div class="pfCard"><h2 id="profName">Guest</h2><span class="pfVerify" id="pfVerify" title="Verified">U</span>
+<div class="pfCard"><h2 id="profName">Guest</h2><span class="pfVerify" id="pfVerify" title="Verified">✓</span>
 <div class="pfNick" id="pfNick">WhatsNep</div>
 <div class="pfMeta"><span id="pfCountry">Nepal</span> &nbsp;<span id="pfLevel">Level 1</span> 🐸<br><span id="pfGender">Member</span> · <span id="pfSince">Member</span><br><span class="mut" id="profWid"></span></div>
 <p style="margin:8px 0" id="profBadges"></p>
 <button class="pfEditBtn" id="pfEditBtn">✏️ Edit Profile</button>
 <p class="mut" style="margin-top:8px">🔒 Email hidden from other users</p></div></div>
-<div class="pfSec"><h3 id="pfBadgeTitle">Badges (0)</h3><div class="pfBadgeRow" id="pfBadgeRow"></div></div>
+<div class="pfSec"><h3 id="pfBadgeTitle">Badges (0)</h3><div class="pfBadgeRow" id="pfBadgeRow"></div><p class="pfBadgeNote" id="pfBadgeNote"></p></div>
 <div class="pfSec"><h3>Statistics</h3><div class="pfStats" id="pfStats"></div></div>
 <div class="pfSec"><h3>Recent Post</h3><div id="pfPostBox"></div>
 <textarea class="inp" id="pfPostInput" rows="3" placeholder="✍️ Naya post lekhnus... (profile ma dekhinchha)" style="background:#f8fafc;color:#111;border-color:#e2e8f0"></textarea>
@@ -507,6 +532,32 @@ function myWid(){if(customId)return"whatsnep-"+customId;if(user)return"whatsnep-
 function displayName(){return maskEmail(myNameS||(user&&user.displayName)||"WhatsNep user")}
 const NAME_COLORS=["#e11d48","#16a34a","#0d9488","#2563eb","#9333ea","#ea580c","#db2777","#0891b2","#65a30d","#b45309"];
 function nameColor(n){let h=0;const t=String(n||"");for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return NAME_COLORS[h%NAME_COLORS.length]}
+function rolePillHtml(){if(myRole==="owner")return '<span class="pfVerify md" title="Owner CEO MD">👑 MD · CEO · OWNER</span>';
+ if(myRole==="admin")return '<span class="pfVerify role" style="background:#e11d48" title="Admin">ADMIN</span>';
+ if(myRole==="mod")return '<span class="pfVerify role" title="Operator">OPERATOR</span>';
+ if(myRole==="dmod")return '<span class="pfVerify role" style="background:#16a34a" title="D-Mod">D-MOD</span>';
+ if(myRole==="merchant")return '<span class="pfVerify role" style="background:#f59e0b;color:#111" title="Merchant">🏪 MERCHANT</span>';
+ if(myRole==="mentor")return '<span class="pfVerify role" style="background:#8b5cf6" title="Mentor">🧭 MENTOR</span>';
+ return user?'<span class="pfVerify" title="Verified">✓</span>':""}
+function myPosts(){let a=store.get("myPosts",null);if(!Array.isArray(a)){const old=store.get("myPost",null);a=old?[old]:[];store.set("myPosts",a)}return a}
+function profileBadges(){const B=[],posts=myPosts().length,st=gameStats(),sent=store.get("giftSent",0),got=store.get("giftInv",[]).length;
+ if(myRole==="owner")B.push(["👑","MD · CEO · Owner"]);else if(myRole==="admin")B.push(["🛡️","Admin"]);
+ else if(myRole==="mod")B.push(["🔵","Operator"]);else if(myRole==="dmod")B.push(["🟢","D-Mod"]);
+ else if(myRole==="merchant")B.push(["🏪","App Merchant"]);else if(myRole==="mentor")B.push(["🧭","Mentor"]);
+ if(posts>=25)B.push(["🌟","Influencer · "+posts+" post"]);else if(posts>=10)B.push(["✍️","Star Poster · "+posts+" post"]);
+ else if(posts>=5)B.push(["📝","Creator · "+posts+" post"]);else if(posts>=1)B.push(["📝","First Post"]);
+ if(level()>=20)B.push(["💎","Level "+level()+" Legend"]);else if(level()>=10)B.push(["⭐","Level "+level()+" Pro"]);else if(level()>=5)B.push(["⭐","Level "+level()]);
+ if(st.w>=50)B.push(["🏆","Game Champion · "+st.w+" win"]);else if(st.w>=20)B.push(["🏆","Game Pro · "+st.w+" win"]);
+ else if(st.w>=5)B.push(["🎮","Game Winner · "+st.w+" win"]);else if(st.w>=1)B.push(["🎮","First Win"]);
+ if((st.best||0)>=5)B.push(["🔥",st.best+" Win Streak"]);
+ if(sent>=20)B.push(["🎁","Gift King · "+sent+" sent"]);else if(sent>=5)B.push(["🎁","Gift Sender · "+sent]);
+ if(got>=10)B.push(["💝","Loved · "+got+" gift"]);else if(got>=1)B.push(["🎁","Gift Received"]);
+ if(pfFriendsN>=20)B.push(["👥","Social Star · "+pfFriendsN+" friends"]);else if(pfFriendsN>=5)B.push(["👥",pfFriendsN+" Friends"]);
+ if(store.get("recentRooms",[]).length>=5)B.push(["💬","Room Explorer"]);
+ if(coins>=1000)B.push(["🪙","Coin Rich"]);
+ if(store.get("shop",[]).length)B.push(["🖼️","Style Star"]);
+ if(user)B.push(["✓","Verified Member"]);else B.push(["🇳🇵","WhatsNep Member"]);
+ return B}
 function badgeHtml(r){if(r==="owner")return'<span class="badge owner">👑 OWNER · CEO · MD</span>';if(r==="admin")return'<span class="badge admin">🔴 ADMIN</span>';if(r==="mod")return'<span class="badge mod">🔵 MOD</span>';if(r==="dmod")return'<span class="badge dmod">🟢 D-MOD</span>';if(r==="merchant")return'<span class="badge merchant">🏪 MERCHANT</span>';if(r==="mentor")return'<span class="badge mentor">🧭 MENTOR</span>';return""}
 function renderMe(){const n=user&&user.email===OWNER_EMAIL?"djneshan":displayName();
  $("myName").textContent=n;$("profName").textContent=n;$("myBadge").innerHTML=badgeHtml(myRole);
@@ -521,9 +572,11 @@ function renderMe(){const n=user&&user.email===OWNER_EMAIL?"djneshan":displayNam
 function pfStat(v,l,icon,goTo){return '<button class="pfStat" data-pfgo="'+(goTo||"")+'"><b>'+v+' <i>›</i></b><span>'+l+'</span><em>'+icon+'</em></button>'}
 let pfFriendsN=0;
 function renderProfilePage(n,src){
- const badges=[];if(myRole!=="member")badges.push("👑");if(level()>=5)badges.push("⭐");if(store.get("shop",[]).length)badges.push("🖼️");if(gameStats().w>0)badges.push("🏆");if(store.get("giftInv",[]).length)badges.push("🎁");if(!badges.length)badges.push("🇳🇵");
+ const badges=profileBadges();
  $("pfBadgeTitle").textContent="Badges ("+badges.length+")";
- $("pfBadgeRow").innerHTML=badges.map(b=>'<span class="pfBadgeIcon">'+b+'</span>').join("");
+ $("pfBadgeRow").innerHTML=badges.map(b=>'<span class="pfBadgeItem"><span class="pfBadgeIcon">'+b[0]+'</span><span>'+esc(b[1])+'</span></span>').join("");
+ const _pc=myPosts().length;
+ $("pfBadgeNote").textContent="📝 Post anusar badge badhchha: ahile "+_pc+" post · 1=First Post · 5=Creator · 10=Star Poster · 25=Influencer. Game win, gift, friend ra level bata pani badge aauchha 🏆";
  $("pfNick").textContent=store.get("nick","")||store.get("status","")||"WhatsNep";
  $("pfCountry").textContent=store.get("country","")||"Nepal";
  $("pfLevel").textContent="Level "+level();
@@ -531,16 +584,16 @@ function renderProfilePage(n,src){
  const since=store.get("memberSince",0);if(!since)store.set("memberSince",Date.now());
  const yrs=since?Math.floor((Date.now()-since)/(365.25*864e5)):0;
  $("pfSince").textContent=yrs>=1?("Member since "+yrs+" year"+(yrs>1?"s":"")+" ago"):"New member";
- $("pfVerify").style.display=user?"inline-flex":"none";
+ $("pfVerify").outerHTML=rolePillHtml().replace('class="pfVerify','id="pfVerify" class="pfVerify')||'<span id="pfVerify"></span>';
  const cover=store.get("cover","");$("pfCover").style.backgroundImage=cover?("url("+cover+")"):"";
  const likes=store.get("likes",0),foot=store.get("footprints",0);
  $("pfStats").innerHTML=
   pfStat(likes,"Likes","❤️")+pfStat(foot,"Footprints","👁️")+pfStat(pfFriendsN,"Friends","👥","friends")+pfStat(store.get("recentRooms",[]).length,"Chatrooms","💬","rooms")+
   pfStat(store.get("followers",0),"Followers","👥")+pfStat(store.get("following",0),"Following","👥")+pfStat(store.get("giftSent",0),"Gift Sent","🎁","shop")+pfStat(store.get("giftInv",[]).length,"Gift Received","🎁","shop");
  $("pfStats").querySelectorAll("[data-pfgo]").forEach(b=>b.onclick=()=>{if(b.dataset.pfgo)go(b.dataset.pfgo)});
- const post=store.get("myPost",null);
- $("pfPostBox").innerHTML=post?('<div class="pfPostHead"><img src="'+esc(src)+'"><span><b>'+esc(n)+'</b> <span class="pfVerify" style="width:22px;height:22px;font-size:12px">U</span><br><span class="mut">'+level()+' · '+esc(store.get("country","")||"Nepal")+'</span></span><span style="flex:1"></span><span class="mut">'+new Date(post.t).toLocaleDateString()+'</span></div><div class="pfPostText">'+esc(post.text)+'</div>')
-  :'<p class="mut">Ahile post chhaina — tala bata pahilo post garnus ✍️</p>';
+ const posts=myPosts();
+ $("pfPostBox").innerHTML=posts.length?posts.slice(0,3).map(post=>'<div class="pfPostHead"><img src="'+esc(src)+'"><span><b>'+esc(n)+'</b> '+rolePillHtml()+'<br><span class="mut">Lv.'+level()+' · '+esc(store.get("country","")||"Nepal")+'</span></span><span style="flex:1"></span><span class="mut">'+new Date(post.t).toLocaleDateString()+'</span></div><div class="pfPostText">'+esc(post.text)+'</div>').join("")
+  :'<p class="mut">Ahile post chhaina — tala bata pahilo post garnus ✍️ (badge pani aauchha)</p>';
  if(!$("pGender").value)$("pGender").value=store.get("gender","");if(!$("pNick").value)$("pNick").value=store.get("nick","");if(!$("pCountry").value)$("pCountry").value=store.get("country","");
  if(user)db.collection("users").doc(user.uid).collection("friends").get().then(s=>{if(pfFriendsN!==s.size){pfFriendsN=s.size;const el=$("pfStats");if(el&&currentView==="profile")renderProfilePage(n,src)}}).catch(()=>{});
 }
@@ -680,8 +733,10 @@ const LOBBY_GAMES=[
  [".guess","🔢","Number Guess","1-100 guess — 🔼🔽 hint HD","Skill","ALL · OPEN","gc7"],
  [".math","➗","Math Race","Hisab answer type — ⚡ 60 sec","Skill","ALL · OPEN","gc6"],
  [".rps","✊","Rock Paper Scissors","⚡ Auto draw HD hand","Multiplayer","2P · AUTO","gc4"],
- [".coin","🪙","Coinflip","⚡ Auto pick + HD coin flip","Multiplayer","2-6P · AUTO","gc3"]];
-const GAME_ALIAS={".qz":".quiz",".lc":".lowcard",".coinflip":".coin",".snake":".snakes",".c4":".connect",".hl":".highlow"};
+ [".coin","🪙","Coinflip","⚡ Auto pick + HD coin flip","Multiplayer","2-6P · AUTO","gc3"],
+ [".wordle","🟩","Wordle","5-letter word — 6 chance, 🟩🟨 HD tiles","Word","ALL · FREE","gc4"],
+ [".blackjack","🂡","Blackjack 21","Real HD card — hit / stand, 21 najik jitchha","Cards","2-4P · FREE","gc8"]];
+const GAME_ALIAS={".qz":".quiz",".lc":".lowcard",".coinflip":".coin",".snake":".snakes",".c4":".connect",".hl":".highlow",".bj":".blackjack"};
 const canonGame=c=>GAME_ALIAS[c]||c;
 const gameRoomId=cmd=>"game-"+canonGame(cmd).slice(1);
 const gameForRoom=id=>LOBBY_GAMES.find(g=>gameRoomId(g[0])===id)||null;
@@ -690,7 +745,10 @@ let lobbyCat="All";
 function lobbyCard(g){return '<div class="gcard '+g[6]+'"><span class="gmode">'+g[5]+'</span><span class="gic">'+g[1]+'</span><b>'+g[2]+'</b><span class="gdesc">'+g[3]+'</span><button class="play" data-play="'+g[0]+'">▶ PLAY NOW</button></div>'}
 async function renderLobby(){const st=gameStats();
  $("lobbyCoins").textContent=coins;$("lobbyWins").textContent=st.w;$("lobbyLevel").textContent=level();
- $("lobbyStats").textContent="🏆 Jiteko "+st.w+" · Hareko "+st.l+" · ⭐ Lv."+level()+" · 🪙 "+coins+" WhatsNep Coin";
+ const _tot=st.w+st.l,_wr=_tot?Math.round(st.w/_tot*100):0;
+ $("lobbyStats").textContent="🏆 Jiteko "+st.w+" · Hareko "+st.l+" · Win "+_wr+"% · 🔥 Streak "+(st.streak||0)+" (best "+(st.best||0)+") · ⭐ Lv."+level()+" · 🪙 "+coins+" WhatsNep Coin";
+ const _dg=dailyGame(),_done=store.get("dailyChallenge","")===new Date().toDateString();
+ $("dailyChallenge").innerHTML="<b>🌟 Aaja ko Daily Challenge: "+_dg[1]+" "+_dg[2]+"</b><p class=\"mut\" style=\"margin:6px 0\">"+(_done?"✅ Aaja complete bhaisakyo — bholi naya challenge aauchha":"Yo game aaja jite <b>+100🪙 bonus</b> aauchha!")+"</p>"+(_done?"":'<button class="btn o s" data-play="'+_dg[0]+'">▶ Challenge Khelnus</button>');
  const list=LOBBY_GAMES.filter(g=>lobbyCat==="All"||g[4]===lobbyCat);
  $("lobbyGrid").innerHTML=list.map(lobbyCard).join("");
  const rec=store.get("recentGames",[]).map(c=>LOBBY_GAMES.find(g=>g[0]===c)).filter(Boolean);
@@ -894,13 +952,15 @@ function richText(t){let h=esc(maskEmail(t));
  h=h.replace(/\[\[MEM:([^\]]{5,80})\]\]/g,(x,cells)=>'<span class="hdpanel hdmemory"><span class="hdtitle">🧠 Memory Match</span><span class="hdmgrid">'
   +cells.split(",").map((c,i)=>'<span class="hdmcell'+(c==="?"?"":" open")+'">'+(c==="?"?(i+1):c)+"</span>").join("")
   +'</span><span class="hdsub">👉 Card number 1-12 type garnus — jodi milaunus</span></span>');
+ h=h.replace(/\[\[WORDLE:([A-Z?]{5}):([gyx]{5})\]\]/g,(x,w,pat)=>'<span class="hdpanel hdwordle"><span class="hdtitle">🟩 Wordle</span><span class="hdtiles">'+w.split("").map((c,i)=>'<span class="hdtile wtile '+pat[i]+'">'+c+"</span>").join("")+'</span><span class="hdsub">🟩 sahi thau · 🟨 chha, thau galat · ⬛ chhaina</span></span>');
+ h=h.replace(/\[\[BJ:([^\]]{3,120})\]\]/g,(x,rows)=>'<span class="hdpanel hdbj"><span class="hdtitle">🂡 Blackjack 21</span><span class="hdopts">'+rows.split("~").map(r=>'<span class="hdopt">'+r+"</span>").join("")+'</span><span class="hdsub">👉 hit = arko card · stand = rokne · 21 najik jitchha</span></span>');
  return h.replace(/\n/g,"<br>")}
 function msgHtml(m){const nm=maskEmail(m.name||"WhatsNep user");
  if(m.kind==="sys")return'<div class="mline sys"><span>'+esc(maskEmail(m.text))+"</span></div>";
  if(m.kind==="game"||m.kind==="gift"||m.kind==="quiz")
   return'<div class="mline '+(m.kind==="gift"?"giftline":"game")+'"><div class="mbody">'+richText(m.text)+"</div></div>";
  const rtag=["owner","admin","mod","dmod"].includes(m.role)
-  ?'<span class="rtag '+m.role+'">'+(m.role==="owner"?"👑 OWNER":m.role==="admin"?"ADMIN":m.role==="mod"?"OPERATOR":"D-MOD")+"</span>":"";
+  ?'<span class="rtag '+m.role+'">'+(m.role==="owner"?"👑 MD · CEO · OWNER":m.role==="admin"?"ADMIN":m.role==="mod"?"OPERATOR":"D-MOD")+"</span>":"";
  return '<div class="mline"><div class="mav" style="background:'+nameColor(nm)+'">'+esc(nm.trim().charAt(0).toUpperCase()||"?")+'</div>'
   +'<div class="mbody"><button class="mname" style="color:'+nameColor(nm)+'" data-muid="'+esc(m.uid||"")+'" data-mwid="'+esc(m.wid||"")+'" data-mnm="'+esc(nm)+'" data-mrole="'+esc(m.role||"member")+'">'+esc(nm)+"</button>"+rtag
   +": "+esc(maskEmail(m.text))+'</div><span class="mtime">'
@@ -982,7 +1042,7 @@ drawQty();
 /* ===== Mig33 TEXT GAMES — gaming room ma matra, chat ma type garera khelne ===== */
 const QUIZ=[["Nepal ko rajdhani kun ho?",["Pokhara","Kathmandu","Dharan"],1],["Sagarmatha ko uchai kati m?",["8848","7654","9123"],0],["Nepal ko jhanda kasto chha?",["Charkune","Dui trikon","Golakar"],1],["Buddha kaha janmeka hun?",["Kathmandu","Lumbini","Pokhara"],1],["1 dozen = kati?",["10","12","20"],1],["Pani ko formula?",["CO2","H2O","O2"],1],["Nepal ko rashtriya janawar?",["Bagh","Gaida","Gai"],2],["Dashain kati din ko huncha?",["7","10","15"],2],["Football ma ek team ma kati player?",["9","10","11"],2],["Surya kata bata udauchha?",["Paschim","Purba","Uttar"],1],["Nepal ma kati jilla chhan?",["75","77","79"],1],["Laligurans ke ho?",["Rashtriya phool","Rashtriya panchi","Rashtriya rukh"],0]];
 const WORDS=[["NEPAL","hamro desh"],["KATHMANDU","rajdhani"],["SAGARMATHA","sansar ko aglo himal"],["POKHARA","tal ko sahar"],["MOMO","mitho khana"],["CRICKET","khel"],["DASHAIN","chad parba"],["TIHAR","batti ko chad"],["HIMAL","pahad"],["BUDDHA","Lumbini"],["GAIDA","rashtriya janawar"],["LALIGURANS","rashtriya phool"]];
-const GAME_CMDS=[".games",".quiz",".dice",".lowcard",".highcard",".guess",".word",".math",".hangman",".rps",".coin",".cricket",".ludo",".ttt",".snakes",".snake",".connect",".c4",".memory",".highlow",".hl",".score"];
+const GAME_CMDS=[".games",".quiz",".dice",".lowcard",".highcard",".guess",".word",".math",".hangman",".rps",".coin",".cricket",".ludo",".ttt",".snakes",".snake",".connect",".c4",".memory",".highlow",".hl",".wordle",".blackjack",".bj",".score"];
 let activeGame=null,remoteLobby=null,seenMsgs=new Set(),msgsInit=false,creditedWins=store.get("creditedWins",[]);
 function resetRoomGame(){if(activeGame&&activeGame.timer)clearTimeout(activeGame.timer);
  activeGame=null;remoteLobby=null;seenMsgs=new Set();msgsInit=false;updateJoinBar()}
@@ -1001,8 +1061,17 @@ function updateGamePanel(){const g=isGamingRoom(room),dg=gameForRoom(room||"");
 $("joinGaming").onclick=()=>{roomCat="Games";go("rooms");renderRooms()};
 document.querySelectorAll("[data-tgame]").forEach(b=>b.onclick=()=>{migTab("chat");handleCmd(b.dataset.tgame)});
 function gameLocked(){sysMsg("🔒 Text games 🎮 game room ma matra chha — Game Lobby bata jun game khelne ho tyahi click garnus, tyahi game ko room khulchha");return false}
-function gameStats(){return store.get("gameStats",{w:0,l:0})}
-function recordGame(win){const st=gameStats();if(win)st.w++;else st.l++;store.set("gameStats",st)}
+function gameStats(){const s=store.get("gameStats",{w:0,l:0});s.streak=s.streak||0;s.best=s.best||0;return s}
+let lastGameCmd="";
+function dailyGame(){const d=new Date();const seed=d.getFullYear()*372+(d.getMonth()+1)*31+d.getDate();
+ return LOBBY_GAMES[seed%LOBBY_GAMES.length]}
+function recordGame(win){const st=gameStats();
+ if(win){st.w++;st.streak=(st.streak||0)+1;st.best=Math.max(st.best||0,st.streak);
+  const dg=dailyGame(),today=new Date().toDateString();
+  if(lastGameCmd===dg[0]&&store.get("dailyChallenge","")!==today){store.set("dailyChallenge",today);
+   setTimeout(()=>{addCoins(100);toast("🌟 Daily Challenge complete! +100🪙")},600)}}
+ else{st.l++;st.streak=0}
+ store.set("gameStats",st)}
 function parseBet(arg){const n=parseInt(arg,10);if(!arg||isNaN(n))return 0;
  if(n<5||n>100){toast("🪙 Bet 5-100 coins matra");return -1}
  if(coins<n){toast("🪙 Coins pugena — "+coins+" matra chha");return -1}
@@ -1051,6 +1120,17 @@ function ludoBar(n){const f=Math.round(n/30*10);return"▓".repeat(f)+"░".repe
 function tttBoard(b){const cell=i=>b[i]==="X"?"❌":b[i]==="O"?"⭕":(i+1)+"️⃣";
  return[0,1,2].map(r=>[0,1,2].map(c=>cell(r*3+c)).join(" ")).join("\n")}
 function tttWin(b,p){return[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(l=>l.every(i=>b[i]===p))}
+const WORDLE_WORDS=["NEPAL","MOMO.","HIMAL","TIGER","EAGLE","RIVER","HAPPY","SMILE","DANCE","MUSIC","WATER","LIGHT","HOUSE","WORLD","HEART","BIRDS","APPLE","MANGO","PEACE","BRAVE"];
+function startWordle(){if(busyGame())return;
+ const w=WORDLE_WORDS[Math.floor(Math.random()*WORDLE_WORDS.length)].replace(".","");
+ activeGame={type:"wordle",label:"🟩 Wordle",word:w,tries:0,starter:myWid()};
+ postRoom("🟩 WORDLE — 5-letter word guess garnus!\n[[WORDLE:?????:xxxxx]]\n👉 Join garna 5-letter word type garnus — 🟩 sahi thau · 🟨 word ma chha, thau galat · ⬛ chhaina. 6 chance, jite +40🪙","game");
+ armGameTimeout(180000,()=>postRoom("⏰ Wordle time sakiyo! Word thiyo: "+w,"game"))}
+function bjVal(cards){let v=0,aces=0;for(const c of cards){v+=c.v===1?11:Math.min(c.v,10);if(c.v===1)aces++}
+ while(v>21&&aces){v-=10;aces--}return v}
+function bjToken(g){const fmt=cs=>cs.map(c=>c.lbl).join(" ");
+ return "[[BJ:"+g.players.map(x=>x.name+"="+bjVal(g.hands[x.name])+(g.done[x.name]?"✓":"")).join("~")+"]]"}
+function startBlackjackTable(){return startTable("blackjack",0)}
 function winPost(name,coinsWin,what){postRoom("🏆 "+name+" le "+what+" jityo! +"+coinsWin+"🪙 🎉\n[[WIN:"+coinsWin+"]]","game");
  if(name===displayName()){addCoins(coinsWin);addXp(15);recordGame(true)}}
 /* MIG33 JOIN TABLE GAMES: table open -> .join -> host .start (45s auto).
@@ -1073,6 +1153,9 @@ function autoDrawAll(g){
   if(cur&&cols.length)processAnswer(String(cols[Math.floor(Math.random()*cols.length)]+1),cur.name,false)})}
  if(g.type==="highlow")g.players.forEach((x,i)=>autoLater(g,12000+i*700,()=>{
   if(!g.moves[x.name])processAnswer(Math.random()<.5?"high":"low",x.name,false)}));
+ if(g.type==="blackjack"){const cur=g.players[g.turn],tn=g.turn;
+  autoLater(g,cur&&cur.cpu?1400:20000,()=>{if(g.turn!==tn||g.done[cur.name])return;
+   processAnswer(bjVal(g.hands[cur.name])<17?"hit":"stand",cur.name,false)});return}
  if(g.type==="ttt")autoLater(g,20000,()=>{const cur=g.players[g.turn];const e=g.board.map((x,j)=>x?null:j).filter(x=>x!==null);
   if(cur&&e.length)processAnswer(String(e[Math.floor(Math.random()*e.length)]+1),cur.name,false)})}
 function autoCricketBall(g){if(activeGame!==g||g.phase!=="playing")return;
@@ -1090,6 +1173,7 @@ const TABLE_CFG={
  ttt:{label:"❌ Tic-Tac-Toe",max:2,how:"afno turn ma number 1-9 type garnus — HD board"},
  snakes:{label:"🐍 Snakes & Ladders",max:4,how:"⚡ AUTO ROLL turn-by-turn — 🪜 ladder chadhne, 🐍 snake le jharne, pahila 50 pugne jitchha (free)"},
  connect:{label:"🔴 Connect Four",max:2,how:"afno turn ma column 1-7 type garnus — 🔴🟡 4 ota line (↔↕↗↘) banaune jitchha (free)"},
+ blackjack:{label:"🂡 Blackjack 21",max:4,how:"real HD card — afno turn ma hit (arko card) wa stand (rokne) type garnus, 21 bhanda badi = BUST, 21 najik jitchha (free, 20 sec ma auto stand)"},
  highlow:{label:"🃏 High & Low",max:6,how:"dekheko card bhanda arko card HIGH ki LOW — high/low type garnus (12 sec ma auto pick), milाउने jitchha (free)"}};
 function roster(g){return g.players.map(x=>x.name+(x.host?" 👑host":x.cpu?" 🤖":"")).join(", ")}
 function gamePrize(g){return g.bet?g.bet*2:20}
@@ -1121,6 +1205,8 @@ function beginTable(){const g=activeGame;if(!g||g.phase!=="lobby")return;
  if(g.type==="snakes"){g.pos={};g.players.forEach(x=>g.pos[x.name]=0);g.turn=0}
  if(g.type==="connect"){g.board=Array(42).fill("");g.turn=0;g.moveNo=0}
  if(g.type==="highlow")g.first=g.deck.pop();
+ if(g.type==="blackjack"){g.deck=shuffledDeck();g.hands={};g.done={};g.turn=0;
+  g.players.forEach(x=>{g.hands[x.name]=[g.deck.pop(),g.deck.pop()]})}
  g.autoTimers=[];
  postRoom("🎮 GAME START: "+g.label+"\nPlayers: "+roster(g)+"\n👉 "+TABLE_CFG[g.type].how+
   (g.type==="cricket"?"\n🏏 "+g.players[0].name+" (batter) le "+g.target+" chase garne, bowler "+g.players[1].name+"\n[[CRICKET:0:0:0:"+g.target+":0:play]]":"")+
@@ -1128,7 +1214,8 @@ function beginTable(){const g=activeGame;if(!g||g.phase!=="lobby")return;
   (g.type==="ludo"?"\n🎲 "+g.players[0].name+" ko turn — roll type garnus":"")+
   (g.type==="snakes"?"\n[[SNAKES:"+g.players.map(()=>0).join(",")+"]]\n🎲 "+g.players[0].name+" ko turn — ⚡ auto roll":"")+
   (g.type==="connect"?"\n[[C4:"+g.board.map(c=>c||".").join("")+"]]\n🔴 "+g.players[0].name+" ko turn — column 1-7":"")+
-  (g.type==="highlow"?"\n🃏 Pahilo card: "+g.first.lbl+"\n[[CARD:"+g.first.lbl.slice(0,-1)+g.first.suit+"]]\n👉 Arko card HIGH ki LOW? high / low type garnus":""),"game");
+  (g.type==="highlow"?"\n🃏 Pahilo card: "+g.first.lbl+"\n[[CARD:"+g.first.lbl.slice(0,-1)+g.first.suit+"]]\n👉 Arko card HIGH ki LOW? high / low type garnus":"")+
+  (g.type==="blackjack"?"\n"+g.players.map(x=>"🂡 "+x.name+": "+g.hands[x.name].map(c=>c.lbl).join(" ")+" = "+bjVal(g.hands[x.name])).join("\n")+"\n"+bjToken(g)+"\n👉 "+g.players[0].name+" ko turn — hit / stand type garnus":""),"game");
  updateJoinBar();autoDrawAll(g);
  g.timer=setTimeout(()=>{if(activeGame===g){postRoom("⏰ "+g.label+" time sakiyo — bet farkiyo","game");endGame(true);updateJoinBar()}},300000)}
 function finishTable(winnerName,what){const g=activeGame;if(!g)return;
@@ -1294,6 +1381,27 @@ function tableMove(g,v,name,isMine,isAuto){
    " ("+(g.turn===0?"🔴":"🟡")+") ko turn — column 1-7","game");
   if(g.players[g.turn].cpu)cpuMove(g);else autoDrawAll(g);
   return true}
+ if(g.type==="blackjack"){
+  if(v!=="hit"&&v!=="stand")return false;
+  const cur=g.players[g.turn];
+  if(name!==cur.name){if(isMine)toast("⏳ "+cur.name+" ko turn chha");return true}
+  if(v==="hit"){const c=g.deck.pop();g.hands[name].push(c);
+   const val=bjVal(g.hands[name]);
+   postRoom("🂡 "+name+" HIT: "+c.lbl+" → "+g.hands[name].map(x=>x.lbl).join(" ")+" = "+val+(val>21?" 💥 BUST!":val===21?" 🎯 21!":"")+"\n[[CARD:"+c.lbl.slice(0,-1)+c.suit+"]]\n"+bjToken(g),"game");
+   if(val>=21)g.done[name]=true}
+  else{g.done[name]=true;
+   postRoom("🂡 "+name+" STAND: "+g.hands[name].map(x=>x.lbl).join(" ")+" = "+bjVal(g.hands[name])+"\n"+bjToken(g),"game")}
+  if(g.players.every(x=>g.done[x.name])){
+   const scored=g.players.map(x=>[x.name,bjVal(g.hands[x.name])]).filter(e=>e[1]<=21);
+   const line=g.players.map(x=>x.name+"="+bjVal(g.hands[x.name])).join(" · ");
+   if(!scored.length){drawTable("🂡 Sabai BUST — kohi jite na 🤝 "+line);return true}
+   const best=Math.max(...scored.map(e=>e[1])),winners=scored.filter(e=>e[1]===best).map(e=>e[0]);
+   if(winners.length>1){drawTable("🂡 Draw "+best+"! "+line);return true}
+   postRoom("🏁 "+line,"game");finishTable(winners[0],g.label);return true}
+  if(g.done[name]){do{g.turn=(g.turn+1)%g.players.length}while(g.done[g.players[g.turn].name]);
+   postRoom("👉 "+g.players[g.turn].name+" ko turn — hit / stand","game")}
+  autoDrawAll(g);
+  return true}
  if(g.type==="highlow"){
   if(v!=="high"&&v!=="low")return false;
   if(g.moves[name])return true;
@@ -1376,6 +1484,12 @@ function processAnswer(text,name,isMine,isAuto){const g=activeGame;if(!g)return 
   postRoom("🪢 "+name+": "+c+" · galti "+g.wrong+"/6\n[[HANG:"+hangPattern(g).replace(/ /g,"")+":"+g.wrong+"]]","game");
   if(g.word.split("").every(ch=>g.got.includes(ch))){const nm=name;endGame(false);winPost(nm,30,"hangman")}
   return true}
+ if(g.type==="wordle"&&/^[a-z]{5}$/i.test(v)){const guess=v.toUpperCase();g.tries++;
+  const pat=guess.split("").map((c,i)=>c===g.word[i]?"g":g.word.includes(c)?"y":"x").join("");
+  postRoom("🟩 "+name+": "+guess+" ("+g.tries+"/6)\n[[WORDLE:"+guess+":"+pat+"]]","game");
+  if(guess===g.word){const nm=name,t=g.tries;endGame(false);winPost(nm,40,"wordle ("+t+" try)");return true}
+  if(g.tries>=6){const w=g.word;endGame(false);postRoom("🟩 Wordle sakiyo — word thiyo: "+w+" 😅","game")}
+  return true}
  return false}
 function isAnswerLike(v){const lv=String(v).trim().toLowerCase();
  if(["join","roll","draw","rock","paper","scissors","head","tail","heads","tails"].includes(lv))return true;
@@ -1384,6 +1498,8 @@ function isAnswerLike(v){const lv=String(v).trim().toLowerCase();
  if(t==="quiz"||t==="hangman")return/^[a-z]$/i.test(v);
  if(t==="guess"||t==="math")return/^-?\d+$/.test(v);
  if(t==="word")return/^[a-z]+$/i.test(v);
+ if(t==="wordle")return/^[a-z]{5}$/i.test(v);
+ if(t==="blackjack")return lv==="hit"||lv==="stand";
  if(t==="cricket")return/^[1-6]$/.test(v);
  if(t==="ttt")return/^[1-9]$/.test(v);
  if(t==="connect")return/^[1-7]$/.test(v);
@@ -1391,7 +1507,7 @@ function isAnswerLike(v){const lv=String(v).trim().toLowerCase();
  if(t==="highlow")return lv==="high"||lv==="low";
  if(t==="snakes")return lv==="roll";
  return false}
-function handleCmd(raw){const parts=String(raw).trim().toLowerCase().split(/\s+/);const c=parts[0],arg=parts[1]||"",arg2=parts[2]||"";
+function handleCmd(raw){const _lc=String(raw).trim().toLowerCase().split(/\s+/)[0];if(GAME_CMDS.includes(_lc))lastGameCmd=canonGame(_lc);const parts=String(raw).trim().toLowerCase().split(/\s+/);const c=parts[0],arg=parts[1]||"",arg2=parts[2]||"";
  const gameCmd=GAME_CMDS.includes(c)||[".qz",".lc",".coinflip",".stopgame",".join",".start",".players",".leavegame"].includes(c);
  const dg=gameForRoom(room||"");
  if(c===".leave"||c===".exit"){if(confirm("Chatroom leave garne ho?"))leaveRoom();return}
@@ -1400,10 +1516,10 @@ function handleCmd(raw){const parts=String(raw).trim().toLowerCase().split(/\s+/
  if(c===".help"&&dg)return sysMsg("⚡ "+dg[2]+" Room: "+dg[0]+" table open · .join · .start · .players · .leavegame · .score · .gift · .members · .leave (room chhodne)");
  if(c===".games"&&dg)return sysMsg("🎮 Yo room ma "+dg[2]+" matra: "+dg[0]+" type garnus — sathi .join, host .start (45s auto, eklo bhaye CPU) · .players · .leavegame · .stopgame");
  if(c===".help")return sysMsg(isGamingRoom(room)
-  ?"⚡ Commands: .games .join .start .players .quiz .dice 20 .lowcard .snakes .connect .memory .highlow .guess .word .math .hangman .rps .coin .cricket .ludo .ttt .score .gift .buy .members .rules"
+  ?"⚡ Commands: .games .join .start .players .quiz .dice 20 .lowcard .snakes .connect .memory .highlow .guess .word .math .hangman .wordle .blackjack .rps .coin .cricket .ludo .ttt .score .gift .buy .members .rules"
   :"⚡ Commands: .help .gift .level .coins .members .rules .joke · 🎮 Text games Gaming room ma matra (.games)");
  if(c===".games")return sysMsg(isGamingRoom(room)
-  ?"🎮 MIG33 JOIN GAMES: table game (.dice .lowcard .highcard .rps .coin .cricket .ludo .ttt .snakes .connect .highlow) le table open huncha — sathi .join, host .start (45s auto, eklo bhaye CPU). Open join: .quiz .guess .word .math .hangman .memory (answer type = join) · .players · .leavegame · .score · .stopgame · 🎮 Game Lobby bata PLAY NOW pani milcha"
+  ?"🎮 MIG33 JOIN GAMES: table game (.dice .lowcard .highcard .rps .coin .cricket .ludo .ttt .snakes .connect .highlow) le table open huncha — sathi .join, host .start (45s auto, eklo bhaye CPU). Open join: .quiz .guess .word .math .hangman .memory .wordle (answer type = join) · .blackjack table (hit/stand) · .players · .leavegame · .score · .stopgame · 🎮 Game Lobby bata PLAY NOW pani milcha"
   :"🔒 Text games 🎮 Gaming Room / Quiz Arena / Dice & Cards ma matra chha — Rooms bata join garnus");
  if(gameCmd&&!isGamingRoom(room))return gameLocked();
  if(c===".quiz"||c===".qz")return startQuiz();
@@ -1412,6 +1528,8 @@ function handleCmd(raw){const parts=String(raw).trim().toLowerCase().split(/\s+/
  if(c===".math")return startMath();
  if(c===".hangman")return startHangman();
  if(c===".memory")return startMemory();
+ if(c===".wordle")return startWordle();
+ if(c===".blackjack"||c===".bj")return startBlackjackTable();
  if(c===".join"){
   if(activeGame&&activeGame.phase==="lobby")return sysMsg("👑 Timi host hau — sathi .join gare pachi .start garnus (45 sec ma auto-start)");
   postRoom(".join");return toast("✅ Join pathaiyo — table open bhaye host ko list ma naam aauchha")}
@@ -1433,7 +1551,7 @@ function handleCmd(raw){const parts=String(raw).trim().toLowerCase().split(/\s+/
   const betArg=/^\d+$/.test(arg)?arg:(/^\d+$/.test(arg2)?arg2:"");
   let bet=parseBet(betArg);if(bet<0)return;if(!betArg){bet=coins>=10?10:0;if(bet)addCoins(-bet)}
   return startTable(kind,bet)}
- if(c===".score"){const st=gameStats();return sysMsg("🏆 Timro game score: Jiteko "+st.w+" · Hareko "+st.l+" · 🪙 "+coins+" · ⭐ Lv."+level())}
+ if(c===".score"){const st=gameStats(),tot=st.w+st.l;return sysMsg("🏆 Timro game score: Jiteko "+st.w+" · Hareko "+st.l+" · Win "+(tot?Math.round(st.w/tot*100):0)+"% · 🔥 Streak "+(st.streak||0)+" (best "+(st.best||0)+") · 🪙 "+coins+" · ⭐ Lv."+level()+" · 🌟 Daily: "+dailyGame()[2])}
  if(c===".stopgame"){if(!activeGame)return sysMsg("Kunai game chaliraheko chhaina");
   const lbl=activeGame.label;endGame(true);remoteLobby=null;updateJoinBar();
   return postRoom("🛑 "+lbl+" rokkiyo ("+displayName()+") — bet farkiyo","game")}
@@ -1771,7 +1889,7 @@ $("pCover").onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Im
   store.set("cover",c.toDataURL("image/jpeg",.8));renderMe();toast("🖼️ Cover photo saved")};
  img.src=URL.createObjectURL(f)};
 $("pfPostBtn").onclick=()=>{const t=$("pfPostInput").value.trim();if(!t)return toast("Post lekhnus pahila");
- store.set("myPost",{text:t.slice(0,500),t:Date.now()});$("pfPostInput").value="";renderMe();toast("✅ Post bhayo")};
+ const _np={text:t.slice(0,500),t:Date.now()};store.set("myPosts",[_np,...myPosts()].slice(0,50));store.set("myPost",_np);addXp(10);$("pfPostInput").value="";renderMe();toast("✅ Post bhayo")};
 
 $("pPhoto").onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();
  img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");
