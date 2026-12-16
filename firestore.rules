@@ -137,6 +137,93 @@ service cloud.firestore {
     match /friendRequests/{rid} {
       allow read, write: if request.auth != null;
     }
+    // ============================================================
+    // Website Games (neshanrai.blogspot.com) — additive overlay v1.
+    // Game/website code no touch; overlay le matra yaha lekhchha.
+    // Guest (login nabhayeko) pani points save garna milcha, tara
+    // delta cap chha: ek write ma points/coins/xp +60 bhanda badhi
+    // hoina, wins/losses/plays +1 matra. Email field allowed chhaina.
+    // Honest limit: client-side coins hun, server-validated hoina.
+    // ============================================================
+    function ngfNum(d, k, lo, hi) {
+      return d.get(k, 0) is number && d.get(k, 0) >= lo && d.get(k, 0) <= hi;
+    }
+    function ngfStatsValid(d) {
+      return d.keys().hasOnly(['name','photo','points','coins','wins','losses',
+              'plays','xp','level','bestScore','badges','lastGame','lastGameSlug',
+              'lastDaily','createdAt','updatedAt'])
+        && d.get('name', '') is string && d.get('name', '').size() <= 40
+        && d.get('photo', '') is string && d.get('photo', '').size() <= 500
+        && ngfNum(d, 'points', 0, 10000000)
+        && ngfNum(d, 'coins', 0, 10000000)
+        && ngfNum(d, 'wins', 0, 1000000)
+        && ngfNum(d, 'losses', 0, 1000000)
+        && ngfNum(d, 'plays', 0, 1000000)
+        && ngfNum(d, 'xp', 0, 10000000)
+        && ngfNum(d, 'level', 1, 1000)
+        && ngfNum(d, 'bestScore', 0, 1000000000)
+        && d.get('badges', []) is list && d.get('badges', []).size() <= 20
+        && d.get('lastGame', '') is string && d.get('lastGame', '').size() <= 60
+        && d.get('lastGameSlug', '') is string && d.get('lastGameSlug', '').size() <= 60
+        && d.get('lastDaily', '') is string && d.get('lastDaily', '').size() <= 10;
+    }
+    function ngfDeltaOk() {
+      let n = request.resource.data;
+      let o = resource.data;
+      return n.get('points', 0) - o.get('points', 0) >= 0
+        && n.get('points', 0) - o.get('points', 0) <= 60
+        && n.get('coins', 0) - o.get('coins', 0) >= 0
+        && n.get('coins', 0) - o.get('coins', 0) <= 60
+        && n.get('xp', 0) - o.get('xp', 0) >= 0
+        && n.get('xp', 0) - o.get('xp', 0) <= 60
+        && n.get('wins', 0) - o.get('wins', 0) >= 0
+        && n.get('wins', 0) - o.get('wins', 0) <= 1
+        && n.get('losses', 0) - o.get('losses', 0) >= 0
+        && n.get('losses', 0) - o.get('losses', 0) <= 1
+        && n.get('plays', 0) - o.get('plays', 0) >= 0
+        && n.get('plays', 0) - o.get('plays', 0) <= 1;
+    }
+    match /websiteGameStats/{pid} {
+      // Leaderboard sabai le herna milcha (name/points matra, email chhaina).
+      allow get, list: if true;
+      // Pahilo doc: sano cap bata suru (fake leaderboard rokna).
+      allow create: if ngfStatsValid(request.resource.data)
+        && request.resource.data.get('points', 0) <= 1000
+        && request.resource.data.get('coins', 0) <= 1000
+        && request.resource.data.get('xp', 0) <= 1000
+        && request.resource.data.get('wins', 0) <= 1
+        && request.resource.data.get('losses', 0) <= 1
+        && request.resource.data.get('plays', 0) <= 1;
+      // Update: afno doc matra hoina bhanera chinna sakidaina (guest),
+      // tesaile delta cap nai suraksha ho. Login gareko le afno uid doc,
+      // guest le guest-* doc matra lekhna milcha.
+      allow update: if ngfStatsValid(request.resource.data) && ngfDeltaOk()
+        && (pid.matches('guest-.*')
+            || (request.auth != null && request.auth.uid == pid));
+      allow delete: if isAdmin();
+    }
+    match /websiteGameEvents/{eid} {
+      // Event log: lekhna matra milcha, herna Owner/Admin matra.
+      allow create: if request.resource.data.keys().hasOnly(
+              ['playerId','name','game','gameSlug','type','points','coins','score','at'])
+        && request.resource.data.playerId is string
+        && request.resource.data.playerId.size() <= 64
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.game is string
+        && request.resource.data.game.size() <= 60
+        && request.resource.data.gameSlug is string
+        && request.resource.data.gameSlug.size() <= 60
+        && request.resource.data.type in ['win','lose','score','play','daily']
+        && request.resource.data.points is number
+        && request.resource.data.points >= 0 && request.resource.data.points <= 60
+        && request.resource.data.coins is number
+        && request.resource.data.coins >= 0 && request.resource.data.coins <= 60
+        && request.resource.data.score is number
+        && request.resource.data.score >= 0 && request.resource.data.score <= 1000000000;
+      allow get, list: if isAdmin();
+      allow update, delete: if isAdmin();
+    }
     // Purano published rules ma bhayeka, ahile code le naprayog garne
     // collections — verbatim publish garda naharaos bhanera yaha pani chha.
     match /wallets/{uid} {
