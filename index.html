@@ -285,6 +285,42 @@ body.app-mode.view-profile.is-staff #adminCard{display:block}
 #xpCard{margin:10px 0;border:1px solid #2e7d32;border-radius:6px;background:linear-gradient(180deg,#0a2e12,#051a0a);padding:9px 11px;font-size:13px}
 #xpCard .lvlBar{margin-top:6px}
 #modNote{display:none;margin:8px 0;padding:8px 10px;border-radius:6px;background:#3a0d0d;border:1px solid #d32f2f;color:#ffcdd2;font-size:13px;font-weight:700}
+
+/* ===== FULL MIG33 FROM LOGIN: classic login/home/shop/avatar/friends ===== */
+body.auth-mode{background:linear-gradient(180deg,#7ec8f7 0,#1a6fc4 34%,#063a75 100%)}
+body.auth-mode #accountCard{border-radius:10px;background:linear-gradient(180deg,#ffffff,#dcefff);color:#073763;border:3px solid #0a4d8c;box-shadow:0 10px 30px #0009,inset 0 1px 0 #fff;padding:0 20px 20px;overflow:hidden}
+body.auth-mode #authHero{background:linear-gradient(180deg,#0a6ed1,#044a96);margin:0 -20px 14px;padding:18px 12px 12px;color:#fff;border-bottom:4px solid #ffb300}
+body.auth-mode #authLogo{width:84px;height:84px;border-radius:10px;border:3px solid #ffd54a}
+body.auth-mode #authHero h1{font-size:32px;margin-top:6px;text-shadow:0 2px 3px #0008}
+body.auth-mode #authHero p{color:#dff3ff}
+body.auth-mode .authTabs{background:#b9dcf7;border:1px solid #5aa3dd;border-radius:6px}
+body.auth-mode .authTabs button{color:#044a96;border-radius:4px;font-weight:800}
+body.auth-mode .authTabs button.active{background:linear-gradient(180deg,#ffb300,#f57c00);color:#231300}
+body.auth-mode input{background:#fff;border:2px solid #5aa3dd;color:#073763;border-radius:5px}
+body.auth-mode #emailAuthBtn{background:linear-gradient(180deg,#ffb300,#f57c00);color:#231300;border:1px solid #c66900;border-radius:6px;font-size:18px;font-weight:900;box-shadow:0 3px 0 #8d4e00}
+body.auth-mode #googleBtn{border-radius:6px;background:#fff;color:#073763;border:2px solid #5aa3dd}
+body.auth-mode .hint,body.auth-mode .linkBtn{color:#315f86}
+body.auth-mode footer{color:#dff3ff}
+body.app-mode #homeCard,body.app-mode #shopCard,body.app-mode #avatarCard{display:none}
+body.app-mode.view-home #homeCard,body.app-mode.view-shop #shopCard,body.app-mode.view-avatar #avatarCard{display:block}
+body.app-mode.view-friends #friendsCard,body.app-mode.view-friends #idCard{display:block}
+body.app-mode.view-home #installCard{display:block}
+body.auth-mode #homeCard,body.auth-mode #shopCard,body.auth-mode #avatarCard{display:none!important}
+.menuGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:10px 0}
+.menuTile{padding:16px 4px 12px;text-align:center;font-weight:800;font-size:13px;background:linear-gradient(180deg,#12579b,#073763);border:1px solid #35a6e8;border-bottom:4px solid #ffb300;border-radius:8px;color:#fff}
+.menuTile span{display:block;font-size:32px;margin-bottom:5px}
+.menuTile small{display:block;color:#bfe6ff;font-weight:400;margin-top:2px}
+.shopGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.shopItem{border:1px solid #1b5f9e;border-radius:8px;background:linear-gradient(180deg,#0e2f55,#081f3a);padding:12px;text-align:center}
+.shopItem .sic{font-size:42px;line-height:1.2}.shopItem small{display:block;color:#ffd54a;margin:4px 0 8px}
+.shopItem button{width:100%}
+.avPreview{width:150px;height:150px;margin:10px auto;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:82px;border:5px solid #ffd54a;box-shadow:0 6px 20px #000a;position:relative}
+.avPreview i{position:absolute;top:-22px;right:-14px;font-size:44px;font-style:normal}
+.pickRow{display:flex;gap:7px;flex-wrap:wrap;margin:7px 0 12px}
+.pickRow button{font-size:24px;padding:8px 10px}.pickRow button.active{outline:3px solid #ffb300}
+.pickRow button.locked{opacity:.45}
+#homeTitleBadge{color:#ffd54a;font-weight:800}
+@media(max-width:420px){.menuGrid{grid-template-columns:repeat(3,1fr)}.shopGrid{grid-template-columns:1fr 1fr}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -293,7 +329,7 @@ body.app-mode.view-profile.is-staff #adminCard{display:block}
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="WhatsNep">
 </head>
-<body class="auth-mode view-chats">
+<body class="auth-mode view-home">
 <header id="appHeader">
   <button id="headerAvatarBtn" title="Profile"><img id="headerAvatar" src="icon-192.png" alt="WhatsNep profile"></button>
   <div class="hTitle"><h1>Whats<span class="np">Nep</span> 🇳🇵</h1><p id="headerSub">Chats</p></div>
@@ -472,6 +508,44 @@ body.app-mode.view-profile.is-staff #adminCard{display:block}
     </div>
   </section>
 
+
+  <section class="card" id="homeCard" aria-label="Home">
+    <h2 class="viewTitle">🏠 Home</h2>
+    <div class="hint">Namaste! <span id="homeTitleBadge"></span> Room join garnus, sathi sanga chat/call garnus, game khelera coins kamaunus.</div>
+    <div class="menuGrid">
+      <button class="menuTile" data-goto="rooms"><span>🏠</span>Rooms<small>Public chatrooms</small></button>
+      <button class="menuTile" data-goto="friends"><span>👥</span>Friends<small>Chat · Call</small></button>
+      <button class="menuTile" data-goto="shop"><span>🛍️</span>Shop<small>Gifts · Frames</small></button>
+      <button class="menuTile" data-goto="games"><span>🎮</span>Games<small>Coins kamaunus</small></button>
+      <button class="menuTile" data-goto="avatar"><span>🧑‍🎨</span>Avatar<small>Style banaunus</small></button>
+      <button class="menuTile" data-goto="profile"><span>👤</span>Profile<small>Edit · Admin</small></button>
+      <button class="menuTile" data-goto="random"><span>🎲</span>Random<small>18+ stranger</small></button>
+      <button class="menuTile" data-goto="story"><span>🌟</span>Story<small>Status · 24h</small></button>
+      <button class="menuTile" id="homeDailyBtn"><span>🎁</span>Daily<small>+50 coins</small></button>
+    </div>
+    <label>📣 ANNOUNCEMENT</label>
+    <div class="notif">🇳🇵 WhatsNep — Chat Together. Play Together. Stay Connected.<small>Powered by neshanrai.blogspot.com · Created by DJNeshan</small></div>
+  </section>
+
+  <section class="card" id="shopCard" aria-label="Shop">
+    <h2 class="viewTitle">🛍️ Shop</h2>
+    <div class="coinBar">🪙 <span id="coinBal3">0</span> Coins</div>
+    <div class="hint" style="margin:8px 0">Coins game/daily bata kamaunus. Real paisa hoina — frame, background ra title kinera avatar/profile ma lagaunus. Gift pathauna Profile → Gifts wa Room gift bar.</div>
+    <div class="shopGrid" id="shopGrid"></div>
+    <label style="margin-top:14px">🎒 MERO INVENTORY</label><div id="shopInv" class="hint"></div>
+  </section>
+
+  <section class="card" id="avatarCard" aria-label="Avatar builder">
+    <h2 class="viewTitle">🧑‍🎨 Avatar</h2>
+    <div class="avPreview" id="avPreview"><span id="avFace">😀</span><i id="avAcc"></i></div>
+    <label>😀 FACE</label><div class="pickRow" id="avFaces"></div>
+    <label>🎩 ACCESSORY</label><div class="pickRow" id="avAccs"></div>
+    <label>🎨 BACKGROUND</label><div class="pickRow" id="avBgs"></div>
+    <label>🖼️ FRAME (Shop bata unlock)</label><div class="pickRow" id="avFrames"></div>
+    <button class="primary" id="avSaveBtn" style="width:100%">💾 Avatar Profile Photo Banaunus</button>
+    <div class="hint" style="margin-top:8px">Save gare avatar profile photo huncha — header, friend list ra call ma dekhinchha. Photo upload garna Profile bata pani milchha.</div>
+  </section>
+
   <section id="chatScreen" aria-label="Chat">
     <div id="chatHead">
       <button id="backBtn" title="Back">‹</button>
@@ -505,11 +579,11 @@ body.app-mode.view-profile.is-staff #adminCard{display:block}
   </section>
 </main>
 <nav id="bottomNav" aria-label="WhatsNep menu">
-  <button data-view="chats" class="active"><span>💬</span>Chats</button>
-  <button data-view="rooms"><span>🏠</span>Rooms</button>
+  <button data-view="home" class="active"><span>🏠</span>Home</button>
+  <button data-view="rooms"><span>💬</span>Rooms</button>
+  <button data-view="shop"><span>🛍️</span>Shop</button>
   <button data-view="games"><span>🎮</span>Games</button>
-  <button data-view="random"><span>🎲</span>Random</button>
-  <button data-view="story"><span>🌟</span>Story</button>
+  <button data-view="friends"><span>👥</span>Friends</button>
   <button data-view="profile"><span>👤</span>Profile</button>
 </nav>
 <div id="toast" role="status"></div>
@@ -1257,9 +1331,9 @@ const $=id=>document.getElementById(id);
 let toastTimer=null;
 window.__toast=t=>{const el=$("toast");if(!el||!document.body.classList.contains("app-mode"))return;el.textContent=t;el.classList.add("show");
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3400);};
-const titles={chats:"Chats",rooms:"Rooms",games:"Games",random:"Random Chat",story:"Story",profile:"Profile",chat:"Chat"};
+const titles={home:"Home",chats:"Friends",friends:"Friends",rooms:"Rooms",shop:"Shop",avatar:"Avatar",games:"Games",random:"Random Chat",story:"Story",profile:"Profile",chat:"Chat"};
 function showView(v){
-  document.body.classList.remove("view-chats","view-rooms","view-games","view-random","view-story","view-profile","view-chat");
+  document.body.classList.remove("view-home","view-chats","view-friends","view-rooms","view-shop","view-avatar","view-games","view-random","view-story","view-profile","view-chat");
   document.body.classList.add("view-"+v);
   document.querySelectorAll("#bottomNav button").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
   $("headerSub").textContent=titles[v]||"Chats";
@@ -1270,12 +1344,12 @@ function enterApp(logged){
   const wasAuth=document.body.classList.contains("auth-mode");
   document.body.classList.remove("auth-mode");document.body.classList.add("app-mode");
   document.body.classList.toggle("logged",!!logged);document.body.classList.toggle("guest",!logged);
-  if(wasAuth)showView("chats");
+  if(wasAuth)showView("home");
   hideSplash();
 }
 function enterAuth(){
   document.body.classList.remove("app-mode","logged","guest");document.body.classList.add("auth-mode");
-  showView("chats");hideSplash();
+  showView("home");hideSplash();
 }
 let splashHidden=false;
 function hideSplash(){if(splashHidden)return;splashHidden=true;
@@ -1314,7 +1388,7 @@ function openChat(title,photo){
   const c=$("chat");c.scrollTop=c.scrollHeight;
 }
 window.__openChat=openChat;
-$("backBtn").onclick=()=>showView("chats");
+$("backBtn").onclick=()=>showView("friends");
 $("chatVoiceBtn").onclick=()=>$("callBtn").click();
 $("chatVideoBtn").onclick=()=>$("videoBtn").click();
 $("connectBtn").addEventListener("click",()=>{
@@ -1841,6 +1915,96 @@ if(typeof auth!=="undefined"&&auth)auth.onAuthStateChanged(async u=>{
  if(curRoom)startRoomSession();
 });
 renderXP();
+})();
+</script>
+
+<script>
+/* ===== FULL MIG33: Home/Shop/Avatar (additive, backend untouched) ===== */
+(function(){"use strict";const $=id=>document.getElementById(id);
+const store=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const esc=t=>String(t||"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast=t=>{if(window.__toast)window.__toast(t)};
+document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>window.__showView&&window.__showView(b.dataset.goto));
+$("homeDailyBtn").onclick=()=>$("dailyBtn").click();
+/* shop catalog: frames/backgrounds/titles bought with local coins */
+const ITEMS=[
+ {id:"frame-gold",icon:"🖼️",name:"Gold Frame",price:100,kind:"frame",val:"#ffd54a"},
+ {id:"frame-neon",icon:"💠",name:"Neon Frame",price:200,kind:"frame",val:"#00e5ff"},
+ {id:"frame-royal",icon:"👑",name:"Royal Frame",price:500,kind:"frame",val:"#b388ff"},
+ {id:"frame-nepal",icon:"🇳🇵",name:"Nepal Frame",price:150,kind:"frame",val:"#ff1744"},
+ {id:"bg-himal",icon:"🏔️",name:"Himalaya BG",price:120,kind:"bg",val:"linear-gradient(180deg,#7ec8f7,#e3f2fd)"},
+ {id:"bg-sunset",icon:"🌇",name:"Sunset BG",price:120,kind:"bg",val:"linear-gradient(180deg,#ff7043,#6a1b9a)"},
+ {id:"bg-night",icon:"🌌",name:"Night BG",price:180,kind:"bg",val:"linear-gradient(180deg,#0d1b4c,#000)"},
+ {id:"title-star",icon:"⭐",name:"Title: Star",price:200,kind:"title",val:"⭐ Star"},
+ {id:"title-king",icon:"👑",name:"Title: King",price:800,kind:"title",val:"👑 King"},
+ {id:"title-queen",icon:"👸",name:"Title: Queen",price:800,kind:"title",val:"👸 Queen"}];
+let shop=store("whatsnep-shop",{owned:[],frame:"#ffd54a",bg:"linear-gradient(180deg,#12579b,#073763)",title:""});
+function coins(){return window.__getCoins?window.__getCoins():store("whatsnep-coins",100)}
+function applyShop(){
+ const f=shop.frame||"#ffd54a";
+ ["migAvatar","headerAvatar"].forEach(id=>{const el=$(id);if(el)el.style.border="3px solid "+f});
+ $("homeTitleBadge").textContent=shop.title||"";
+ $("coinBal3").textContent=coins();
+ renderShop();renderAvatar();}
+function renderShop(){
+ $("shopGrid").innerHTML=ITEMS.map((it,i)=>{const owned=shop.owned.includes(it.id);
+  const eq=(it.kind==="frame"&&shop.frame===it.val)||(it.kind==="bg"&&shop.bg===it.val)||(it.kind==="title"&&shop.title===it.val);
+  return `<div class="shopItem"><div class="sic">${it.icon}</div><b>${esc(it.name)}</b><small>${owned?"✅ Owned":"🪙 "+it.price+" coins"}</small><button data-shop="${i}" class="${eq?"":"primary"}">${eq?"✅ Lagako chha":owned?"Lagaunus":"Kinnus"}</button></div>`}).join("");
+ $("shopGrid").querySelectorAll("[data-shop]").forEach(b=>b.onclick=()=>buyEquip(ITEMS[+b.dataset.shop]));
+ $("shopInv").textContent=shop.owned.length?ITEMS.filter(i=>shop.owned.includes(i.id)).map(i=>i.icon+" "+i.name).join(" · "):"Ahile kei chhaina — mathi bata kinnus.";}
+function buyEquip(it){
+ if(!shop.owned.includes(it.id)){
+  if(coins()<it.price)return toast("🪙 Coins pugena ("+it.price+" chahinchha) — Games/Daily bata kamaunus!");
+  if(window.__addCoins)window.__addCoins(-it.price);
+  shop.owned.push(it.id);toast("🛍️ "+it.name+" kiniyo!");
+  if(window.__notify)window.__notify("🛍️ Shop: "+it.name+" ("+it.price+" coins)");}
+ if(it.kind==="frame")shop.frame=it.val;
+ if(it.kind==="bg")shop.bg=it.val;
+ if(it.kind==="title")shop.title=it.val;
+ save("whatsnep-shop",shop);applyShop();
+ if(window.__addXP)window.__addXP(5,"shop");}
+/* avatar builder */
+const FACES=["😀","😎","🥰","🤠","🦁","🐼","👦","👧","🧔","👵"];
+const ACCS=["","🎩","👑","🕶️","🎧","🌸","🇳🇵"];
+const BGS=[["🔵","linear-gradient(180deg,#12579b,#073763)"],["🟢","linear-gradient(180deg,#2e7d32,#1b5e20)"],["🟣","linear-gradient(180deg,#6a1b9a,#311b92)"],["🔴","linear-gradient(180deg,#c62828,#7f0000)"]];
+let av=store("whatsnep-avatar",{face:"😀",acc:"",bg:BGS[0][1]});
+function pick(el,items,cur,fn,lockedFn){
+ el.innerHTML=items.map((x,i)=>`<button data-i="${i}" class="${x===cur?"active":""} ${lockedFn&&lockedFn(x)?"locked":""}">${typeof x==="string"?(x||"✖"):x[0]}</button>`).join("");
+ el.querySelectorAll("button").forEach(b=>b.onclick=()=>fn(items[+b.dataset.i]));}
+function renderAvatar(){
+ $("avFace").textContent=av.face;$("avAcc").textContent=av.acc;
+ const pv=$("avPreview");pv.style.background=av.bg;pv.style.borderColor=shop.frame||"#ffd54a";
+ pick($("avFaces"),FACES,av.face,v=>{av.face=v;save("whatsnep-avatar",av);renderAvatar()});
+ pick($("avAccs"),ACCS,av.acc,v=>{av.acc=v;save("whatsnep-avatar",av);renderAvatar()});
+ const bgItems=BGS.map(b=>b[1]).concat(ITEMS.filter(i=>i.kind==="bg"&&shop.owned.includes(i.id)).map(i=>i.val));
+ $("avBgs").innerHTML=bgItems.map((v,i)=>`<button data-i="${i}" class="${v===av.bg?"active":""}" style="background:${v}">🎨</button>`).join("");
+ $("avBgs").querySelectorAll("button").forEach(b=>b.onclick=()=>{av.bg=bgItems[+b.dataset.i];save("whatsnep-avatar",av);renderAvatar()});
+ const frames=["#ffd54a"].concat(ITEMS.filter(i=>i.kind==="frame").map(i=>i.val));
+ $("avFrames").innerHTML=frames.map((v,i)=>{const locked=i>0&&!shop.owned.includes(ITEMS.find(x=>x.kind==="frame"&&x.val===v).id);
+  return `<button data-i="${i}" class="${v===shop.frame?"active":""} ${locked?"locked":""}" style="border:4px solid ${v}">${locked?"🔒":"🖼️"}</button>`}).join("");
+ $("avFrames").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  const v=frames[+b.dataset.i];
+  if(+b.dataset.i>0){const it=ITEMS.find(x=>x.kind==="frame"&&x.val===v);
+   if(!shop.owned.includes(it.id))return toast("🔒 Yo frame Shop bata kinnus ("+it.price+" coins)");}
+  shop.frame=v;save("whatsnep-shop",shop);applyShop();});}
+$("avSaveBtn").onclick=()=>{
+ const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");
+ const g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,"#12579b");g.addColorStop(1,"#073763");
+ x.fillStyle=av.bg.includes("gradient")?g:av.bg;x.fillRect(0,0,256,256);
+ x.strokeStyle=shop.frame||"#ffd54a";x.lineWidth=14;x.strokeRect(7,7,242,242);
+ x.textAlign="center";x.textBaseline="middle";x.font="140px serif";x.fillText(av.face,128,140);
+ if(av.acc){x.font="72px serif";x.fillText(av.acc,205,52);}
+ const url=c.toDataURL("image/png");
+ try{localStorage.setItem("whatsnap-myphoto",url)}catch(e){}
+ ["migAvatar","headerAvatar"].forEach(id=>{const el=$(id);if(el)el.src=url});
+ try{if(typeof currentUser!=="undefined"&&currentUser&&window.firebase){
+   firebase.firestore().collection("users").doc(currentUser.uid).set({photo:url},{merge:true}).catch(()=>{});}}catch(e){}
+ toast("🧑‍🎨 Avatar profile photo bhayo!");
+ if(window.__notify)window.__notify("🧑‍🎨 Avatar update bhayo");
+ if(window.__addXP)window.__addXP(5,"avatar");};
+setInterval(()=>{$("coinBal3").textContent=coins()},3000);
+applyShop();
 })();
 </script>
 </body>

@@ -106,3 +106,11 @@ Installed, it opens full-screen from the home screen with the Nepali logo. Calls
 - **🎁 Gifts in rooms**: room bhitrai member chhanera wa room sabai lai gift — thulo gift animation message sabai le dekhchhan, coins katinchha.
 - **💬 Private chat from room**: member list wa message batai 💬 private chat, 📞 voice call, ➕ friend add.
 - Guest mode: local device matra (live member/moderation/gift-sync ko lagi login chahinchha). Coins/XP local wallet + XP cloud sync; real paisa hoina.
+
+## 🏠 Full Mig33 From Login — Classic Login · Home · Shop · Avatar
+- **Classic Mig33-style login**: blue gradient, white panel, orange Login button, logo banner — Login / Sign up / Forgot / Gmail / Guest (same Firebase backend).
+- **Home** (login pachi first screen): menu tiles — Rooms, Friends, Shop, Games, Avatar, Profile, Random, Story, Daily Reward + announcement.
+- **Bottom menu**: 🏠 Home / 💬 Rooms / 🛍️ Shop / 🎮 Games / 👥 Friends / 👤 Profile.
+- **🛍️ Shop**: coins le frame (Gold/Neon/Royal/Nepal), background (Himalaya/Sunset/Night) ra title (Star/King/Queen) kinnus, inventory, equip — profile bar/header ma frame + Home ma title dekhinchha. Coins local wallet, real paisa hoina.
+- **🧑‍🎨 Avatar builder**: face + accessory + background + frame chhanera canvas bata profile photo banaunus (header/friend/call ma dekhinchha, login bhaye Firestore sync try).
+- Sabai purano system same: login, friends, rooms+moderation, games, gifts, call/voice, Random, Sathi AI, PWA, Owner/Admin/Mod/D-Mod.
