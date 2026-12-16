@@ -21,6 +21,10 @@ service cloud.firestore {
     function isAdmin() {
       return isOwner() || roleOf() == 'admin';
     }
+    // Mig33 coin seller: Owner/Admin/Merchant/Mentor le coin order approve garna milcha.
+    function isCoinSeller() {
+      return isOwner() || roleOf() in ['admin', 'merchant', 'mentor'];
+    }
     function isMutedOrBanned(roomId) {
       let p = /databases/$(database)/documents/rooms/$(roomId)/mod/$(request.auth.uid);
       // Owner kahile mute/ban hudaina; expired mute le rokdaina.
@@ -33,6 +37,14 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if request.auth != null;
       allow write: if request.auth != null && request.auth.uid == uid;
+      // Coin grant: seller le dincha, user afai claim garchha (claimed flag matra).
+      match /coinGrants/{gid} {
+        allow read: if request.auth != null && (request.auth.uid == uid || isCoinSeller());
+        allow create: if isCoinSeller();
+        allow update: if request.auth != null && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimed', 'claimedAt'])
+          && resource.data.claimed == false;
+      }
       match /friends/{fid} {
         allow read, write: if request.auth != null && request.auth.uid == uid;
         allow create: if request.auth != null && request.auth.uid == fid;
@@ -92,10 +104,22 @@ service cloud.firestore {
       allow create, update: if request.auth != null
         && exists(/databases/$(database)/documents/roles/$(request.auth.token.email))
         && get(/databases/$(database)/documents/roles/$(request.auth.token.email)).data.role == 'admin'
-        && request.resource.data.role in ['admin', 'mod', 'dmod'];
+        && request.resource.data.role in ['admin', 'mod', 'dmod', 'merchant', 'mentor'];
       allow delete: if request.auth != null
         && exists(/databases/$(database)/documents/roles/$(request.auth.token.email))
         && get(/databases/$(database)/documents/roles/$(request.auth.token.email)).data.role == 'admin';
+    }
+    // WhatsNep Coin buy order: user afno order banaune/herne, seller sabai pending herera approve/reject.
+    match /coinOrders/{oid} {
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.coins in [100, 500, 1000, 5000, 10000]
+        && request.resource.data.seller in ['owner', 'merchant', 'mentor'];
+      allow read: if request.auth != null
+        && (resource.data.uid == request.auth.uid || isCoinSeller());
+      allow update: if isCoinSeller()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'by', 'at'])
+        && request.resource.data.status in ['approved', 'rejected'];
     }
     match /friendRequests/{rid} {
       allow read, delete: if request.auth != null && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);

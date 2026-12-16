@@ -153,6 +153,21 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 .installSteps{text-align:left;line-height:1.75;font-size:14px;margin:10px 0}
 .installSteps b{color:#00e5ff}.platRow{display:flex;gap:8px;margin:10px 0}.platRow button{flex:1}
 
+
+/* HD game visuals + WhatsNep Coin merchant */
+.hdwrap{display:flex;align-items:center;gap:12px;padding:6px 2px;flex-wrap:wrap}
+.hdcard{width:74px;height:104px;border-radius:12px;background:linear-gradient(145deg,#fff,#eef4ff 55%,#dbeafe);border:2px solid #cbd5e1;box-shadow:0 10px 24px rgba(15,23,42,.28),inset 0 0 0 4px #fff;position:relative;color:#111827;flex:none;animation:cardflip .55s ease;overflow:hidden}
+.hdcard.red{color:#dc2626}.hdcard:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 15%,rgba(255,255,255,.95),transparent 42%),repeating-linear-gradient(45deg,transparent 0 9px,rgba(37,99,235,.035) 9px 10px)}
+.hdcard .cr{position:absolute;top:5px;left:7px;font-size:19px;font-weight:1000;line-height:.95;text-align:center}.hdcard .cr2{position:absolute;right:7px;bottom:5px;font-size:19px;font-weight:1000;line-height:.95;text-align:center;transform:rotate(180deg)}
+.hdcard .cs{position:absolute;inset:0;display:grid;place-items:center;font-size:48px;text-shadow:0 3px 8px rgba(0,0,0,.18)}
+@keyframes cardflip{from{transform:rotateY(90deg) scale(.8);opacity:0}to{transform:rotateY(0) scale(1);opacity:1}}
+.hddice{width:76px;height:76px;border-radius:18px;background:linear-gradient(145deg,#fff,#dbeafe);border:2px solid #93c5fd;box-shadow:0 10px 24px rgba(15,23,42,.25);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:11px;flex:none;animation:cardflip .5s ease}
+.hddice i{width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fca5a5,#dc2626 65%);place-self:center;box-shadow:inset 0 -2px 3px rgba(0,0,0,.35)}.hddice i.off{opacity:0}
+.hdcoin{width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff7ad,#facc15 42%,#f59e0b 72%,#b45309);border:4px solid #fde68a;box-shadow:0 10px 24px rgba(180,83,9,.4),inset 0 0 0 5px rgba(180,83,9,.35);display:grid;place-items:center;font-size:34px;flex:none;animation:cardflip .55s ease}
+.hdgift{width:82px;height:92px;border-radius:16px;background:linear-gradient(160deg,#fff1f2,#fbcfe8 55%,#f472b6);border:2px solid #f9a8d4;box-shadow:0 10px 24px rgba(219,39,119,.3);display:grid;place-items:center;font-size:52px;flex:none;animation:cardflip .55s ease}
+.coinpack{background:linear-gradient(145deg,#17263f,#0f172a);border:1px solid #f59e0b66;border-radius:16px;padding:14px;margin:10px 0}
+.packgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.pack{background:#fff7ed;color:#1c2733;border:2px solid #fed7aa;border-radius:14px;padding:13px;text-align:center}.pack.sel{border-color:#f59e0b;box-shadow:0 0 0 3px #f59e0b55}.pack .big{font-size:30px}.pack button{margin-top:8px}
+.badge.merchant{background:#f59e0b;color:#111}.badge.mentor{background:#8b5cf6;color:#fff}
 </style></head><body>
 <section id="auth"><div class="box">
 <img class="logo" src="logo.png" alt="WhatsNep">
@@ -231,9 +246,9 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <div id="gameList">
 <div class="cmdlist">
 <button data-tgame=".quiz"><b>.quiz</b><br>🧠 Quiz — A/B/C type</button>
-<button data-tgame=".dice"><b>.dice 20</b><br>🎲 Dice table — .join garera khelne</button>
-<button data-tgame=".lowcard"><b>.lowcard 20</b><br>🃏 LowCard table — join, draw type</button>
-<button data-tgame=".highcard"><b>.highcard 20</b><br>🃏 HighCard table — join, draw type</button>
+<button data-tgame=".dice"><b>.dice 20</b><br>🎲 Dice — join, ⚡ auto roll HD dice</button>
+<button data-tgame=".lowcard"><b>.lowcard 20</b><br>🃏 LowCard — join, ⚡ auto draw real HD card</button>
+<button data-tgame=".highcard"><b>.highcard 20</b><br>🃏 HighCard — join, ⚡ auto draw real HD card</button>
 <button data-tgame=".guess"><b>.guess</b><br>🔢 1-100 number guess</button>
 <button data-tgame=".word"><b>.word</b><br>🔤 Word scramble</button>
 <button data-tgame=".math"><b>.math</b><br>➗ Math race</button>
@@ -245,9 +260,9 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <button data-tgame=".ttt"><b>.ttt 20</b><br>❌ Tic-Tac-Toe table — 2 player</button>
 <button data-tgame=".games"><b>.games</b><br>📜 Sabai game list</button>
 </div>
-<p class="mut" style="margin-top:10px">Mig33 style: game command le <b>table open</b> huncha, sathi le <b>.join</b> type garera (wa JOIN button) join garchha, host le <b>.start</b> garchha (45 sec ma auto-start; eklo bhaye CPU sanga). Bet optional <b>.dice 20</b>. Quiz/Guess/Word/Math/Hangman ma answer type garnu nai join ho 🏆 <b>.players</b> list · <b>.leavegame</b> chhodne · <b>.stopgame</b> rokne</p>
+<p class="mut" style="margin-top:10px">Mig33 style: game command le <b>table open</b> huncha, sathi le <b>.join</b> type garera (wa JOIN button) join garchha, host le <b>.start</b> garchha (45 sec ma auto-start; eklo bhaye CPU sanga). WhatsNep Coin bet default 🪙10, afai chahiye <b>.dice 20</b>; dice/card <b>auto draw</b> huncha. Quiz/Guess/Word/Math/Hangman ma answer type garnu nai join ho 🏆 <b>.players</b> list · <b>.leavegame</b> chhodne · <b>.stopgame</b> rokne</p>
 </div></div></div>
-<div class="migPanel" id="mp-gifts"><div class="migSec"><b>🎁 Gift Coin</b><div class="gtabs" id="roomGiftTabs"></div><div class="grid" id="roomGifts"></div>
+<div class="migPanel" id="mp-gifts"><div class="migSec"><b>🎁 Gift Coin — WhatsNep Coin</b><select class="inp" id="giftTo" style="margin:8px 0"><option value="">🎁 Room sabai lai</option></select><div class="gtabs" id="roomGiftTabs"></div><div class="grid" id="roomGifts"></div>
 <div class="qtyrow"><span class="mut">🪙 <b id="giftCoins">0</b></span><button class="qbtn" id="giftMinus">−</button><b id="giftQty">1</b><button class="qbtn" id="giftPlus">+</button><button class="send" id="giftSend">🎁 Send</button></div></div></div>
 <div class="migPanel" id="mp-seats"><div class="migSec"><b>🎙️ Voice Seats</b><div class="seats" id="seats" style="margin-top:10px"></div>
 <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn g s" id="seatJoin">Seat Join</button><button class="btn g s" id="seatLeave">Leave</button><button class="btn g s" id="micBtn">🎤 Mic On</button></div>
@@ -270,7 +285,15 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <div id="chatMsgs"></div>
 <div class="composer"><button id="voiceMsgBtn" style="background:#16263f">🎙️</button><input id="chatInput" placeholder="Message..."><button id="chatSend">➤</button></div></div>
 
-<div class="view hide" id="v-shop"><h2>🛍️ Shop</h2><p class="mut">🪙 <b id="shopCoins">0</b> coins</p><div id="shopList"></div>
+<div class="view hide" id="v-shop"><h2>🛍️ Shop</h2><p class="mut">🪙 <b id="shopCoins">0</b> WhatsNep Coins — game, gift, shop sabai ma yahi coin chha</p>
+<div class="card coinpack"><b>🪙 WhatsNep Coin Buy — Mig33 Merchant System</b>
+<p class="mut" style="margin:6px 0">Pack choose garera order garnus. Payment Owner / Merchant / Mentor sanga bahira confirm bhaye pachi seller le approve garchha, ani coin auto wallet ma aauchha. App bhitra card/password kahile nahalnus 🔒</p>
+<div class="packgrid" id="coinPacks"></div>
+<select class="inp" id="coinSeller"><option value="owner">👑 Owner — djneshan</option><option value="merchant">🏪 App Merchant</option><option value="mentor">🧭 Mentor</option></select>
+<select class="inp" id="coinPay"><option>eSewa</option><option>Khalti</option><option>Bank Transfer</option><option>Cash / Direct</option><option>Other</option></select>
+<input class="inp" id="coinNote" placeholder="Note (optional) — payment gareko name/time">
+<button class="btn o" id="coinBuy">🪙 Coin Order Garnus</button><div id="myOrders" style="margin-top:10px"></div></div>
+<div id="shopList"></div>
 <div class="card"><b>🎁 Gift Shop</b><div class="gtabs" id="shopGiftTabs"></div><div class="grid" id="shopGifts"></div></div></div>
 
 <div class="view hide" id="v-profile">
@@ -302,8 +325,10 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <div class="statgrid" id="adminStats"></div>
 <input class="inp" id="adminSearch" placeholder="🔍 Search user / ID...">
 <div style="overflow-x:auto"><table class="atable"><thead><tr><th>USER</th><th>LEVEL</th><th>STATUS</th><th>LAST SEEN</th></tr></thead><tbody id="adminUsers"></tbody></table></div>
+<div class="card" style="margin:10px 0"><b>🏪 Merchant / Mentor — Coin Orders</b><p class="mut">Payment confirm bhaye matra Approve garnus — coin buyer wallet ma jancha.</p><div id="coinOrders"><p class="mut">Order load hudai...</p></div>
+<input class="inp" id="grantWid" placeholder="Direct coin dine user ID (whatsnep-xxxx)"><input class="inp" id="grantAmt" type="number" placeholder="Coin amount"><button class="btn g s" id="grantBtn">🪙 Coin Send / Grant</button></div>
 <div id="roleBox"><input class="inp" id="roleEmail" placeholder="User email or WhatsNep ID">
-<select class="inp" id="roleSel"><option value="admin">🔴 Admin</option><option value="mod">🔵 Mod</option><option value="dmod">🟢 D-Mod</option><option value="member">⚪ Member (remove)</option></select>
+<select class="inp" id="roleSel"><option value="admin">🔴 Admin</option><option value="mod">🔵 Mod</option><option value="dmod">🟢 D-Mod</option><option value="merchant">🏪 Merchant</option><option value="mentor">🧭 Mentor</option><option value="member">⚪ Member (remove)</option></select>
 <button class="btn" id="roleSet">Assign Role</button><div id="staffList" style="margin-top:10px"></div></div></div>
 <p class="foot">WHATSNEP · Powered by DjNeshan · Developed by Neshan Rai<br>neshanrai.blogspot.com</p></div>
 </main>
@@ -359,7 +384,7 @@ function myWid(){if(customId)return"whatsnep-"+customId;if(user)return"whatsnep-
 function displayName(){return maskEmail(myNameS||(user&&user.displayName)||"WhatsNep user")}
 const NAME_COLORS=["#e11d48","#16a34a","#0d9488","#2563eb","#9333ea","#ea580c","#db2777","#0891b2","#65a30d","#b45309"];
 function nameColor(n){let h=0;const t=String(n||"");for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return NAME_COLORS[h%NAME_COLORS.length]}
-function badgeHtml(r){if(r==="owner")return'<span class="badge owner">👑 OWNER · CEO · MD</span>';if(r==="admin")return'<span class="badge admin">🔴 ADMIN</span>';if(r==="mod")return'<span class="badge mod">🔵 MOD</span>';if(r==="dmod")return'<span class="badge dmod">🟢 D-MOD</span>';return""}
+function badgeHtml(r){if(r==="owner")return'<span class="badge owner">👑 OWNER · CEO · MD</span>';if(r==="admin")return'<span class="badge admin">🔴 ADMIN</span>';if(r==="mod")return'<span class="badge mod">🔵 MOD</span>';if(r==="dmod")return'<span class="badge dmod">🟢 D-MOD</span>';if(r==="merchant")return'<span class="badge merchant">🏪 MERCHANT</span>';if(r==="mentor")return'<span class="badge mentor">🧭 MENTOR</span>';return""}
 function renderMe(){const n=user&&user.email===OWNER_EMAIL?"djneshan":displayName();
  $("myName").textContent=n;$("profName").textContent=n;$("myBadge").innerHTML=badgeHtml(myRole);
  $("mySub").textContent="Lv."+level()+" · 🪙 "+coins+" · "+myWid();$("xpFill").style.width=Math.min(100,xp%100)+"%";
@@ -367,7 +392,7 @@ function renderMe(){const n=user&&user.email===OWNER_EMAIL?"djneshan":displayNam
  $("profWid").textContent=myWid();$("myWid").textContent=myWid();$("shopCoins").textContent=coins;const gc=$("giftCoins");if(gc)gc.textContent=coins;
  $("profBadges").innerHTML=badgeHtml(myRole)+' <span class="badge">⭐ Lv.'+level()+'</span> <span class="badge">🪙 '+coins+'</span> <span class="badge">👑 VIP '+Math.min(10,level())+'</span>';
  $("homeHello").textContent="Namaste, "+n+" 🙏";$("myDot").className="dot"+(invisible?"":" on");
- $("adminCard").classList.toggle("hide",!["owner","admin","mod","dmod"].includes(myRole));
+ $("adminCard").classList.toggle("hide",!["owner","admin","mod","dmod","merchant","mentor"].includes(myRole));
  $("roleBox").classList.toggle("hide",!["owner","admin"].includes(myRole));renderCreateRoom()}
 function go(v){currentView=v;document.querySelectorAll(".view").forEach(x=>x.classList.add("hide"));$("v-"+v).classList.remove("hide");
  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===v));window.scrollTo(0,0);
@@ -449,7 +474,7 @@ auth.onAuthStateChanged(async u=>{if(u){user=u;guest=false;myRole=u.email===OWNE
   if(myRole!=="owner"){try{let r=await db.collection("roles").doc(u.email).get();
    if(!r.exists)r=await db.collection("roles").doc(u.uid).get();
    if(r.exists)myRole=r.data().role||"member"}catch(e){}}
-  enterApp();setPresence(true);if(presenceTimer)clearInterval(presenceTimer);presenceTimer=setInterval(()=>setPresence(true),30000);watchRequests();
+  enterApp();watchCoinOrders();setPresence(true);if(presenceTimer)clearInterval(presenceTimer);presenceTimer=setInterval(()=>setPresence(true),30000);watchRequests();
  }else if(!guest){$("auth").classList.remove("hide");$("app").classList.add("hide")}});
 function enterApp(){$("auth").classList.add("hide");$("app").classList.remove("hide");renderMe();initPeer();go("home");
  renderInstallStatus();renderNotifStatus();
@@ -567,16 +592,17 @@ function renderMembers(ms){members=ms.filter(m=>Date.now()-(m.last||0)<150000);
  const list=members.filter(m=>!q||String(m.name).toLowerCase().includes(q)||String(m.wid||"").toLowerCase().includes(q));
  $("memberList").innerHTML=list.length?list.map(m=>{
   const nm=maskEmail(m.name),isMe=(user&&m.uid===user.uid)||m.wid===myWid();
-  const label=m.role==="owner"?"👑 Owner":m.role==="admin"?"Admin":m.role==="mod"?"Operator":m.role==="dmod"?"D-Mod":isMe?"(You)":"";
+  const label=m.role==="owner"?"👑 Owner":m.role==="admin"?"Admin":m.role==="mod"?"Operator":m.role==="dmod"?"D-Mod":m.role==="merchant"?"🏪 Merchant":m.role==="mentor"?"🧭 Mentor":isMe?"(You)":"";
   return '<div class="mrow"><img src="'+esc(m.photo||"logo.png")+'" alt=""><span class="grow"><div class="nm" style="color:'+nameColor(nm)+'">'+esc(nm)+(m.role==="owner"?" 👑":"")+'</div><div class="sub">'+esc(m.wid||"")+(isMe?" · you":"")+'</div></span>'+
   (label?'<span class="op">'+label+"</span>":"")+
   '<button class="dots" data-op="'+esc(m.uid||"")+'" data-wid="'+esc(m.wid||"")+'" data-nm="'+esc(nm)+'" data-role="'+esc(m.role||"member")+'">⋮</button></div>'}).join("")
   :'<p style="padding:18px;color:#7a8798">No members online.</p>';
  $("memberList").querySelectorAll("[data-op]").forEach(b=>b.onclick=()=>opMenu({uid:b.dataset.op,wid:b.dataset.wid,name:b.dataset.nm,role:b.dataset.role}));
+ const gt=$("giftTo");if(gt){const cur=gt.value;gt.innerHTML='<option value="">🎁 Room sabai lai</option>'+members.filter(m=>m.wid!==myWid()).map(m=>'<option value="'+esc(maskEmail(m.name))+'">🎁 '+esc(maskEmail(m.name))+' lai</option>').join("");gt.value=[...gt.options].some(o=>o.value===cur)?cur:""}
  renderSeats()}
 function closeOp(){$("opSheet").classList.add("hide")}
 $("opCancel").onclick=closeOp;$("opSheet").onclick=e=>{if(e.target===$("opSheet"))closeOp()};
-function roleLabel(r){return r==="owner"?"👑 Owner":r==="admin"?"Admin":r==="mod"?"Operator":r==="dmod"?"D-Mod":"Member"}
+function roleLabel(r){return r==="owner"?"👑 Owner":r==="admin"?"Admin":r==="mod"?"Operator":r==="dmod"?"D-Mod":r==="merchant"?"🏪 Merchant":r==="mentor"?"🧭 Mentor":"Member"}
 async function setRole(m,role,label){closeOp();
  try{if(role==="member")await db.collection("roles").doc(m.uid).delete();
   else await db.collection("roles").doc(m.uid).set({role:role,by:myRole==="owner"?"djneshan":"staff",t:Date.now()});
@@ -586,6 +612,7 @@ async function setRole(m,role,label){closeOp();
 function opMenu(m){const staff=["owner","admin","mod","dmod"],isMe=(user&&m.uid===user.uid)||m.wid===myWid();
  $("opWho").textContent=m.name+" · "+roleLabel(m.role);
  const btns=[];
+ if(!isMe)btns.push(["🎁 Gift Send",()=>{closeOp();closeMembers();migTab("gifts");const gt=$("giftTo");if(gt)gt.value=m.name;toast("🎁 "+m.name+" lai gift choose garnus")}]);
  if(!isMe&&m.wid){btns.push(["💬 Private Chat",()=>{closeOp();closeMembers();openChat(m.wid,m.name)}]);
   btns.push(["📞 Voice Call",()=>{closeOp();startCall(m.wid,false)}]);
   btns.push(["📹 Video Call",()=>{closeOp();startCall(m.wid,true)}])}
@@ -595,6 +622,8 @@ function opMenu(m){const staff=["owner","admin","mod","dmod"],isMe=(user&&m.uid=
   if(myRole==="owner"&&m.role!=="admin")btns.push(["👑 Promote Admin",()=>setRole(m,"admin","Admin")]);
   if(["owner","admin"].includes(myRole)&&m.role!=="mod")btns.push(["Promote operator",()=>setRole(m,"mod","Operator (Mod)")]);
   if(["owner","admin"].includes(myRole)&&m.role!=="dmod")btns.push(["Promote D-Mod",()=>setRole(m,"dmod","D-Mod")]);
+  if(["owner","admin"].includes(myRole)&&m.role!=="merchant")btns.push(["🏪 Promote Merchant",()=>setRole(m,"merchant","Merchant")]);
+  if(["owner","admin"].includes(myRole)&&m.role!=="mentor")btns.push(["🧭 Promote Mentor",()=>setRole(m,"mentor","Mentor")]);
   if(["owner","admin"].includes(myRole)&&staff.includes(m.role))btns.push(["Remove operator",()=>setRole(m,"member","Member")]);
   btns.push(["Mute (10 min)",()=>{closeOp();modAction(m.uid,"mute")}]);
   btns.push(["Kick out",()=>{closeOp();modAction(m.uid,"kick")}]);
@@ -611,10 +640,16 @@ async function modAction(uid,act){if(!uid||!user)return;
  try{await db.collection("rooms").doc(room).collection("mod").doc(uid).set({action:act==="unban"?"none":act,until:Date.now()+(act==="mute"?600000:60000),by:myRole});
   postRoom("🛡️ "+act.toUpperCase()+" action bhayo","sys");toast("✅ "+act)}catch(e){toast("❌ Permission chhaina")}}
 async function modMenu(uid){if(!uid||!user)return;const act=prompt("Action: mute / kick / ban / unban");if(!act)return;modAction(uid,act.trim().toLowerCase())}
+function richText(t){let h=esc(maskEmail(t));
+ h=h.replace(/\[\[CARD:([A-Z0-9]+)([♠♥♦♣])\]\]/g,(x,r,su)=>'<span class="hdwrap"><span class="hdcard'+((su==="♥"||su==="♦")?" red":"")+'"><span class="cr">'+r+'<br>'+su+'</span><span class="cs">'+su+'</span><span class="cr2">'+r+'<br>'+su+'</span></span></span>');
+ h=h.replace(/\[\[DICE:([1-6])\]\]/g,(x,n)=>{const on={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n];return '<span class="hdwrap"><span class="hddice">'+Array.from({length:9},(_,i)=>'<i class="'+(on.includes(i)?"":"off")+'"></i>').join("")+'</span></span>'});
+ h=h.replace(/\[\[COIN:(HEAD|TAIL)\]\]/g,'<span class="hdwrap"><span class="hdcoin">🪙</span><b>$1</b></span>');
+ h=h.replace(/\[\[GIFT:([^\]:]{1,8}):([^\]]{1,30})\]\]/g,'<span class="hdwrap"><span class="hdgift">$1</span><b>$2</b></span>');
+ return h.replace(/\n/g,"<br>")}
 function msgHtml(m){const nm=maskEmail(m.name||"WhatsNep user");
  if(m.kind==="sys")return'<div class="mline sys"><span>'+esc(maskEmail(m.text))+"</span></div>";
  if(m.kind==="game"||m.kind==="gift"||m.kind==="quiz")
-  return'<div class="mline '+(m.kind==="gift"?"giftline":"game")+'"><div class="mbody">'+esc(maskEmail(m.text))+"</div></div>";
+  return'<div class="mline '+(m.kind==="gift"?"giftline":"game")+'"><div class="mbody">'+richText(m.text)+"</div></div>";
  const rtag=["owner","admin","mod","dmod"].includes(m.role)
   ?'<span class="rtag '+m.role+'">'+(m.role==="owner"?"👑 OWNER":m.role==="admin"?"ADMIN":m.role==="mod"?"OPERATOR":"D-MOD")+"</span>":"";
  return '<div class="mline"><div class="mav" style="background:'+nameColor(nm)+'">'+esc(nm.trim().charAt(0).toUpperCase()||"?")+'</div>'
@@ -634,6 +669,9 @@ function renderMsgs(ms){
    if(m.text.startsWith("🎮 GAME TABLE OPEN")){remoteLobby=m.text.split("\n")[0]+" — JOIN thichnus wa .join type garnus";updateJoinBar()}
    else if(m.text.startsWith("✅ ")&&m.text.includes("joined")&&remoteLobby){remoteLobby=m.text;updateJoinBar()}
    else if(m.text.startsWith("🎮 GAME START")||m.text.startsWith("🏆 ")||m.text.startsWith("🛑 ")){remoteLobby=null;updateJoinBar()}}
+  if(m.kind==="gift"&&(!user||m.uid!==user.uid)&&typeof m.text==="string"&&m.text.includes("le "+displayName()+" lai")){
+   const inv=store.get("giftInv",[]);inv.push({text:m.text.split("\n")[0],t:Date.now()});store.set("giftInv",inv.slice(-50));
+   notify("🎁 Gift payo! "+m.text.split("\n")[0],{title:"WhatsNep Gift 🎁",tag:"gift"})}
   if(m.kind==="text"&&(!user||m.uid!==user.uid)&&typeof m.text==="string"
    &&(m.text.toLowerCase().includes("@"+displayName().toLowerCase())
      ||m.text.toLowerCase().includes(myWid().toLowerCase())))
@@ -688,7 +726,8 @@ $("giftSend").onclick=()=>{const g=GIFTS[selGift],total=g[2]*giftQty;
  if(!room)return toast("Room join garnus pahila");
  if(coins<total)return toast("🪙 Coins pugena — 🪙"+total+" chahinchha");
  addCoins(-total);addXp(15);
- postRoom("🎁 "+displayName()+" le "+g[0]+" "+g[1]+" ×"+giftQty+" gift pathayo! (🪙"+total+")","gift");
+ const to=($("giftTo")&&$("giftTo").value)||"";
+ postRoom("🎁 "+displayName()+" le "+(to?to+" lai ":"room sabai lai ")+g[0]+" "+g[1]+" ×"+giftQty+" gift pathayo! (🪙"+total+" WhatsNep Coin)\n[[GIFT:"+g[0]+":"+g[1]+"]]","gift");
  notify("🎁 Gift sent "+g[1]+" ×"+giftQty);toast("🎁 Gift pathaiyo!");migTab("chat")};
 drawQty();
 /* ===== Mig33 TEXT GAMES — gaming room ma matra, chat ma type garera khelne ===== */
@@ -715,6 +754,7 @@ function parseBet(arg){const n=parseInt(arg,10);if(!arg||isNaN(n))return 0;
  addCoins(-n);return n}
 function endGame(refund){if(!activeGame)return;
  if(activeGame.timer)clearTimeout(activeGame.timer);
+ (activeGame.autoTimers||[]).forEach(clearTimeout);
  if(refund&&activeGame.bet)addCoins(activeGame.bet);
  activeGame=null}
 function armGameTimeout(ms,onTimeout){const g=activeGame;
@@ -753,14 +793,28 @@ function winPost(name,coinsWin,what){postRoom("🏆 "+name+" le "+what+" jityo! 
  if(name===displayName()){addCoins(coinsWin);addXp(15);recordGame(true)}}
 /* MIG33 JOIN TABLE GAMES: table open -> .join -> host .start (45s auto).
    Eklo bhaye CPU aauchha, natra real player turn-by-turn. */
+function shuffledDeck(){const suits=["♠","♥","♦","♣"],d=[];
+ for(const su of suits)for(let v=1;v<=13;v++)d.push({v:v,suit:su,lbl:(v===1?"A":v===11?"J":v===12?"Q":v===13?"K":String(v))+su});
+ for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
+function autoLater(g,ms,fn){g.autoTimers=g.autoTimers||[];g.autoTimers.push(setTimeout(()=>{if(activeGame===g&&g.phase==="playing")fn()},ms))}
+function autoDrawAll(g){
+ if(g.type==="dice"||g.type==="lowcard"||g.type==="highcard"){
+  g.players.forEach((x,i)=>autoLater(g,700+i*900,()=>{
+   if(g.moves[x.name]==null)processAnswer(g.type==="dice"?"roll":"draw",x.name,x.name===displayName())}));return}
+ if(g.type==="coin"||g.type==="rps")autoLater(g,12000,()=>{
+  g.players.forEach(x=>{if(!g.moves[x.name])processAnswer(g.type==="coin"?(Math.random()<.5?"head":"tail"):["rock","paper","scissors"][Math.floor(Math.random()*3)],x.name,false)})});
+ if(g.type==="ludo")autoLater(g,1200,()=>{const cur=g.players[g.turn];if(cur)processAnswer("roll",cur.name,cur.name===displayName())});
+ if(g.type==="cricket")autoLater(g,15000,()=>{g.players.forEach(x=>processAnswer(String(1+Math.floor(Math.random()*6)),x.name,false))});
+ if(g.type==="ttt")autoLater(g,20000,()=>{const cur=g.players[g.turn];const e=g.board.map((x,j)=>x?null:j).filter(x=>x!==null);
+  if(cur&&e.length)processAnswer(String(e[Math.floor(Math.random()*e.length)]+1),cur.name,false)})}
 const TABLE_CFG={
- dice:{label:"🎲 Dice Battle",max:6,how:"sabai le roll type garnus — thulo number jitchha"},
- lowcard:{label:"🃏 LowCard",max:6,how:"sabai le draw type garnus — sano card jitchha"},
- highcard:{label:"🃏 HighCard",max:6,how:"sabai le draw type garnus — thulo card jitchha"},
+ dice:{label:"🎲 Dice Battle",max:6,how:"⚡ AUTO ROLL — HD dice afai ghumchha, thulo number jitchha"},
+ lowcard:{label:"🃏 LowCard",max:6,how:"⚡ AUTO DRAW — real HD card afai aauchha, sano card jitchha"},
+ highcard:{label:"🃏 HighCard",max:6,how:"⚡ AUTO DRAW — real HD card afai aauchha, thulo card jitchha"},
  rps:{label:"✊ Rock Paper Scissors",max:2,how:"rock / paper / scissors type garnus"},
  coin:{label:"🪙 Coinflip",max:6,how:"head wa tail type garnus — coin milाउने jitchha"},
  cricket:{label:"🏏 Cricket",max:2,how:"batter ra bowler duwai le 1-6 type garnus — milyo bhane OUT, 6 ball ma target chase"},
- ludo:{label:"🎲 Ludo Race",max:4,how:"afno turn ma roll type garnus — pahila 30 pugne jitchha"},
+ ludo:{label:"🎲 Ludo Race",max:4,how:"⚡ AUTO ROLL turn-by-turn — pahila 30 pugne jitchha (roll type pani milcha)"},
  ttt:{label:"❌ Tic-Tac-Toe",max:2,how:"afno turn ma number 1-9 type garnus"}};
 function roster(g){return g.players.map(x=>x.name+(x.host?" 👑host":x.cpu?" 🤖":"")).join(", ")}
 function gamePrize(g){return g.bet?g.bet*2:20}
@@ -788,11 +842,12 @@ function beginTable(){const g=activeGame;if(!g||g.phase!=="lobby")return;
  if(g.type==="cricket"){g.target=18+Math.floor(Math.random()*13);g.score=0;g.balls=0;g.pending={}}
  if(g.type==="ludo"){g.pos={};g.players.forEach(x=>g.pos[x.name]=0);g.turn=0}
  if(g.type==="ttt"){g.board=Array(9).fill("");g.turn=0}
+ if(g.type==="lowcard"||g.type==="highcard")g.deck=shuffledDeck();g.autoTimers=[];
  postRoom("🎮 GAME START: "+g.label+"\nPlayers: "+roster(g)+"\n👉 "+TABLE_CFG[g.type].how+
   (g.type==="cricket"?"\n🏏 "+g.players[0].name+" (batter) le "+g.target+" chase garne, bowler "+g.players[1].name:"")+
   (g.type==="ttt"?"\n"+tttBoard(g.board)+"\n❌ "+g.players[0].name+" ko turn — number 1-9":"")+
   (g.type==="ludo"?"\n🎲 "+g.players[0].name+" ko turn — roll type garnus":""),"game");
- updateJoinBar();
+ updateJoinBar();autoDrawAll(g);
  g.timer=setTimeout(()=>{if(activeGame===g){postRoom("⏰ "+g.label+" time sakiyo — bet farkiyo","game");endGame(true);updateJoinBar()}},300000)}
 function finishTable(winnerName,what){const g=activeGame;if(!g)return;
  const prize=gamePrize(g);
@@ -820,16 +875,20 @@ function tableMove(g,v,name,isMine){
   const word=g.type==="dice"?"roll":"draw";
   if(v!==word)return false;
   if(g.moves[name]!=null){if(isMine)toast("Already "+word+" bhaisakyo");return true}
-  const val=g.type==="dice"?1+Math.floor(Math.random()*6):1+Math.floor(Math.random()*13);
+  let val,visual;
+  if(g.type==="dice"){val=1+Math.floor(Math.random()*6);visual="[[DICE:"+val+"]]"}
+  else{const card=(g.deck&&g.deck.pop())||{v:1+Math.floor(Math.random()*13),suit:"♠",lbl:"A♠"};
+   val=card.v;g.cardLbls=g.cardLbls||{};g.cardLbls[name]=card.lbl;
+   visual="[[CARD:"+card.lbl.slice(0,-1)+card.suit+"]]"}
   g.moves[name]=val;
-  postRoom((g.type==="dice"?"🎲 ":"🃏 ")+name+": "+(g.type==="dice"?val:cardLbl(val))+
-   " ("+Object.keys(g.moves).length+"/"+g.players.length+")","game");
+  postRoom((g.type==="dice"?"🎲 AUTO ROLL ":"🃏 AUTO DRAW ")+name+": "+(g.type==="dice"?val:(g.cardLbls[name]+" (value "+val+")"))+
+   " ("+Object.keys(g.moves).length+"/"+g.players.length+")\n"+visual,"game");
   if(g.players.some(x=>x.cpu)&&g.moves["CPU"]==null)cpuMove(g);
   if(Object.keys(g.moves).length>=g.players.length){
    const entries=Object.entries(g.moves);
    const best=g.type==="lowcard"?Math.min(...entries.map(e=>e[1])):Math.max(...entries.map(e=>e[1]));
    const winners=entries.filter(e=>e[1]===best).map(e=>e[0]);
-   const line=entries.map(e=>e[0]+"="+(g.type==="dice"?e[1]:cardLbl(e[1]))).join(" · ");
+   const line=entries.map(e=>e[0]+"="+(g.type==="dice"?e[1]:((g.cardLbls&&g.cardLbls[e[0]])||cardLbl(e[1])))).join(" · ");
    if(winners.length>1)drawTable("🤝 Draw! "+line);
    else{postRoom("🏁 "+line,"game");finishTable(winners[0],g.label)}}
   return true}
@@ -855,7 +914,7 @@ function tableMove(g,v,name,isMine){
   if(Object.keys(g.moves).length>=g.players.length){
    const flip=Math.random()<.5?"head":"tail";
    const winners=g.players.filter(x=>g.moves[x.name]===flip).map(x=>x.name);
-   postRoom("🪙 Coin: "+flip.toUpperCase(),"game");
+   postRoom("🪙 Coin AUTO FLIP: "+flip.toUpperCase()+"\n[[COIN:"+flip.toUpperCase()+"]]","game");
    if(!winners.length)drawTable("😅 Kohi milena");
    else{const prize=gamePrize(g);
     if(!winners.includes(displayName()))recordGame(false);
@@ -889,10 +948,10 @@ function tableMove(g,v,name,isMine){
   if(g.pos[name]===30){postRoom("🎲 "+name+" 30 pugyo!\n"+g.players.map(x=>x.name+" "+ludoBar(g.pos[x.name])).join("\n"),"game");
    finishTable(name,g.label);return true}
   g.turn=(g.turn+1)%g.players.length;
-  postRoom("🎲 "+name+" roll "+a+" → "+g.pos[name]+"/30\n"+
+  postRoom("🎲 AUTO ROLL "+name+": "+a+" → "+g.pos[name]+"/30\n[[DICE:"+a+"]]\n"+
    g.players.map(x=>x.name+" "+ludoBar(g.pos[x.name])).join("\n")+
-   "\n👉 "+g.players[g.turn].name+" ko turn — roll","game");
-  if(g.players[g.turn].cpu)cpuMove(g);
+   "\n👉 "+g.players[g.turn].name+" ko turn — ⚡ auto roll hudai chha","game");
+  autoDrawAll(g);
   return true}
  if(g.type==="ttt"){
   if(!/^[1-9]$/.test(v))return false;
@@ -964,7 +1023,7 @@ function isAnswerLike(v){const lv=String(v).trim().toLowerCase();
 function handleCmd(raw){const parts=String(raw).trim().toLowerCase().split(/\s+/);const c=parts[0],arg=parts[1]||"",arg2=parts[2]||"";
  const gameCmd=GAME_CMDS.includes(c)||[".qz",".lc",".coinflip",".stopgame",".join",".start",".players",".leavegame"].includes(c);
  if(c===".help")return sysMsg(isGamingRoom(room)
-  ?"⚡ Commands: .games .join .start .players .quiz .dice 20 .lowcard .guess .word .math .hangman .rps .coin .cricket .ludo .ttt .score .gift .members .rules"
+  ?"⚡ Commands: .games .join .start .players .quiz .dice 20 .lowcard .guess .word .math .hangman .rps .coin .cricket .ludo .ttt .score .gift .buy .members .rules"
   :"⚡ Commands: .help .gift .level .coins .members .rules .joke · 🎮 Text games Gaming room ma matra (.games)");
  if(c===".games")return sysMsg(isGamingRoom(room)
   ?"🎮 MIG33 JOIN GAMES: table game (.dice .lowcard .highcard .rps .coin .cricket .ludo .ttt) le table open huncha — sathi .join, host .start (45s auto, eklo bhaye CPU). Open join: .quiz .guess .word .math .hangman (answer type = join) · .players · .leavegame · .score · .stopgame"
@@ -992,14 +1051,15 @@ function handleCmd(raw){const parts=String(raw).trim().toLowerCase().split(/\s+/
   const kind={".dice":"dice",".lowcard":"lowcard",".lc":"lowcard",".highcard":"highcard",".rps":"rps",
    ".coin":"coin",".coinflip":"coin",".cricket":"cricket",".ludo":"ludo",".ttt":"ttt"}[c];
   const betArg=/^\d+$/.test(arg)?arg:(/^\d+$/.test(arg2)?arg2:"");
-  const bet=parseBet(betArg);if(bet<0)return;
+  let bet=parseBet(betArg);if(bet<0)return;if(!betArg){bet=coins>=10?10:0;if(bet)addCoins(-bet)}
   return startTable(kind,bet)}
  if(c===".score"){const st=gameStats();return sysMsg("🏆 Timro game score: Jiteko "+st.w+" · Hareko "+st.l+" · 🪙 "+coins+" · ⭐ Lv."+level())}
  if(c===".stopgame"){if(!activeGame)return sysMsg("Kunai game chaliraheko chhaina");
   const lbl=activeGame.label;endGame(true);remoteLobby=null;updateJoinBar();
   return postRoom("🛑 "+lbl+" rokkiyo ("+displayName()+") — bet farkiyo","game")}
  if(c===".level")return postRoom("⭐ "+displayName()+" Lv."+level()+" · XP "+xp,"game");
- if(c===".coins")return sysMsg("🪙 Timro coins: "+coins);
+ if(c===".coins")return sysMsg("🪙 Timro WhatsNep Coins: "+coins+" — buy garna .buy");
+ if(c===".buy"||c===".merchant"||c===".mentor"){go("shop");return toast("🪙 Coin pack choose garera Owner/Merchant/Mentor order garnus")}
  if(c===".members")return openMembers();
  if(c===".gift")return migTab("gifts");
  if(c===".rules")return sysMsg("📜 Rules: respect garnus, spam nagarnus, personal info nadeu."+(isGamingRoom(room)?" Game ma cheat nagarnus 🎮":""));
@@ -1239,9 +1299,54 @@ $("callCam").onclick=()=>{if(!localStream)return toast("Call chhaina");
 $("randomBtn").onclick=()=>{if(!confirm("18+ hunuhuncha? Random stranger chat start garne?"))return;
  openChat("whatsnep-lobby-"+(1+Math.floor(Math.random()*5)),"🎲 Stranger");toast("🎲 Searching... arko manche pani khojdai hunu parchha")};
 $("sathiBtn").onclick=()=>{openChat("sathi-ai","🌸 Sathi AI");chatBubble("Namaste 🙏 Ma Sathi AI hu. Kura garam!",false,"🌸 Sathi AI")};
-/* SHOP + AVATAR */
+/* WHATSNEp COIN BUY — Owner / Merchant / Mentor (Mig33 style) */
+const COIN_PACKS=[[100,"Starter"],[500,"Popular"],[1000,"Pro"],[5000,"VIP Pack"],[10000,"King Pack"]];
+let selPack=1,coinUnsub=[];
+function isCoinSeller(){return["owner","admin","merchant","mentor"].includes(myRole)}
+function renderCoinPacks(){$("coinPacks").innerHTML=COIN_PACKS.map((x,i)=>'<div class="pack'+(i===selPack?" sel":"")+'"><div class="big">🪙</div><b>'+x[0].toLocaleString()+'</b> Coins<br><span class="mut">'+x[1]+'</span><br><button class="btn o s" data-pack="'+i+'">Choose</button></div>').join("");
+ $("coinPacks").querySelectorAll("[data-pack]").forEach(b=>b.onclick=()=>{selPack=+b.dataset.pack;renderCoinPacks()})}
+renderCoinPacks();
+$("coinBuy").onclick=async()=>{if(!user)return toast("🪙 Coin buy garna login garnus — guest ma order hudaina");
+ const pack=COIN_PACKS[selPack];
+ try{await db.collection("coinOrders").add({uid:user.uid,wid:myWid(),name:user.email===OWNER_EMAIL?"djneshan":displayName(),
+  coins:pack[0],pack:pack[1],seller:$("coinSeller").value,pay:$("coinPay").value,note:$("coinNote").value.trim().slice(0,120),
+  status:"pending",t:Date.now()});
+  toast("✅ 🪙"+pack[0]+" coin order pathaiyo — payment confirm pachi seller le approve garchha");
+  notify("🪙 Coin order pending: "+pack[0]+" ("+$("coinSeller").value+")");watchCoinOrders()}
+ catch(e){toast("❌ Order gayena — login/internet check garnus")}};
+async function claimCoinGrants(){if(!user)return;
+ try{const s=await db.collection("users").doc(user.uid).collection("coinGrants").where("claimed","==",false).get();
+  for(const d of s.docs){const g=d.data();await d.ref.update({claimed:true,claimedAt:Date.now()});
+   addCoins(+g.coins||0);toast("🪙 +"+g.coins+" WhatsNep Coins wallet ma aayo!");notify("🪙 +"+g.coins+" coins received")}}
+ catch(e){}}
+function watchCoinOrders(){coinUnsub.forEach(u=>u());coinUnsub=[];if(!user)return;
+ coinUnsub.push(db.collection("coinOrders").where("uid","==",user.uid).onSnapshot(s=>{
+  const rows=[];s.forEach(d=>rows.push(d.data()));rows.sort((a,b)=>b.t-a.t);
+  $("myOrders").innerHTML=rows.length?"<b>Mero coin orders</b>"+rows.slice(0,5).map(o=>'<div class="row"><span class="grow">🪙 '+o.coins+' · '+esc(o.seller)+' · '+esc(o.pay)+'</span><b>'+(o.status==="approved"?"✅ Approved":o.status==="rejected"?"❌ Rejected":"⏳ Pending")+'</b></div>').join(""):"";
+  claimCoinGrants()},()=>{}));
+ if(isCoinSeller())coinUnsub.push(db.collection("coinOrders").where("status","==","pending").onSnapshot(s=>{
+  const rows=[];s.forEach(d=>rows.push(Object.assign({id:d.id},d.data())));rows.sort((a,b)=>a.t-b.t);
+  const el=$("coinOrders");if(!el)return;
+  el.innerHTML=rows.length?rows.map(o=>'<div class="row"><span class="grow"><b>'+esc(maskEmail(o.name))+'</b> · '+esc(o.wid)+'<br>🪙 '+o.coins+' · '+esc(o.seller)+' · '+esc(o.pay)+(o.note?"<br>"+esc(o.note):"")+'</span><button class="btn s" data-approve="'+o.id+'">✅ Approve</button><button class="btn o s" data-reject="'+o.id+'">Reject</button></div>').join("")
+   :'<p class="mut">Pending coin order chhaina.</p>';
+  el.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>approveCoinOrder(rows.find(x=>x.id===b.dataset.approve)));
+  el.querySelectorAll("[data-reject]").forEach(b=>b.onclick=async()=>{await db.collection("coinOrders").doc(b.dataset.reject).update({status:"rejected",by:myRole,at:Date.now()}).catch(()=>toast("❌ Permission chhaina"))});
+ },()=>{const el=$("coinOrders");if(el)el.innerHTML='<p class="mut">Order load bhayena — rules publish chahinchha hola.</p>'}))}
+async function approveCoinOrder(o){if(!o||!isCoinSeller())return;
+ if(!confirm("Payment confirm bhayo? "+o.name+" lai 🪙"+o.coins+" dine ho?"))return;
+ try{await db.collection("users").doc(o.uid).collection("coinGrants").add({coins:o.coins,order:o.id,by:myRole,claimed:false,t:Date.now()});
+  await db.collection("coinOrders").doc(o.id).update({status:"approved",by:myRole,at:Date.now()});
+  toast("✅ 🪙"+o.coins+" coin "+o.name+" lai pathaiyo")}catch(e){toast("❌ Approve bhayena — permission/rules check")}}
+$("grantBtn").onclick=async()=>{if(!isCoinSeller())return toast("Merchant/Mentor/Owner matra");
+ const wid=$("grantWid").value.trim().toLowerCase(),amt=parseInt($("grantAmt").value,10);
+ if(!wid||!(amt>0))return toast("User ID ra coin amount halnus");
+ try{const s=await db.collection("users").where("wid","==",wid).limit(1).get();
+  if(s.empty)return toast("❌ ID bhettiyena — user login bhayeko hunu parchha");
+  await s.docs[0].ref.collection("coinGrants").add({coins:amt,by:myRole,claimed:false,t:Date.now()});
+  toast("✅ 🪙"+amt+" coin "+wid+" lai pathaiyo")}catch(e){toast("❌ Coin pathauna milena — permission/rules")}};
+ /* SHOP + AVATAR */
 const SHOP=[["🖼️ Gold Frame",100],["🌌 Neon Frame",200],["🇳🇵 Nepal Frame",150],["👑 Royal Frame",500],["⭐ Star Title",80],["👑 King Title",300]];
-function renderShop(){$("shopCoins").textContent=coins;const owned=store.get("shop",[]);
+function renderShop(){$("shopCoins").textContent=coins;renderCoinPacks();watchCoinOrders();const owned=store.get("shop",[]);
  $("shopList").innerHTML=SHOP.map((s,i)=>'<div class="row"><span class="grow"><b>'+s[0]+'</b><br><span class="mut">🪙 '+s[1]+'</span></span><button class="btn s" data-shop="'+i+'">'+(owned.includes(i)?"Equip":"Buy")+"</button></div>").join("");
  $("shopList").querySelectorAll("[data-shop]").forEach(b=>b.onclick=()=>{const i=+b.dataset.shop;
   if(!owned.includes(i)){if(coins<SHOP[i][1])return toast("🪙 Coins pugena");addCoins(-SHOP[i][1]);owned.push(i);store.set("shop",owned)}
@@ -1283,7 +1388,7 @@ function drawAdminUsers(){const q=($("adminSearch").value||"").toLowerCase();
   "<td class='mut'>"+(u.last?new Date(u.last).toLocaleString([],{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}):"—")+"</td></tr>"}).join("")
   :'<tr><td colspan="4" class="mut">No users found.</td></tr>'}
 $("adminSearch").oninput=drawAdminUsers;
-async function renderAdmin(){if(!["owner","admin","mod","dmod"].includes(myRole))return;
+async function renderAdmin(){watchCoinOrders();if(!["owner","admin","mod","dmod","merchant","mentor"].includes(myRole))return;
  try{const u=await db.collection("users").get();let on=0;adminUsersData=[];
   u.forEach(d=>{const x=d.data();adminUsersData.push(x);if(x.online&&Date.now()-x.last<120000)on++});
   adminUsersData.sort((a,b)=>(b.last||0)-(a.last||0));

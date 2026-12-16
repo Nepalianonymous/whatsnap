@@ -19,7 +19,11 @@ Live: https://nepalianonymous.github.io/whatsnap/
 - Members drawer (Online count, colored names, Owner/Admin/Operator/D-Mod labels, ⋮ menu), 9 numbered voice seats, Gift Coin tabs (Gift/Hot/Event/Exclusive) with quantity + Send
 - Operator menu (⋮ or tap a name in chat): Promote Admin (Owner) / Promote operator / Promote D-Mod / Remove operator, Mute 10min, Kick out, Ban/Unban — role-gated, staff protected from Mod actions
 - Admin Dashboard: user/online/room/staff stat cards, searchable user table (email hidden)
-- Voice seats, gifts + coins, Shop, Avatar builder
+- ⚡ AUTO DRAW games: dice/lowcard/highcard start bhaye pachi afai roll/draw huncha — real HD playing card (suit+rank, deck bata duplicate nabhai) ra HD dice/coin/gift visual room ma sabai le dekhchhan; ludo auto-roll turn-by-turn, rps/coin/cricket/ttt ma nabhele auto move
+- 🪙 WhatsNep Coin sabai ma: game bet (default 10), gift, shop — eutai coin wallet
+- 🏪 Coin Buy Merchant system (Mig33 jasto): coin pack (100/500/1000/5000/10000) order → Owner/App Merchant/Mentor le payment confirm garera approve → coin auto wallet ma; Merchant/Mentor role Admin le assign garne, seller le direct coin grant pani milcha (.buy command)
+- 🎁 Gift send: room sabai lai wa member choose garera (⋮ menu bata pani), HD gift card, gift paye notification + inventory
+- Voice seats, Shop, Avatar builder
 - Friends by WhatsNep ID, requests, online/offline
 - Private chat, voice messages, voice/video calls (WebRTC/PeerJS + STUN/TURN relay, reconnect, ringing timeout, camera fallback, ICE restart)
 - 📲 Install app: Android Chrome install prompt + iPhone Safari Share → Add to Home Screen (steps modal, home/profile/top button, app shortcuts)
@@ -33,7 +37,7 @@ Firebase Auth + Firestore (project whatsnap-3e7e0), see firestore.rules.
 Blogger (neshanrai.blogspot.com) is the official website/entry point; no passwords/private data in Blogger.
 
 ## Honest limits
-Both pages must stay open for calls — call/chat notification app khulla/background huda matra aauchha, app purna banda bhaye push/ringing audaina (push backend chhaina). Call 100% guarantee hudaina: duijana online + permission + internet chahinchha, free TURN relay best-effort ho. Coins/shop = local wallet, no real money. Voice seats = stage presence, not group audio mixing. Guest = local only; login for live rooms/friends.
+Both pages must stay open for calls — call/chat notification app khulla/background huda matra aauchha, app purna banda bhaye push/ringing audaina (push backend chhaina). Call 100% guarantee hudaina: duijana online + permission + internet chahinchha, free TURN relay best-effort ho. Coins wallet device ma baschha; coin buy ma payment app bahira Owner/Merchant/Mentor sanga confirm huncha, app bhitra card/password chhaina — seller approve nagare coin aaudaina. Voice seats = stage presence, not group audio mixing. Guest = local only; login for live rooms/friends.
 
 ## License
 MIT
