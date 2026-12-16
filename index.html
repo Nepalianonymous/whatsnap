@@ -44,8 +44,8 @@ main{padding:6px 14px}h2{margin:16px 0 4px;font-size:21px}
 .dot{width:11px;height:11px;border-radius:50%;background:#64748b;display:inline-block;flex:none}.dot.on{background:#22c55e;box-shadow:0 0 8px #22c55e}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(8,16,31,.95);border-top:1px solid var(--line);display:flex;justify-content:center}
 nav .in{display:flex;width:100%;max-width:760px}nav button{flex:1;background:none;color:var(--mut);padding:9px 2px 12px;font-size:11px;font-weight:700}nav button span{display:block;font-size:21px}nav button.on{color:var(--cyan)}
-#roomHead,#chatHead{display:flex;align-items:center;gap:10px;padding:12px 0}
-#msgs,#chatMsgs{display:flex;flex-direction:column;gap:8px;min-height:280px;padding:8px 0}
+#chatHead{display:flex;align-items:center;gap:10px;padding:12px 0}
+#chatMsgs{display:flex;flex-direction:column;gap:8px;min-height:280px;padding:8px 0}
 .msg{max-width:82%;background:#16263f;padding:9px 12px;border-radius:16px;border-bottom-left-radius:4px;align-self:flex-start;word-break:break-word;white-space:pre-wrap}
 .msg.me{align-self:flex-end;background:linear-gradient(135deg,#0077ff,#805cff);border-radius:16px;border-bottom-right-radius:4px}
 .msg.sys{align-self:center;background:#0b2a4d;color:#bfe3ff;font-size:13px;text-align:center}
@@ -102,6 +102,46 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 .pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:800}
 .pill.on{background:#052e1b;color:#4ade80}.pill.off{background:#1e293b;color:#94a3b8}.pill.flag{background:#3b0a1e;color:#fb7185}
 @media(min-width:640px){.statgrid{grid-template-columns:repeat(4,1fr)}}
+
+/* ===== Mig33 chatroom (old stacked-card room UI deleted) ===== */
+.mig{background:#fff;color:#1c2733;border-radius:18px;overflow:hidden;margin:8px -8px 0;box-shadow:0 10px 34px rgba(0,0,0,.5);border:1px solid #b9d4ea}
+.migTabs{display:flex;background:linear-gradient(180deg,#1b9bd8,#0b6fa4);padding:6px 6px 0;gap:4px}
+.migTabs button{flex:1;background:rgba(255,255,255,.16);color:#eaf6ff;font-weight:800;font-size:12px;padding:10px 2px;border-radius:10px 10px 0 0}
+.migTabs button.on{background:#fff;color:#0b6fa4;box-shadow:inset 0 -3px 0 #ff7a00}
+.migTabs .cb{background:#ff7a00;color:#fff;border-radius:99px;padding:0 7px;font-size:11px}
+.migHead{display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,#ff8a00,#ff5e00);color:#fff;padding:10px 12px}
+.migHead img{width:46px;height:46px;border-radius:10px;object-fit:cover;border:2px solid #fff;background:#fff}
+.migHead b{font-size:18px;display:block;line-height:1.15}.migHead .sub{font-size:12px;opacity:.92}
+.migHead .grow{flex:1;min-width:0}
+.migHead>button{background:rgba(255,255,255,.22);color:#fff;font-size:19px;width:40px;height:40px;border-radius:10px;flex:none}
+.migOnline{background:#fff;color:#15803d;font-weight:900;font-size:12px;border-radius:99px;padding:4px 10px;flex:none}
+.migTopic{background:#fff7e8;color:#8a5a00;font-size:12px;padding:8px 12px;border-bottom:1px dashed #f0cf9a}
+.migPanel{display:none;background:#fff}.migPanel.on{display:block}
+.mig .chips{padding:8px 10px 2px}.mig .chips button{background:#e8f3fb;color:#0b6fa4;border:1px solid #b9d4ea}
+#msgs{display:flex;flex-direction:column;min-height:340px;max-height:52vh;overflow-y:auto;padding:6px 4px;background:linear-gradient(#ffffff,#f7fbff)}
+.mline{display:flex;gap:9px;padding:7px 10px;border-bottom:1px dotted #cfe0ee;align-items:flex-start;text-align:left}
+.mline .mav{width:36px;height:36px;border-radius:8px;flex:none;display:grid;place-items:center;color:#fff;font-weight:900;font-size:16px}
+.mline .mbody{flex:1;min-width:0;word-break:break-word;white-space:pre-wrap;font-size:15px;line-height:1.35}
+.mline .mname{font-weight:900;background:none;padding:0;font-size:15px}
+.mline .rtag{font-size:10px;font-weight:900;border-radius:4px;padding:1px 5px;margin-left:5px;vertical-align:2px}
+.rtag.owner{background:#ffc400;color:#5b3b00}.rtag.admin{background:#e11d48;color:#fff}.rtag.mod{background:#0b6fa4;color:#fff}.rtag.dmod{background:#16a34a;color:#fff}
+.mline .mtime{color:#9db2c6;font-size:11px;flex:none;padding-top:3px}
+.mline.sys{justify-content:center;border-bottom:0;padding:4px 10px}
+.mline.sys span{background:#eef4fa;color:#5b7186;font-size:12px;font-style:italic;border-radius:99px;padding:4px 12px;text-align:center}
+.mline.game{background:#fff4e0;border-bottom:1px solid #f3d9ae}
+.mline.giftline{background:#ffeef5;border-bottom:1px solid #f6c6da}
+.migComposer{display:flex;gap:7px;align-items:center;background:#eef4fa;border-top:1px solid #cfe0ee;padding:9px}
+.migComposer input{flex:1;min-width:0;padding:12px 14px;border-radius:99px;border:1px solid #b9d4ea;background:#fff;color:#1c2733}
+.migComposer button{width:46px;height:46px;border-radius:50%;flex:none;font-size:19px;background:#fff;border:1px solid #b9d4ea}
+.migComposer #roomSend{background:linear-gradient(180deg,#ffb300,#ff5e00);color:#fff;border:0}
+.emojiBar{display:flex;gap:2px;overflow-x:auto;padding:7px 9px;background:#fff;border-top:1px dotted #cfe0ee}
+.emojiBar button{background:none;font-size:23px;padding:3px 5px;flex:none}
+.migSec{padding:14px;background:#fff;color:#1c2733}
+.migSec .mut{color:#6b7f94}.migSec .gift{background:#f4f8fc;border-color:#cfe0ee;color:#1c2733}
+.migSec .gtabs button{color:#7a8fa5}.migSec .gtabs button.on{color:#ff7a00;border-bottom-color:#ff7a00}
+.migSec .qtyrow .qbtn{background:#e8f3fb;color:#0b6fa4}
+.migSec .chips{padding:8px 0}
+
 </style></head><body>
 <section id="auth"><div class="box">
 <img class="logo" src="logo.png" alt="WhatsNep">
@@ -145,22 +185,32 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <div class="chips" id="roomCats"></div><div id="roomList"></div>
 <div class="card"><b>➕ Create Room</b><input class="inp" id="newRoom" placeholder="Room name"><button class="btn s" id="createRoom">Create &amp; Join</button></div></div>
 
-<div class="view hide" id="v-room">
-<div id="roomHead"><button class="btn g s" id="roomBack">‹</button><div style="flex:1"><b id="roomTitle">Room</b><br><span class="mut" id="roomSub"></span></div>
-<button class="btn g s" id="membersBtn">👥 Members</button></div>
+<div class="view hide" id="v-room"><div class="mig">
+<div class="migTabs" id="migTabs">
+<button data-mtab="chat" class="on">💬 Chat</button>
+<button data-mtab="members">👥 Members <span class="cb" id="migCount">0</span></button>
+<button data-mtab="games">🎮 Games</button>
+<button data-mtab="gifts">🎁 Gifts</button>
+<button data-mtab="seats">🎙️ Seats</button></div>
+<div class="migHead"><button id="roomBack" title="Back">‹</button><img id="migAv" src="logo.png" alt="">
+<div class="grow"><b id="roomTitle">Room</b><span class="sub" id="roomSub"></span></div>
+<span class="migOnline" id="migOnline">● 0 online</span><button id="membersBtn" title="Members">👥</button></div>
+<div class="migTopic">📣 <span id="roomTopic">Welcome! Respect garnus, spam nagarnus. .help = commands</span></div>
 <div id="memberScrim" class="scrim hide"></div>
 <aside id="memberBox" class="drawer hide"><div class="dhead"><b>Online</b><span class="onbadge" id="memberCount">0</span><span class="mut" id="drawerRoom"></span><button class="x" id="memberClose">✕</button></div>
 <input class="dsearch" id="memberSearch" placeholder="🔍 Search member..."><div id="memberList"></div></aside>
-<div class="card"><b>🎙️ Voice Seats</b><div class="seats" id="seats" style="margin-top:10px"></div>
-<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn g s" id="seatJoin">Seat Join</button><button class="btn g s" id="seatLeave">Leave</button><button class="btn g s" id="micBtn">🎤 Mic On</button></div>
-<p class="mut" style="margin-top:6px">Seat = stage presence. Kura garna member lai 📞 call garnus.</p></div>
-<div class="chips" id="cmdBar"></div><div id="msgs"></div>
-<div class="card"><b>🎮 Room Games</b> <span class="mut">— result room ma sabai le dekhchhan</span>
+<div class="migPanel on" id="mp-chat"><div class="chips" id="cmdBar"></div><div id="msgs"></div>
+<div class="emojiBar hide" id="emojiBar"></div>
+<div class="migComposer"><button id="emojiBtn" title="Emoji">😊</button><input id="roomInput" placeholder="Type message... (.help)"><button id="roomSend" title="Send">➤</button></div></div>
+<div class="migPanel" id="mp-games"><div class="migSec"><b>🎮 Room Games</b> <span class="mut">— result chat ma sabai le dekhchhan</span>
 <div class="chips"><button id="gDice">🎲 Dice</button><button id="gLow">🃏 Low Card</button><button id="gQuiz">🧠 Quiz</button><button id="gGuess">🔢 Number Guess</button><button id="gTtt">❌ Tic-Tac-Toe</button></div>
-<div id="gameOut" class="mut">Game chhannus 👆</div><div class="ttt hide" id="ttt"></div></div>
-<div class="card"><b>🎁 Gift Coin</b><div class="gtabs" id="roomGiftTabs"></div><div class="grid" id="roomGifts"></div>
-<div class="qtyrow"><span class="mut">🪙 <b id="giftCoins">0</b></span><button class="qbtn" id="giftMinus">−</button><b id="giftQty">1</b><button class="qbtn" id="giftPlus">+</button><button class="send" id="giftSend">🎁 Send</button></div></div>
-<div class="composer"><input id="roomInput" placeholder="Message... (.help = commands)"><button id="roomSend">➤</button></div></div>
+<div id="gameOut" class="mut">Game chhannus 👆</div><div class="ttt hide" id="ttt"></div></div></div>
+<div class="migPanel" id="mp-gifts"><div class="migSec"><b>🎁 Gift Coin</b><div class="gtabs" id="roomGiftTabs"></div><div class="grid" id="roomGifts"></div>
+<div class="qtyrow"><span class="mut">🪙 <b id="giftCoins">0</b></span><button class="qbtn" id="giftMinus">−</button><b id="giftQty">1</b><button class="qbtn" id="giftPlus">+</button><button class="send" id="giftSend">🎁 Send</button></div></div></div>
+<div class="migPanel" id="mp-seats"><div class="migSec"><b>🎙️ Voice Seats</b><div class="seats" id="seats" style="margin-top:10px"></div>
+<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn g s" id="seatJoin">Seat Join</button><button class="btn g s" id="seatLeave">Leave</button><button class="btn g s" id="micBtn">🎤 Mic On</button></div>
+<p class="mut" style="margin-top:6px">Seat = stage presence. Kura garna member lai 📞 call garnus.</p></div></div>
+</div></div>
 
 <div class="view hide" id="v-friends"><h2>👥 Friends</h2>
 <div class="card"><b>My WhatsNep ID</b><p class="mut" id="myWid" style="margin:6px 0"></p>
@@ -268,6 +318,14 @@ function go(v){document.querySelectorAll(".view").forEach(x=>x.classList.add("hi
  if(v==="rooms"||v==="home")renderRooms();if(v==="friends")renderFriends();if(v==="shop")renderShop();
  if(v==="profile"){renderMe();renderNotifs();renderAdmin()}}
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+function migTab(t){document.querySelectorAll(".migPanel").forEach(x=>x.classList.toggle("on",x.id==="mp-"+t));
+ document.querySelectorAll("#migTabs button").forEach(b=>b.classList.toggle("on",b.dataset.mtab===t));
+ if(t==="chat"){const m=$("msgs");m.scrollTop=m.scrollHeight}}
+document.querySelectorAll("#migTabs button").forEach(b=>b.onclick=()=>{
+ if(b.dataset.mtab==="members")return openMembers();migTab(b.dataset.mtab)});
+$("emojiBar").innerHTML=["😀","😂","😍","😘","😎","😭","😡","👍","👏","🙏","❤️","🔥","🎉","🇳🇵","🌹","🎂"].map(e=>'<button data-emo="'+e+'">'+e+"</button>").join("");
+$("emojiBar").querySelectorAll("[data-emo]").forEach(b=>b.onclick=()=>{$("roomInput").value+=b.dataset.emo;$("roomInput").focus()});
+$("emojiBtn").onclick=()=>$("emojiBar").classList.toggle("hide");
 $("tileGames").onclick=()=>{go("rooms");toast("🎮 Room join garnus — game room bhitrai chha")};
 $("tileRandom").onclick=()=>go("friends");
 $("tileDaily").onclick=()=>{const d=new Date().toDateString();if(store.get("daily","")===d)return toast("🎁 Aaja ko reward liyisaknu bhayo");
@@ -326,7 +384,9 @@ $("createRoom").onclick=()=>{const n=$("newRoom").value.trim();if(!n)return toas
  const id="room-"+n.toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,30);
  if(!ROOMS.find(r=>r[0]===id))ROOMS.push([id,"💬 "+n,"Fun","#805cff","💬"]);joinRoom(id)};
 function roomName(id){const r=ROOMS.find(x=>x[0]===id);return r?r[1]:id}
-async function joinRoom(id){room=id;go("room");$("roomTitle").textContent=roomName(id);
+async function joinRoom(id){room=id;go("room");migTab("chat");$("roomTitle").textContent=roomName(id);
+ $("migAv").src=photo||(user&&user.photoURL)||"logo.png";
+ $("roomTopic").textContent="Welcome to "+roomName(id)+"! Respect garnus, spam nagarnus. .help = commands · .quiz · .dice";
  $("roomSub").textContent=user?"Live room":"Guest — local matra, login garda live";
  store.set("recentRooms",[id,...store.get("recentRooms",[]).filter(x=>x!==id)].slice(0,5));
  unsub.forEach(u=>u());unsub=[];$("msgs").innerHTML="";members=[];renderSeats();
@@ -351,12 +411,14 @@ function renderMembers(ms){members=ms.filter(m=>Date.now()-(m.last||0)<120000);
  const staff=["owner","admin","mod","dmod"];
  const rank=r=>{const i=staff.indexOf(r);return i<0?9:i};
  members.sort((a,b)=>rank(a.role)-rank(b.role)||String(a.name).localeCompare(String(b.name)));
- $("memberCount").textContent=members.length;
+ $("memberCount").textContent=members.length;$("migCount").textContent=members.length;
+ $("migOnline").textContent="● "+members.length+" online";
+ $("roomSub").textContent=(user?"Live room":"Guest — local matra")+" · "+members.length+"/80";
  const q=($("memberSearch").value||"").toLowerCase();
  const list=members.filter(m=>!q||String(m.name).toLowerCase().includes(q)||String(m.wid||"").toLowerCase().includes(q));
  $("memberList").innerHTML=list.length?list.map(m=>{
   const nm=maskEmail(m.name),isMe=(user&&m.uid===user.uid)||m.wid===myWid();
-  const label=m.role==="owner"?"👑 Owner":staff.includes(m.role)?"Operator":isMe?"(You)":"";
+  const label=m.role==="owner"?"👑 Owner":m.role==="admin"?"Admin":m.role==="mod"?"Operator":m.role==="dmod"?"D-Mod":isMe?"(You)":"";
   return '<div class="mrow"><img src="'+esc(m.photo||"logo.png")+'" alt=""><span class="grow"><div class="nm" style="color:'+nameColor(nm)+'">'+esc(nm)+(m.role==="owner"?" 👑":"")+'</div><div class="sub">'+esc(m.wid||"")+(isMe?" · you":"")+'</div></span>'+
   (label?'<span class="op">'+label+"</span>":"")+
   '<button class="dots" data-op="'+esc(m.uid||"")+'" data-wid="'+esc(m.wid||"")+'" data-nm="'+esc(nm)+'" data-role="'+esc(m.role||"member")+'">⋮</button></div>'}).join("")
@@ -365,20 +427,27 @@ function renderMembers(ms){members=ms.filter(m=>Date.now()-(m.last||0)<120000);
  renderSeats()}
 function closeOp(){$("opSheet").classList.add("hide")}
 $("opCancel").onclick=closeOp;$("opSheet").onclick=e=>{if(e.target===$("opSheet"))closeOp()};
+function roleLabel(r){return r==="owner"?"👑 Owner":r==="admin"?"Admin":r==="mod"?"Operator":r==="dmod"?"D-Mod":"Member"}
+async function setRole(m,role,label){closeOp();
+ try{if(role==="member")await db.collection("roles").doc(m.uid).delete();
+  else await db.collection("roles").doc(m.uid).set({role:role,by:myRole==="owner"?"djneshan":"staff",t:Date.now()});
+  postRoom("🛡️ "+m.name+" "+label+" bhayo! (re-login pachi power aauchha)","sys");
+  toast("✅ "+m.name+" → "+label);notify("🛡️ "+m.name+" → "+label)}
+ catch(e){toast("❌ Permission chhaina")}}
 function opMenu(m){const staff=["owner","admin","mod","dmod"],isMe=(user&&m.uid===user.uid)||m.wid===myWid();
- $("opWho").textContent=m.name+(m.role==="owner"?" 👑":staff.includes(m.role)?" · Operator":"");
+ $("opWho").textContent=m.name+" · "+roleLabel(m.role);
  const btns=[];
  if(!isMe&&m.wid){btns.push(["💬 Private Chat",()=>{closeOp();closeMembers();openChat(m.wid,m.name)}]);
   btns.push(["📞 Voice Call",()=>{closeOp();startCall(m.wid,false)}]);
   btns.push(["📹 Video Call",()=>{closeOp();startCall(m.wid,true)}])}
- if(staff.includes(myRole)&&!isMe&&m.uid&&m.role!=="owner"){
-  if(["owner","admin"].includes(myRole)&&m.role!=="mod")btns.push(["Promote operator",async()=>{closeOp();
-   try{await db.collection("roles").doc(m.uid).set({role:"mod",by:myRole==="owner"?"djneshan":"staff",t:Date.now()});
-    postRoom("🛡️ "+m.name+" Operator (Mod) bhayo!","sys");toast("✅ "+m.name+" promoted to Operator");notify("🛡️ Promoted "+m.name)}
-   catch(e){toast("❌ Permission chhaina")}}]);
-  if(["owner","admin"].includes(myRole)&&staff.includes(m.role))btns.push(["Remove operator",async()=>{closeOp();
-   try{await db.collection("roles").doc(m.uid).delete();toast("✅ Operator removed")}catch(e){toast("❌ Permission chhaina")}}]);
-  btns.push(["Mute",()=>{closeOp();modAction(m.uid,"mute")}]);
+ const canMod=staff.includes(myRole)&&!isMe&&m.uid&&m.role!=="owner"
+  &&(["owner","admin"].includes(myRole)||!staff.includes(m.role));
+ if(canMod){
+  if(myRole==="owner"&&m.role!=="admin")btns.push(["👑 Promote Admin",()=>setRole(m,"admin","Admin")]);
+  if(["owner","admin"].includes(myRole)&&m.role!=="mod")btns.push(["Promote operator",()=>setRole(m,"mod","Operator (Mod)")]);
+  if(["owner","admin"].includes(myRole)&&m.role!=="dmod")btns.push(["Promote D-Mod",()=>setRole(m,"dmod","D-Mod")]);
+  if(["owner","admin"].includes(myRole)&&staff.includes(m.role))btns.push(["Remove operator",()=>setRole(m,"member","Member")]);
+  btns.push(["Mute (10 min)",()=>{closeOp();modAction(m.uid,"mute")}]);
   btns.push(["Kick out",()=>{closeOp();modAction(m.uid,"kick")}]);
   if(["owner","admin"].includes(myRole)){btns.push(["Ban",()=>{closeOp();modAction(m.uid,"ban")},"danger"]);
    btns.push(["Unban",()=>{closeOp();modAction(m.uid,"unban")}])}
@@ -393,16 +462,26 @@ async function modAction(uid,act){if(!uid||!user)return;
  try{await db.collection("rooms").doc(room).collection("mod").doc(uid).set({action:act==="unban"?"none":act,until:Date.now()+(act==="mute"?600000:60000),by:myRole});
   postRoom("🛡️ "+act.toUpperCase()+" action bhayo","sys");toast("✅ "+act)}catch(e){toast("❌ Permission chhaina")}}
 async function modMenu(uid){if(!uid||!user)return;const act=prompt("Action: mute / kick / ban / unban");if(!act)return;modAction(uid,act.trim().toLowerCase())}
-function msgHtml(m){const me=(user&&m.uid===user.uid)||m.wid===myWid();
- if(m.kind==="sys")return'<div class="msg sys">'+esc(maskEmail(m.text))+"</div>";
- if(m.kind==="game"||m.kind==="gift"||m.kind==="quiz")return'<div class="msg game">'+esc(maskEmail(m.text))+"</div>";
- return'<div class="msg'+(me?" me":"")+'">'+(me?"":'<div class="who" style="color:'+nameColor(maskEmail(m.name))+'">'+esc(maskEmail(m.name))+" "+badgeHtml(m.role)+"</div>")+esc(maskEmail(m.text))+'<div class="tm">'+new Date(m.t||Date.now()).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+"</div></div>"}
-function renderMsgs(ms){$("msgs").innerHTML=ms.map(msgHtml).join("");window.scrollTo(0,document.body.scrollHeight)}
-function sysMsg(t){$("msgs").insertAdjacentHTML("beforeend",msgHtml({kind:"sys",text:t}))}
+function msgHtml(m){const nm=maskEmail(m.name||"WhatsNep user");
+ if(m.kind==="sys")return'<div class="mline sys"><span>'+esc(maskEmail(m.text))+"</span></div>";
+ if(m.kind==="game"||m.kind==="gift"||m.kind==="quiz")
+  return'<div class="mline '+(m.kind==="gift"?"giftline":"game")+'"><div class="mbody">'+esc(maskEmail(m.text))+"</div></div>";
+ const rtag=["owner","admin","mod","dmod"].includes(m.role)
+  ?'<span class="rtag '+m.role+'">'+(m.role==="owner"?"👑 OWNER":m.role==="admin"?"ADMIN":m.role==="mod"?"OPERATOR":"D-MOD")+"</span>":"";
+ return '<div class="mline"><div class="mav" style="background:'+nameColor(nm)+'">'+esc(nm.trim().charAt(0).toUpperCase()||"?")+'</div>'
+  +'<div class="mbody"><button class="mname" style="color:'+nameColor(nm)+'" data-muid="'+esc(m.uid||"")+'" data-mwid="'+esc(m.wid||"")+'" data-mnm="'+esc(nm)+'" data-mrole="'+esc(m.role||"member")+'">'+esc(nm)+"</button>"+rtag
+  +": "+esc(maskEmail(m.text))+'</div><span class="mtime">'
+  +new Date(m.t||Date.now()).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+"</span></div>"}
+function scrollMsgs(){const m=$("msgs");m.scrollTop=m.scrollHeight}
+function renderMsgs(ms){$("msgs").innerHTML=ms.map(msgHtml).join("");scrollMsgs()}
+function sysMsg(t){$("msgs").insertAdjacentHTML("beforeend",msgHtml({kind:"sys",text:t}));scrollMsgs()}
+$("msgs").addEventListener("click",e=>{const b=e.target.closest?e.target.closest("[data-mnm]"):null;if(!b)return;
+ const mem=members.find(x=>(b.dataset.muid&&x.uid===b.dataset.muid)||(b.dataset.mwid&&x.wid===b.dataset.mwid));
+ opMenu(mem||{uid:b.dataset.muid,wid:b.dataset.mwid,name:b.dataset.mnm,role:b.dataset.mrole})});
 async function postRoom(text,kind){kind=kind||"text";
  if(user&&room){try{await db.collection("rooms").doc(room).collection("messages").add({text:text,uid:user.uid,wid:myWid(),name:user.email===OWNER_EMAIL?"djneshan":displayName(),role:myRole,kind:kind,t:Date.now()});return}catch(e){toast("🔇 Muted/banned — message jadaina");return}}
  $("msgs").insertAdjacentHTML("beforeend",msgHtml({text:text,kind:kind,wid:myWid(),name:displayName(),role:myRole,t:Date.now()}));
- window.scrollTo(0,document.body.scrollHeight)}
+ scrollMsgs()}
 const GIFTS=[["🌹","Rose",10,"hot"],["❤️","Love",20,"hot"],["🇳🇵","Nepal",30,"hot"],["🎂","Cake",50,"hot"],
 ["🪔","Tihar Diyo",40,"event"],["🎉","Dashain",60,"event"],["🌙","Eid Mubarak",60,"event"],["🎄","Christmas",60,"event"],
 ["🏍️","Bike",150,"exclusive"],["🚗","Car",200,"exclusive"],["👑","Crown",500,"exclusive"],["💎","Diamond",1000,"exclusive"]];
@@ -426,7 +505,7 @@ $("giftSend").onclick=()=>{const g=GIFTS[selGift],total=g[2]*giftQty;
  if(coins<total)return toast("🪙 Coins pugena — 🪙"+total+" chahinchha");
  addCoins(-total);addXp(15);
  postRoom("🎁 "+displayName()+" le "+g[0]+" "+g[1]+" ×"+giftQty+" gift pathayo! (🪙"+total+")","gift");
- notify("🎁 Gift sent "+g[1]+" ×"+giftQty);toast("🎁 Gift pathaiyo!")};
+ notify("🎁 Gift sent "+g[1]+" ×"+giftQty);toast("🎁 Gift pathaiyo!");migTab("chat")};
 drawQty();
 const QUIZ=[["Nepal ko rajdhani kun ho?",["Pokhara","Kathmandu","Dharan"],1],["Sagarmatha ko uchai kati m?",["8848","7654","9123"],0],["Nepal ko jhanda kasto chha?",["Charkune","Dui trikon","Golakar"],1],["Buddha kaha janmeka hun?",["Kathmandu","Lumbini","Pokhara"],1],["1 dozen = kati?",["10","12","20"],1],["Pani ko formula?",["CO2","H2O","O2"],1]];
 const CMDS=[".help",".quiz",".dice",".gift",".level",".coins",".members",".rules",".joke",".coinflip"];
@@ -443,7 +522,7 @@ function handleCmd(c){c=c.trim().toLowerCase();
  if(c===".level")return postRoom("⭐ "+displayName()+" Lv."+level()+" · XP "+xp,"game");
  if(c===".coins")return sysMsg("🪙 Timro coins: "+coins);
  if(c===".members")return openMembers();
- if(c===".gift")return toast("🎁 Tala gift chhannus");
+ if(c===".gift")return migTab("gifts");
  if(c===".rules")return sysMsg("📜 Rules: respect garnus, spam nagarnus, personal info nadeu.");
  if(c===".joke")return postRoom("😂 Teacher: Homework kina garena? Student: Sir, light gayo!","game");
  if(c===".coinflip")return postRoom("🪙 Coinflip: "+(Math.random()<.5?"HEAD":"TAIL"),"game");
@@ -469,7 +548,7 @@ $("gDice").onclick=()=>handleCmd(".dice");
 $("gLow").onclick=()=>{if(coins<5)return toast("🪙 5 coins chahinchha");addCoins(-5);
  const a=1+Math.floor(Math.random()*13),b=1+Math.floor(Math.random()*13);
  if(a<b){addCoins(15);gameResult("🃏 LowCard "+displayName()+": "+a+" vs CPU "+b+" — 🎉 +15🪙")}else gameResult("🃏 LowCard "+a+" vs CPU "+b+" — 😅")};
-$("gQuiz").onclick=startQuiz;
+$("gQuiz").onclick=()=>{migTab("chat");startQuiz()};
 $("gGuess").onclick=()=>{const n=1+Math.floor(Math.random()*10),g=prompt("1-10 number guess garnus");if(g===null)return;
  if(+g===n){addCoins(20);gameResult("🔢 "+displayName()+" le "+n+" guess milayo! 🎉 +20🪙")}else gameResult("🔢 Guess "+g+", answer "+n+" — 😅")};
 let tttB=Array(9).fill("");
