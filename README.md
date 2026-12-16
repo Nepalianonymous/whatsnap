@@ -125,3 +125,7 @@ Installed, it opens full-screen from the home screen with the Nepali logo. Calls
 - **Moderation dashboard**: Admin Panel mathi Reports/Blocked, Audit log, Members, Gifts cards (staff matra).
 - **🔒 Email privacy**: aru user ko profile/room/friend/chat ma email **kahile dekhdaina** — display name email fallback hataiyo, afno profile ma pani "🔒 Email hidden · Verified ✓" matra, role list ma email mask, purano doc ma email naam bhaye UI le mask garchha, ra Firestore rules ma role doc (email-keyed) Owner/Admin bahek aru le list garna mildaina. **Admin: updated `firestore.rules` Firebase Console ma publish garnus.**
 - Sabai purano system same: login, friends, rooms+moderation, level/XP, shop/avatar, gifts, call/voice, Random, Sathi AI, PWA, Owner/Admin/Mod/D-Mod. Branding: Powered by neshanrai.blogspot.com · Created by DJNeshan.
+
+## Room Games (chatroom bhitra matra)
+- Standalone Games page/nav hataiyo — Dice, Low Card, Quiz, Number Guess, Tic-Tac-Toe chatroom join garepachi room bhitra matra khelnu milchha.
+- Game result room message bhayera sabai member le dekhchhan (login bhaye Firestore live; guest local).

@@ -441,6 +441,14 @@ body.app-mode.view-games{background:radial-gradient(700px 380px at 50% -60px,#31
 #modDash .md.post b{color:#80d8ff}
 @media(max-width:420px){#roomGiftGrid{grid-template-columns:repeat(4,1fr)}.vipLevels{gap:6px}}
 
+
+/* ===== FINAL: no old standalone UI — games only inside chatroom ===== */
+#gamesCard{display:none!important}
+#roomChat.show #gamesCard{display:block!important;margin-top:10px;padding:10px;border:1px solid #00c6ff55;border-radius:12px;background:linear-gradient(180deg,#071b33,#050812)}
+#roomChat #gamesCard .viewTitle{font-size:16px;color:#7dd7ff}
+#roomChat #roomMsgs{height:230px}
+.rmsg.game{background:linear-gradient(135deg,#3b1d7a,#0a3a6b);border:1px solid #00E5FF66;color:#fff;font-weight:700}
+body.app-mode.view-games #roomsCard{display:block}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -452,7 +460,7 @@ body.app-mode.view-games{background:radial-gradient(700px 380px at 50% -60px,#31
 <body class="auth-mode view-home">
 <header id="appHeader">
   <button id="headerAvatarBtn" title="Profile"><img id="headerAvatar" src="icon-192.png" alt="WhatsNep profile"></button>
-  <div class="hTitle"><h1>Whats<span class="np">Nep</span> 🇳🇵</h1><p id="headerSub">Chats</p></div>
+  <div class="hTitle"><h1>Whats<span class="np">Nep</span> 🇳🇵</h1><p id="headerSub">Home</p></div>
   <div id="status"><span class="dot" id="dot"></span><span id="statusText">Connecting…</span></div>
 </header>
 <div id="migBar"><img id="migAvatar" src="icon-192.png" alt=""><div class="migInfo"><b id="migName">WhatsNep</b><span id="migRole"></span><div class="lvlBar"><i id="migLvl" style="width:20%"></i></div><small id="migSub" style="color:#bfe6ff">Lv.1 · 🪙 0</small></div><div style="text-align:center">🟢<br><small>Online</small></div></div>
@@ -543,7 +551,7 @@ body.app-mode.view-games{background:radial-gradient(700px 380px at 50% -60px,#31
 
 
   <section class="card" id="friendsCard" aria-label="Friends">
-    <h2 class="viewTitle">Chats</h2>
+    <h2 class="viewTitle">👥 Friends</h2>
     <input type="text" id="friendSearch" placeholder="🔍 Friend search garnus" autocomplete="off">
     <label style="margin-top:12px">👥 FRIENDS — ID halera add garnus, online/offline hernus</label>
     <div class="row"><input type="text" id="addFriendId" placeholder="Friend ko WhatsNep ID e.g. whatsnep-neshan"><button class="primary" id="addFriendBtn">➕ Add Friend</button></div>
@@ -581,14 +589,10 @@ body.app-mode.view-games{background:radial-gradient(700px 380px at 50% -60px,#31
     <div id="roomChat">
       <div class="row" style="align-items:center"><b id="roomTitle" style="flex:1"></b><button id="leaveRoomBtn">Leave</button></div>
       <div id="roomMsgs"></div>
-      <div class="row" style="margin-top:8px"><input type="text" id="roomInput" placeholder="Room ma message lekhnus"><button class="primary" id="roomSendBtn">➤ Send</button></div>
-    </div>
-  </section>
-
-  <section class="card" id="gamesCard" aria-label="Games">
-    <h2 class="viewTitle">🎮 Games</h2>
+<section class="card" id="gamesCard" aria-label="Games">
+    <h2 class="viewTitle">🎮 Room Games</h2>
     <div class="row" style="align-items:center"><div class="coinBar" style="flex:1">🪙 <span id="coinBal">0</span> Coins</div><button id="dailyBtn">🎁 Daily Reward</button></div>
-    <div class="hint" style="margin:8px 0">Coins yo device ma save huncha (local wallet). Real paisa hoina.</div>
+    <div class="hint" style="margin:8px 0">Chatroom bhitra matra khelnus — Dice, Low Card, Quiz ko result room sabai le dekhchhan. Coins local wallet, real paisa hoina.</div>
     <div class="gameGrid">
       <div class="gameBox"><h3>🎲 Dice Battle</h3><div class="diceFace" id="diceFace">🎲</div><p id="diceMsg" class="hint">Tap garnus — 4,5,6 aaye coins jitchhau!</p><button class="primary" id="diceBtn" style="width:100%;margin-top:8px">🎲 Roll (5 coins)</button></div>
       <div class="gameBox"><h3>🧠 Quiz Challenge</h3><p id="quizQ" style="margin:10px 0">Quiz start garnus</p><div class="formGrid" id="quizOpts"></div><button class="primary" id="quizBtn" style="width:100%;margin-top:8px">▶ Quiz Start</button></div>
@@ -596,6 +600,10 @@ body.app-mode.view-games{background:radial-gradient(700px 380px at 50% -60px,#31
       <div class="gameBox"><h3>🏆 Leaderboard</h3><div id="leaderboard" style="text-align:left;margin-top:8px"></div></div>
     </div>
   </section>
+      <div class="row" style="margin-top:8px"><input type="text" id="roomInput" placeholder="Room ma message lekhnus"><button class="primary" id="roomSendBtn">➤ Send</button></div>
+    </div>
+  </section>
+
 
   <section class="card" id="giftsCard" aria-label="Gifts and coins">
     <h2 class="viewTitle">🎁 Gifts</h2>
@@ -639,7 +647,7 @@ body.app-mode.view-games{background:radial-gradient(700px 380px at 50% -60px,#31
       <button class="menuTile" data-goto="rooms"><span>🏠</span>Rooms<small>Public chatrooms</small></button>
       <button class="menuTile" data-goto="friends"><span>👥</span>Friends<small>Chat · Call</small></button>
       <button class="menuTile" data-goto="shop"><span>🛍️</span>Shop<small>Gifts · Frames</small></button>
-      <button class="menuTile" data-goto="games"><span>🎮</span>Games<small>Coins kamaunus</small></button>
+      <button class="menuTile" data-goto="rooms"><span>🎮</span>Room Games<small>Chatroom bhitra khelnus</small></button>
       <button class="menuTile" data-goto="avatar"><span>🧑‍🎨</span>Avatar<small>Style banaunus</small></button>
       <button class="menuTile" data-goto="profile"><span>👤</span>Profile<small>Edit · Admin</small></button>
       <button class="menuTile" data-goto="random"><span>🎲</span>Random<small>18+ stranger</small></button>
@@ -705,7 +713,6 @@ body.app-mode.view-games{background:radial-gradient(700px 380px at 50% -60px,#31
   <button data-view="home" class="active"><span>🏠</span>Home</button>
   <button data-view="rooms"><span>💬</span>Rooms</button>
   <button data-view="shop"><span>🛍️</span>Shop</button>
-  <button data-view="games"><span>🎮</span>Games</button>
   <button data-view="friends"><span>👥</span>Friends</button>
   <button data-view="profile"><span>👤</span>Profile</button>
 </nav>
@@ -1454,7 +1461,7 @@ const $=id=>document.getElementById(id);
 let toastTimer=null;
 window.__toast=t=>{const el=$("toast");if(!el||!document.body.classList.contains("app-mode"))return;el.textContent=t;el.classList.add("show");
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3400);};
-const titles={home:"Home",chats:"Friends",friends:"Friends",rooms:"Rooms",shop:"Shop",avatar:"Avatar",games:"Games",random:"Random Chat",story:"Story",profile:"Profile",chat:"Chat"};
+const titles={home:"Home",chats:"Friends",friends:"Friends",rooms:"Rooms",shop:"Shop",avatar:"Avatar",games:"Rooms",random:"Random Chat",story:"Story",profile:"Profile",chat:"Chat"};
 function showView(v){
   document.body.classList.remove("view-home","view-chats","view-friends","view-rooms","view-shop","view-avatar","view-games","view-random","view-story","view-profile","view-chat");
   document.body.classList.add("view-"+v);
@@ -2360,6 +2367,51 @@ function refreshModDash(){
     '<div class="md mem">👥<b>'+members+'</b><small>Members (mero friends)</small></div>'+
     '<div class="md post">🎁<b>'+gifts+'</b><small>Gifts pathaieko</small></div>';}
 setInterval(refreshModDash,4000);refreshModDash();
+})();
+</script>
+
+<script>
+/* ===== FINAL: Room Games inside chatroom only + result broadcast ===== */
+(function(){"use strict";const $=id=>document.getElementById(id);
+const esc=t=>String(t||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let room=null,lastPost="",lastAt=0;
+document.addEventListener("click",e=>{
+  const b=e.target.closest?e.target.closest("[data-room]"):null;
+  if(b){const row=b.closest(".room");room={id:b.dataset.room,name:row?row.querySelector("b").textContent:b.dataset.room};}
+  if(e.target.closest&&e.target.closest("#leaveRoomBtn"))room=null;
+},true);
+/* any old games route -> Rooms (game bahira chhaina) */
+const oldShow=window.__showView;
+if(oldShow)window.__showView=v=>oldShow(v==="games"?"rooms":v);
+const ff=$("footFun");
+if(ff)ff.onclick=()=>{try{sessionStorage.setItem("whatsnep-guest","1")}catch(e){}
+  document.body.classList.remove("auth-mode");document.body.classList.add("app-mode","guest");
+  if(window.__showView)window.__showView("rooms");
+  if(window.__toast)window.__toast("🎮 Room join garnus — game chatroom bhitra chha!");};
+function myName(){try{return (typeof myDisplayName==="function")?myDisplayName():"Guest"}catch(e){return "Guest"}}
+async function postResult(text){
+  if(!room||!$("roomChat").classList.contains("show"))return;
+  const mn=$("modNote");if(mn&&mn.style.display==="block")return; /* muted: game result pani janchaian */
+  const now=Date.now();if(text===lastPost&&now-lastAt<4000)return;lastPost=text;lastAt=now;
+  const line="🎮 "+myName()+": "+text;
+  if(window.__addXP)window.__addXP(10,"room game");
+  const u=(typeof currentUser!=="undefined")?currentUser:null;
+  let db=null;try{db=firebase.firestore()}catch(e){}
+  if(u&&db){try{await db.collection("rooms").doc(room.id).collection("messages").add(
+    {text:line,name:myName(),uid:u.uid,peerId:(typeof normId==="function"?normId($("myId").value):""),role:window.__myRole||"member",kind:"game",ts:Date.now()});return}catch(e){}}
+  try{const k="whatsnep-room-"+room.id,local=JSON.parse(localStorage.getItem(k)||"[]");
+    local.push({text:line,name:myName(),me:true,kind:"game"});
+    localStorage.setItem(k,JSON.stringify(local.slice(-50)));}catch(e){}
+  const d=document.createElement("div");d.className="rmsg me game";
+  d.innerHTML="<small>"+esc(myName())+"</small>"+esc(line);
+  $("roomMsgs").appendChild(d);$("roomMsgs").scrollTop=1e9;
+}
+/* watch game result labels -> broadcast final result to room */
+[["diceMsg","🎲 Dice"],["lowMsg","🃏 Low Card"],["guessMsg","🔢 Number Guess"],["tttMsg","❌ Tic-Tac-Toe"],["quizQ","🧠 Quiz"]]
+.forEach(([id,label])=>{const el=$(id);if(!el)return;
+  new MutationObserver(()=>{const t=(el.textContent||"").trim();
+    if(/🎉|😅|🤝|🏁/.test(t))postResult(label+" — "+t);})
+  .observe(el,{childList:true,characterData:true,subtree:true});});
 })();
 </script>
 </body>
