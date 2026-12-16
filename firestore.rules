@@ -6,10 +6,14 @@ service cloud.firestore {
         && request.auth.token.email == 'manoj09shrestha@gmail.com';
     }
     function roleOf() {
-      return (request.auth != null
-        && exists(/databases/$(database)/documents/roles/$(request.auth.token.email)))
-        ? get(/databases/$(database)/documents/roles/$(request.auth.token.email)).data.role
-        : 'member';
+      // Role may be assigned by email (Admin Panel) or by uid (Promote
+      // operator from the members drawer — email stays hidden).
+      return request.auth == null ? 'member'
+        : exists(/databases/$(database)/documents/roles/$(request.auth.token.email))
+          ? get(/databases/$(database)/documents/roles/$(request.auth.token.email)).data.role
+          : exists(/databases/$(database)/documents/roles/$(request.auth.uid))
+            ? get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.role
+            : 'member';
     }
     function isStaff() {
       return isOwner() || roleOf() in ['admin', 'mod', 'dmod'];
@@ -64,7 +68,7 @@ service cloud.firestore {
       // 🔒 Email privacy: role doc IDs may be emails, so only Owner/Admin can
       // list them; a user can read only their own role doc.
       allow get: if request.auth != null
-        && (isAdmin() || rid == request.auth.token.email);
+        && (isAdmin() || rid == request.auth.token.email || rid == request.auth.uid);
       allow list: if isAdmin();
       allow write: if request.auth != null && request.auth.token.email == 'manoj09shrestha@gmail.com';
       allow create, update: if request.auth != null

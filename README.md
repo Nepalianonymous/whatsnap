@@ -14,6 +14,9 @@ Live: https://nepalianonymous.github.io/whatsnap/
 - Moderation: mute / kick / ban / unban, enforced in Firestore rules
 - Room commands: .help .quiz .dice .gift .level .coins .members .rules .joke .coinflip
 - Games inside the room: Dice, Low Card, Quiz, Number Guess, Tic-Tac-Toe
+- Screenshot-style UI: members drawer (Online count, colored names, Operator label, ⋮ menu), 9 numbered voice seats, Gift Coin tabs (Gift/Hot/Event/Exclusive) with quantity + Send
+- Operator menu: Promote/Remove operator, Mute, Kick out, Ban/Unban (bottom sheet, role-gated)
+- Admin Dashboard: user/online/room/staff stat cards, searchable user table (email hidden)
 - Voice seats, gifts + coins, Shop, Avatar builder
 - Friends by WhatsNep ID, requests, online/offline
 - Private chat, voice messages, voice/video calls (WebRTC/PeerJS)

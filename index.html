@@ -60,6 +60,48 @@ nav .in{display:flex;width:100%;max-width:760px}nav button{flex:1;background:non
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:#0b2a4d;border:1px solid var(--cyan);color:#fff;padding:11px 18px;border-radius:99px;z-index:99;display:none;max-width:92vw;text-align:center;font-size:14px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:60;display:grid;place-items:center;padding:18px}.modal .box{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:24px;width:100%;max-width:420px;text-align:center}
 video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{width:110px;position:absolute;right:12px;bottom:12px;border:2px solid var(--cyan)}.vidwrap{position:relative}
+/* screenshot style: members drawer / operator sheet / gift tabs / admin dashboard */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:70}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(88vw,380px);background:#f7f9fc;color:#17202b;z-index:71;box-shadow:-8px 0 30px rgba(0,0,0,.5);display:flex;flex-direction:column;animation:slidein .22s ease}
+@keyframes slidein{from{transform:translateX(100%)}to{transform:none}}
+.drawer .dhead{display:flex;align-items:center;gap:10px;padding:14px 16px;background:#fff;border-bottom:1px solid #e3e9f2}
+.drawer .dhead b{font-size:19px;color:#0b6fa4}.drawer .dhead .x{margin-left:auto;background:none;font-size:22px;color:#334155;padding:4px 8px}
+.onbadge{background:#1293c7;color:#fff;border-radius:99px;padding:2px 10px;font-weight:800;font-size:13px}
+.drawer .dsearch{margin:10px 14px 4px;padding:11px 13px;border-radius:10px;border:1px solid #d7e0ec;background:#fff;color:#17202b;width:calc(100% - 28px)}
+#memberList{overflow-y:auto;padding:6px 0 20px}
+.mrow{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #e8eef6;background:#fff}
+.mrow img{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#dbe7f5;flex:none}
+.mrow .grow{flex:1;min-width:0}.mrow .nm{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .sub{color:#7a8798;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .op{color:#8a97a8;font-size:13px;flex:none}.mrow .dots{background:none;font-size:20px;color:#334155;padding:6px 4px;flex:none}
+.sheetwrap{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:80;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:min(96vw,480px);margin-bottom:14px}
+.sheet .card2{background:#fff;color:#17202b;border-radius:18px;overflow:hidden;text-align:center}
+.sheet .card2 .who{padding:16px;font-weight:800;color:#7a8798;border-bottom:1px solid #edf1f7}
+.sheet .card2 button{display:block;width:100%;background:#fff;padding:17px;font-size:17px;color:#17202b;border-bottom:1px solid #edf1f7}
+.sheet .card2 button:last-child{border-bottom:0}.sheet .card2 button.danger{color:#e11d48}
+.sheet .cancel{width:100%;background:#fff;color:#7c3aed;font-weight:800;padding:17px;font-size:17px;border-radius:18px;margin-top:10px}
+.gtabs{display:flex;gap:4px;overflow-x:auto;margin:10px 0}
+.gtabs button{flex:none;background:transparent;color:var(--mut);padding:8px 13px;font-weight:800;border-bottom:3px solid transparent}
+.gtabs button.on{color:#ffb300;border-bottom-color:#ff7a00}
+.gift.sel{border-color:#ffb300;box-shadow:0 0 14px rgba(255,150,0,.45)}
+.qtyrow{display:flex;align-items:center;gap:10px;margin-top:12px}
+.qtyrow .qbtn{width:40px;height:40px;border-radius:50%;background:#16263f;color:#fff;font-size:19px;flex:none}
+.qtyrow .send{flex:1;background:linear-gradient(90deg,#ffb300,#ff5e00);color:#fff;font-weight:800;padding:12px;border-radius:99px}
+.seats{grid-template-columns:repeat(3,1fr)}
+.seat{background:radial-gradient(120px 70px at 50% 0%,rgba(255,150,0,.18),transparent),#14100d;border-color:#4a2c14;border-radius:16px;padding:10px 4px}
+.seat .throne{font-size:30px;display:block}.seat .snum{color:#ffb300;font-weight:800;font-size:12px}
+.seat img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #ff9a3c}
+.seat .snm{font-weight:800;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0}
+.stat{background:#0a1220;border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat .v{font-size:28px;font-weight:900}.stat .l{color:var(--mut);font-size:12px;margin-top:2px}
+.atable{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.atable th{text-align:left;color:var(--mut);padding:8px 6px;border-bottom:1px solid var(--line);font-size:11px;letter-spacing:.06em}
+.atable td{padding:9px 6px;border-bottom:1px solid #14233d;vertical-align:middle}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:800}
+.pill.on{background:#052e1b;color:#4ade80}.pill.off{background:#1e293b;color:#94a3b8}.pill.flag{background:#3b0a1e;color:#fb7185}
+@media(min-width:640px){.statgrid{grid-template-columns:repeat(4,1fr)}}
 </style></head><body>
 <section id="auth"><div class="box">
 <img class="logo" src="logo.png" alt="WhatsNep">
@@ -106,7 +148,9 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <div class="view hide" id="v-room">
 <div id="roomHead"><button class="btn g s" id="roomBack">‹</button><div style="flex:1"><b id="roomTitle">Room</b><br><span class="mut" id="roomSub"></span></div>
 <button class="btn g s" id="membersBtn">👥 Members</button></div>
-<div id="memberBox" class="card hide"></div>
+<div id="memberScrim" class="scrim hide"></div>
+<aside id="memberBox" class="drawer hide"><div class="dhead"><b>Online</b><span class="onbadge" id="memberCount">0</span><span class="mut" id="drawerRoom"></span><button class="x" id="memberClose">✕</button></div>
+<input class="dsearch" id="memberSearch" placeholder="🔍 Search member..."><div id="memberList"></div></aside>
 <div class="card"><b>🎙️ Voice Seats</b><div class="seats" id="seats" style="margin-top:10px"></div>
 <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn g s" id="seatJoin">Seat Join</button><button class="btn g s" id="seatLeave">Leave</button><button class="btn g s" id="micBtn">🎤 Mic On</button></div>
 <p class="mut" style="margin-top:6px">Seat = stage presence. Kura garna member lai 📞 call garnus.</p></div>
@@ -114,7 +158,8 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <div class="card"><b>🎮 Room Games</b> <span class="mut">— result room ma sabai le dekhchhan</span>
 <div class="chips"><button id="gDice">🎲 Dice</button><button id="gLow">🃏 Low Card</button><button id="gQuiz">🧠 Quiz</button><button id="gGuess">🔢 Number Guess</button><button id="gTtt">❌ Tic-Tac-Toe</button></div>
 <div id="gameOut" class="mut">Game chhannus 👆</div><div class="ttt hide" id="ttt"></div></div>
-<div class="card"><b>🎁 Send Gift in Room</b><div class="grid" id="roomGifts" style="margin-top:10px"></div></div>
+<div class="card"><b>🎁 Gift Coin</b><div class="gtabs" id="roomGiftTabs"></div><div class="grid" id="roomGifts"></div>
+<div class="qtyrow"><span class="mut">🪙 <b id="giftCoins">0</b></span><button class="qbtn" id="giftMinus">−</button><b id="giftQty">1</b><button class="qbtn" id="giftPlus">+</button><button class="send" id="giftSend">🎁 Send</button></div></div>
 <div class="composer"><input id="roomInput" placeholder="Message... (.help = commands)"><button id="roomSend">➤</button></div></div>
 
 <div class="view hide" id="v-friends"><h2>👥 Friends</h2>
@@ -134,7 +179,7 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <div class="composer"><button id="voiceMsgBtn" style="background:#16263f">🎙️</button><input id="chatInput" placeholder="Message..."><button id="chatSend">➤</button></div></div>
 
 <div class="view hide" id="v-shop"><h2>🛍️ Shop</h2><p class="mut">🪙 <b id="shopCoins">0</b> coins</p><div id="shopList"></div>
-<div class="card"><b>🎁 Gift Shop</b><div class="grid" id="shopGifts" style="margin-top:10px"></div></div></div>
+<div class="card"><b>🎁 Gift Shop</b><div class="gtabs" id="shopGiftTabs"></div><div class="grid" id="shopGifts"></div></div></div>
 
 <div class="view hide" id="v-profile">
 <div class="card" style="text-align:center"><img class="av" id="profAv" src="logo.png" style="width:92px;height:92px" alt="">
@@ -154,7 +199,10 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <button class="btn" id="avSave">Save as Profile Photo</button></div>
 <div class="card"><b>🔔 Notifications</b><div id="notifBox" style="margin-top:8px"></div>
 <button class="btn g s" id="notifClear">Clear all</button></div>
-<div class="card hide" id="adminCard"><b>👑 Admin Panel</b><div id="adminStats" class="mut" style="margin:8px 0"></div>
+<div class="card hide" id="adminCard"><b>🖥️ Admin Dashboard</b><p class="mut" style="margin-top:4px">Monitor users, rooms &amp; staff — email hidden 🔒</p>
+<div class="statgrid" id="adminStats"></div>
+<input class="inp" id="adminSearch" placeholder="🔍 Search user / ID...">
+<div style="overflow-x:auto"><table class="atable"><thead><tr><th>USER</th><th>LEVEL</th><th>STATUS</th><th>LAST SEEN</th></tr></thead><tbody id="adminUsers"></tbody></table></div>
 <div id="roleBox"><input class="inp" id="roleEmail" placeholder="User email or WhatsNep ID">
 <select class="inp" id="roleSel"><option value="admin">🔴 Admin</option><option value="mod">🔵 Mod</option><option value="dmod">🟢 D-Mod</option><option value="member">⚪ Member (remove)</option></select>
 <button class="btn" id="roleSet">Assign Role</button><div id="staffList" style="margin-top:10px"></div></div></div>
@@ -168,6 +216,8 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <button data-go="profile"><span>👤</span>Profile</button>
 </div></nav></section>
 
+<div id="opSheet" class="sheetwrap hide"><div class="sheet"><div class="card2"><div class="who" id="opWho">Member</div><div id="opBtns"></div></div>
+<button class="cancel" id="opCancel">Cancel</button></div></div>
 <div id="callModal" class="modal hide"><div class="box">
 <h2 id="callTitle">📞 Call</h2><p class="mut" id="callSub"></p>
 <div class="vidwrap"><video id="remoteVid" autoplay playsinline></video><video id="localVid" autoplay playsinline muted></video></div>
@@ -201,12 +251,14 @@ function addXp(n){const l=level();xp+=n;store.set("xp",xp);if(level()>l){addCoin
 function myWid(){if(customId)return"whatsnep-"+customId;if(user)return"whatsnep-"+user.uid.slice(0,10).toLowerCase();
  let g=store.get("guestId","");if(!g){g="whatsnep-g"+Math.random().toString(36).slice(2,8);store.set("guestId",g)}return g}
 function displayName(){return maskEmail(myNameS||(user&&user.displayName)||"WhatsNep user")}
+const NAME_COLORS=["#e11d48","#16a34a","#0d9488","#2563eb","#9333ea","#ea580c","#db2777","#0891b2","#65a30d","#b45309"];
+function nameColor(n){let h=0;const t=String(n||"");for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return NAME_COLORS[h%NAME_COLORS.length]}
 function badgeHtml(r){if(r==="owner")return'<span class="badge owner">👑 OWNER · CEO · MD</span>';if(r==="admin")return'<span class="badge admin">🔴 ADMIN</span>';if(r==="mod")return'<span class="badge mod">🔵 MOD</span>';if(r==="dmod")return'<span class="badge dmod">🟢 D-MOD</span>';return""}
 function renderMe(){const n=user&&user.email===OWNER_EMAIL?"djneshan":displayName();
  $("myName").textContent=n;$("profName").textContent=n;$("myBadge").innerHTML=badgeHtml(myRole);
  $("mySub").textContent="Lv."+level()+" · 🪙 "+coins+" · "+myWid();$("xpFill").style.width=Math.min(100,xp%100)+"%";
  const src=photo||(user&&user.photoURL)||"logo.png";$("myAv").src=src;$("profAv").src=src;
- $("profWid").textContent=myWid();$("myWid").textContent=myWid();$("shopCoins").textContent=coins;
+ $("profWid").textContent=myWid();$("myWid").textContent=myWid();$("shopCoins").textContent=coins;const gc=$("giftCoins");if(gc)gc.textContent=coins;
  $("profBadges").innerHTML=badgeHtml(myRole)+' <span class="badge">⭐ Lv.'+level()+'</span> <span class="badge">🪙 '+coins+'</span> <span class="badge">👑 VIP '+Math.min(10,level())+'</span>';
  $("homeHello").textContent="Namaste, "+n+" 🙏";$("myDot").className="dot"+(invisible?"":" on");
  $("adminCard").classList.toggle("hide",!["owner","admin","mod","dmod"].includes(myRole));
@@ -246,7 +298,9 @@ $("aForgot").onclick=async()=>{const em=$("aEmail").value.trim();if(!em)return $
 $("aGuest").onclick=()=>{guest=true;user=null;myRole="member";enterApp()};
 $("outBtn").onclick=async()=>{await setPresence(false);if(peer)peer.destroy();await auth.signOut().catch(()=>{});location.reload()};
 auth.onAuthStateChanged(async u=>{if(u){user=u;guest=false;myRole=u.email===OWNER_EMAIL?"owner":"member";
-  if(myRole!=="owner"){try{const r=await db.collection("roles").doc(u.email).get();if(r.exists)myRole=r.data().role||"member"}catch(e){}}
+  if(myRole!=="owner"){try{let r=await db.collection("roles").doc(u.email).get();
+   if(!r.exists)r=await db.collection("roles").doc(u.uid).get();
+   if(r.exists)myRole=r.data().role||"member"}catch(e){}}
   enterApp();setPresence(true);if(presenceTimer)clearInterval(presenceTimer);presenceTimer=setInterval(()=>setPresence(true),30000);watchRequests();
  }else if(!guest){$("auth").classList.remove("hide");$("app").classList.add("hide")}});
 function enterApp(){$("auth").classList.add("hide");$("app").classList.remove("hide");renderMe();initPeer();go("home");
@@ -289,38 +343,91 @@ async function joinRoom(id){room=id;go("room");$("roomTitle").textContent=roomNa
  addXp(5)}
 function leaveRoom(){unsub.forEach(u=>u());unsub=[];room=null;go("rooms")}
 $("roomBack").onclick=leaveRoom;
-$("membersBtn").onclick=()=>$("memberBox").classList.toggle("hide");
+function openMembers(){$("memberBox").classList.remove("hide");$("memberScrim").classList.remove("hide");$("drawerRoom").textContent=roomName(room||"")}
+function closeMembers(){$("memberBox").classList.add("hide");$("memberScrim").classList.add("hide")}
+$("membersBtn").onclick=openMembers;$("memberClose").onclick=closeMembers;$("memberScrim").onclick=closeMembers;
+$("memberSearch").oninput=()=>renderMembers(members);
 function renderMembers(ms){members=ms.filter(m=>Date.now()-(m.last||0)<120000);
  const staff=["owner","admin","mod","dmod"];
- members.sort((a,b)=>staff.indexOf(a.role)-staff.indexOf(b.role));
- $("memberBox").innerHTML="<b>👥 Online Members ("+members.length+")</b>"+members.map(m=>
-  '<div class="row"><img class="av sm" src="'+esc(m.photo||"logo.png")+'"><span class="grow"><b>'+esc(maskEmail(m.name))+"</b> "+badgeHtml(m.role)+'<br><span class="mut">'+esc(m.wid||"")+"</span></span>"+
-  (m.wid&&m.wid!==myWid()?'<button class="btn g s" data-pm="'+esc(m.wid)+'" data-nm="'+esc(maskEmail(m.name))+'">💬</button><button class="btn g s" data-call="'+esc(m.wid)+'">📞</button>':"")+
-  (staff.includes(myRole)&&m.uid&&(!user||m.uid!==user.uid)?'<button class="btn g s" data-mod="'+esc(m.uid)+'">🛡️</button>':"")+"</div>").join("");
- $("memberBox").querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>openChat(b.dataset.pm,b.dataset.nm));
- $("memberBox").querySelectorAll("[data-call]").forEach(b=>b.onclick=()=>startCall(b.dataset.call,false));
- $("memberBox").querySelectorAll("[data-mod]").forEach(b=>b.onclick=()=>modMenu(b.dataset.mod));
+ const rank=r=>{const i=staff.indexOf(r);return i<0?9:i};
+ members.sort((a,b)=>rank(a.role)-rank(b.role)||String(a.name).localeCompare(String(b.name)));
+ $("memberCount").textContent=members.length;
+ const q=($("memberSearch").value||"").toLowerCase();
+ const list=members.filter(m=>!q||String(m.name).toLowerCase().includes(q)||String(m.wid||"").toLowerCase().includes(q));
+ $("memberList").innerHTML=list.length?list.map(m=>{
+  const nm=maskEmail(m.name),isMe=(user&&m.uid===user.uid)||m.wid===myWid();
+  const label=m.role==="owner"?"👑 Owner":staff.includes(m.role)?"Operator":isMe?"(You)":"";
+  return '<div class="mrow"><img src="'+esc(m.photo||"logo.png")+'" alt=""><span class="grow"><div class="nm" style="color:'+nameColor(nm)+'">'+esc(nm)+(m.role==="owner"?" 👑":"")+'</div><div class="sub">'+esc(m.wid||"")+(isMe?" · you":"")+'</div></span>'+
+  (label?'<span class="op">'+label+"</span>":"")+
+  '<button class="dots" data-op="'+esc(m.uid||"")+'" data-wid="'+esc(m.wid||"")+'" data-nm="'+esc(nm)+'" data-role="'+esc(m.role||"member")+'">⋮</button></div>'}).join("")
+  :'<p style="padding:18px;color:#7a8798">No members online.</p>';
+ $("memberList").querySelectorAll("[data-op]").forEach(b=>b.onclick=()=>opMenu({uid:b.dataset.op,wid:b.dataset.wid,name:b.dataset.nm,role:b.dataset.role}));
  renderSeats()}
-async function modMenu(uid){if(!uid||!user)return;const act=prompt("Action: mute / kick / ban / unban");if(!act)return;
+function closeOp(){$("opSheet").classList.add("hide")}
+$("opCancel").onclick=closeOp;$("opSheet").onclick=e=>{if(e.target===$("opSheet"))closeOp()};
+function opMenu(m){const staff=["owner","admin","mod","dmod"],isMe=(user&&m.uid===user.uid)||m.wid===myWid();
+ $("opWho").textContent=m.name+(m.role==="owner"?" 👑":staff.includes(m.role)?" · Operator":"");
+ const btns=[];
+ if(!isMe&&m.wid){btns.push(["💬 Private Chat",()=>{closeOp();closeMembers();openChat(m.wid,m.name)}]);
+  btns.push(["📞 Voice Call",()=>{closeOp();startCall(m.wid,false)}]);
+  btns.push(["📹 Video Call",()=>{closeOp();startCall(m.wid,true)}])}
+ if(staff.includes(myRole)&&!isMe&&m.uid&&m.role!=="owner"){
+  if(["owner","admin"].includes(myRole)&&m.role!=="mod")btns.push(["Promote operator",async()=>{closeOp();
+   try{await db.collection("roles").doc(m.uid).set({role:"mod",by:myRole==="owner"?"djneshan":"staff",t:Date.now()});
+    postRoom("🛡️ "+m.name+" Operator (Mod) bhayo!","sys");toast("✅ "+m.name+" promoted to Operator");notify("🛡️ Promoted "+m.name)}
+   catch(e){toast("❌ Permission chhaina")}}]);
+  if(["owner","admin"].includes(myRole)&&staff.includes(m.role))btns.push(["Remove operator",async()=>{closeOp();
+   try{await db.collection("roles").doc(m.uid).delete();toast("✅ Operator removed")}catch(e){toast("❌ Permission chhaina")}}]);
+  btns.push(["Mute",()=>{closeOp();modAction(m.uid,"mute")}]);
+  btns.push(["Kick out",()=>{closeOp();modAction(m.uid,"kick")}]);
+  if(["owner","admin"].includes(myRole)){btns.push(["Ban",()=>{closeOp();modAction(m.uid,"ban")},"danger"]);
+   btns.push(["Unban",()=>{closeOp();modAction(m.uid,"unban")}])}
+ }
+ if(!isMe)btns.push(["🚩 Report",()=>{closeOp();notify("🚩 Reported "+m.name);toast("🚩 Report pathaiyo — staff le herchha")}]);
+ if(isMe)btns.push(["👤 My Profile",()=>{closeOp();closeMembers();go("profile")}]);
+ $("opBtns").innerHTML=btns.map((b,i)=>'<button data-i="'+i+'"'+(b[2]?' class="'+b[2]+'"':"")+">"+esc(b[0])+"</button>").join("");
+ $("opBtns").querySelectorAll("button").forEach(b=>b.onclick=()=>btns[+b.dataset.i][1]());
+ $("opSheet").classList.remove("hide")}
+async function modAction(uid,act){if(!uid||!user)return;
  if((act==="ban"||act==="unban")&&!["owner","admin"].includes(myRole))return toast("Ban Admin/Owner matra");
  try{await db.collection("rooms").doc(room).collection("mod").doc(uid).set({action:act==="unban"?"none":act,until:Date.now()+(act==="mute"?600000:60000),by:myRole});
   postRoom("🛡️ "+act.toUpperCase()+" action bhayo","sys");toast("✅ "+act)}catch(e){toast("❌ Permission chhaina")}}
+async function modMenu(uid){if(!uid||!user)return;const act=prompt("Action: mute / kick / ban / unban");if(!act)return;modAction(uid,act.trim().toLowerCase())}
 function msgHtml(m){const me=(user&&m.uid===user.uid)||m.wid===myWid();
  if(m.kind==="sys")return'<div class="msg sys">'+esc(maskEmail(m.text))+"</div>";
  if(m.kind==="game"||m.kind==="gift"||m.kind==="quiz")return'<div class="msg game">'+esc(maskEmail(m.text))+"</div>";
- return'<div class="msg'+(me?" me":"")+'">'+(me?"":'<div class="who">'+esc(maskEmail(m.name))+" "+badgeHtml(m.role)+"</div>")+esc(maskEmail(m.text))+'<div class="tm">'+new Date(m.t||Date.now()).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+"</div></div>"}
+ return'<div class="msg'+(me?" me":"")+'">'+(me?"":'<div class="who" style="color:'+nameColor(maskEmail(m.name))+'">'+esc(maskEmail(m.name))+" "+badgeHtml(m.role)+"</div>")+esc(maskEmail(m.text))+'<div class="tm">'+new Date(m.t||Date.now()).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+"</div></div>"}
 function renderMsgs(ms){$("msgs").innerHTML=ms.map(msgHtml).join("");window.scrollTo(0,document.body.scrollHeight)}
 function sysMsg(t){$("msgs").insertAdjacentHTML("beforeend",msgHtml({kind:"sys",text:t}))}
 async function postRoom(text,kind){kind=kind||"text";
  if(user&&room){try{await db.collection("rooms").doc(room).collection("messages").add({text:text,uid:user.uid,wid:myWid(),name:user.email===OWNER_EMAIL?"djneshan":displayName(),role:myRole,kind:kind,t:Date.now()});return}catch(e){toast("🔇 Muted/banned — message jadaina");return}}
  $("msgs").insertAdjacentHTML("beforeend",msgHtml({text:text,kind:kind,wid:myWid(),name:displayName(),role:myRole,t:Date.now()}));
  window.scrollTo(0,document.body.scrollHeight)}
-const GIFTS=[["🌹","Rose",10],["❤️","Love",20],["🇳🇵","Nepal",30],["🎂","Cake",50],["🏍️","Bike",150],["🚗","Car",200],["👑","Crown",500],["💎","Diamond",1000]];
-function giftGrid(el,cb){el.innerHTML=GIFTS.map((g,i)=>'<button class="gift" data-g="'+i+'"><span>'+g[0]+"</span>"+g[1]+"<br>🪙"+g[2]+"</button>").join("");
- el.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>cb(GIFTS[+b.dataset.g]))}
-giftGrid($("roomGifts"),g=>{if(coins<g[2])return toast("🪙 Coins pugena");addCoins(-g[2]);addXp(15);
- postRoom("🎁 "+displayName()+" le "+g[0]+" "+g[1]+" gift pathayo!","gift");notify("🎁 Gift sent "+g[1])});
-giftGrid($("shopGifts"),()=>toast("🎁 Gift room bhitra pathaunus — Rooms join garnus"));
+const GIFTS=[["🌹","Rose",10,"hot"],["❤️","Love",20,"hot"],["🇳🇵","Nepal",30,"hot"],["🎂","Cake",50,"hot"],
+["🪔","Tihar Diyo",40,"event"],["🎉","Dashain",60,"event"],["🌙","Eid Mubarak",60,"event"],["🎄","Christmas",60,"event"],
+["🏍️","Bike",150,"exclusive"],["🚗","Car",200,"exclusive"],["👑","Crown",500,"exclusive"],["💎","Diamond",1000,"exclusive"]];
+const GTABS=[["all","Gift"],["hot","Hot"],["event","Event"],["exclusive","Exclusive"]];
+let selGift=0,giftQty=1;
+function giftGrid(el,tabsEl,onPick){let tab="all";
+ function draw(){tabsEl.innerHTML=GTABS.map(t=>'<button data-t="'+t[0]+'"'+(t[0]===tab?' class="on"':"")+">"+t[1]+"</button>").join("");
+  tabsEl.querySelectorAll("button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});
+  const list=GIFTS.map((g,i)=>[g,i]).filter(x=>tab==="all"||x[0][3]===tab);
+  el.innerHTML=list.map(x=>'<button class="gift'+(x[1]===selGift?" sel":"")+'" data-g="'+x[1]+'"><span>'+x[0][0]+"</span>"+x[0][1]+"<br>🪙"+x[0][2]+"</button>").join("");
+  el.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{selGift=+b.dataset.g;draw();if(onPick)onPick(GIFTS[selGift])})}
+ draw();return draw}
+const drawRoomGifts=giftGrid($("roomGifts"),$("roomGiftTabs"));
+giftGrid($("shopGifts"),$("shopGiftTabs"),()=>toast("🎁 Gift room bhitra pathaunus — Rooms join garnus"));
+function drawQty(){$("giftQty").textContent=giftQty;$("giftSend").textContent="🎁 Send "+GIFTS[selGift][0]+" ×"+giftQty+" · 🪙"+(GIFTS[selGift][2]*giftQty)}
+$("giftMinus").onclick=()=>{giftQty=Math.max(1,giftQty-1);drawQty()};
+$("giftPlus").onclick=()=>{giftQty=Math.min(99,giftQty+1);drawQty()};
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#roomGifts"))drawQty()});
+$("giftSend").onclick=()=>{const g=GIFTS[selGift],total=g[2]*giftQty;
+ if(!room)return toast("Room join garnus pahila");
+ if(coins<total)return toast("🪙 Coins pugena — 🪙"+total+" chahinchha");
+ addCoins(-total);addXp(15);
+ postRoom("🎁 "+displayName()+" le "+g[0]+" "+g[1]+" ×"+giftQty+" gift pathayo! (🪙"+total+")","gift");
+ notify("🎁 Gift sent "+g[1]+" ×"+giftQty);toast("🎁 Gift pathaiyo!")};
+drawQty();
 const QUIZ=[["Nepal ko rajdhani kun ho?",["Pokhara","Kathmandu","Dharan"],1],["Sagarmatha ko uchai kati m?",["8848","7654","9123"],0],["Nepal ko jhanda kasto chha?",["Charkune","Dui trikon","Golakar"],1],["Buddha kaha janmeka hun?",["Kathmandu","Lumbini","Pokhara"],1],["1 dozen = kati?",["10","12","20"],1],["Pani ko formula?",["CO2","H2O","O2"],1]];
 const CMDS=[".help",".quiz",".dice",".gift",".level",".coins",".members",".rules",".joke",".coinflip"];
 $("cmdBar").innerHTML=CMDS.map(c=>'<button data-cmd="'+c+'">'+c+"</button>").join("");
@@ -335,7 +442,7 @@ function handleCmd(c){c=c.trim().toLowerCase();
   if(a>b)addCoins(10);return postRoom("🎲 "+displayName()+": "+a+" vs CPU: "+b+(a>b?" — 🎉 Jityo +10🪙":a<b?" — 😅 Haryo":" — 🤝 Draw"),"game")}
  if(c===".level")return postRoom("⭐ "+displayName()+" Lv."+level()+" · XP "+xp,"game");
  if(c===".coins")return sysMsg("🪙 Timro coins: "+coins);
- if(c===".members")return $("memberBox").classList.remove("hide");
+ if(c===".members")return openMembers();
  if(c===".gift")return toast("🎁 Tala gift chhannus");
  if(c===".rules")return sysMsg("📜 Rules: respect garnus, spam nagarnus, personal info nadeu.");
  if(c===".joke")return postRoom("😂 Teacher: Homework kina garena? Student: Sir, light gayo!","game");
@@ -349,8 +456,10 @@ function sendRoom(){const v=$("roomInput").value.trim();if(!v)return;$("roomInpu
   toast("❌ Milena, feri try garnus");return}
  postRoom(v);addXp(5)}
 let micStream=null;
-function renderSeats(){const names=members.slice(0,8);
- $("seats").innerHTML=Array.from({length:8},(_,i)=>'<div class="seat"><span class="mic">'+(names[i]?"🎙️":"🪑")+"</span>"+esc(names[i]?maskEmail(names[i].name):"Empty")+"</div>").join("")}
+function renderSeats(){const names=members.slice(0,9);
+ $("seats").innerHTML=Array.from({length:9},(_,i)=>{const m=names[i];
+  return '<div class="seat">'+(m?'<img src="'+esc(m.photo||"logo.png")+'" alt=""><div class="snm" style="color:'+nameColor(maskEmail(m.name))+'">'+esc(maskEmail(m.name))+'</div><div class="snum">🎙️ Seat '+(i+1)+"</div>"
+   :'<span class="throne">🪑</span><div class="snm" style="color:#93a7c4">Empty</div><div class="snum">Seat '+(i+1)+"</div>")+"</div>"}).join("")}
 $("seatJoin").onclick=()=>{postRoom("🎙️ "+displayName()+" seat ma basyo","sys");toast("🎙️ Seat joined")};
 $("seatLeave").onclick=()=>postRoom("🪑 "+displayName()+" seat chhodyo","sys");
 $("micBtn").onclick=async()=>{try{if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;$("micBtn").textContent="🎤 Mic On"}
@@ -494,13 +603,28 @@ $("pPassBtn").onclick=async()=>{if(!user)return toast("Login garnus");const p=$(
 $("pVerify").onclick=async()=>{if(!user)return toast("Login garnus");
  try{await user.sendEmailVerification();toast("✉️ Verify email pathaiyo")}catch(e){toast("❌ "+aErr(e))}};
 /* ADMIN */
+let adminUsersData=[];
+function drawAdminUsers(){const q=($("adminSearch").value||"").toLowerCase();
+ const rows=adminUsersData.filter(u=>!q||String(u.name).toLowerCase().includes(q)||String(u.wid||"").toLowerCase().includes(q));
+ $("adminUsers").innerHTML=rows.length?rows.slice(0,60).map(u=>{
+  const nm=maskEmail(u.name||"WhatsNep user"),on=u.online&&Date.now()-(u.last||0)<120000;
+  return "<tr><td><b style='color:"+nameColor(nm)+"'>"+esc(nm)+"</b><br><span class='mut'>"+esc(u.wid||"")+"</span></td>"+
+  "<td>⭐ Lv."+(u.level||1)+"</td><td><span class='pill "+(on?"on":"off")+"'>"+(on?"● Online":"○ Offline")+"</span></td>"+
+  "<td class='mut'>"+(u.last?new Date(u.last).toLocaleString([],{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}):"—")+"</td></tr>"}).join("")
+  :'<tr><td colspan="4" class="mut">No users found.</td></tr>'}
+$("adminSearch").oninput=drawAdminUsers;
 async function renderAdmin(){if(!["owner","admin","mod","dmod"].includes(myRole))return;
- try{const u=await db.collection("users").get();let on=0;u.forEach(d=>{if(d.data().online&&Date.now()-d.data().last<120000)on++});
-  $("adminStats").textContent="👥 Users: "+u.size+" · 🟢 Online: "+on+" · 💬 Rooms: "+ROOMS.length;
-  if(["owner","admin"].includes(myRole)){const r=await db.collection("roles").get();const rows=[];
-   r.forEach(d=>rows.push('<div class="row"><span class="grow"><b>'+esc(maskEmail(d.id))+"</b></span>"+badgeHtml(d.data().role)+"</div>"));
+ try{const u=await db.collection("users").get();let on=0;adminUsersData=[];
+  u.forEach(d=>{const x=d.data();adminUsersData.push(x);if(x.online&&Date.now()-x.last<120000)on++});
+  adminUsersData.sort((a,b)=>(b.last||0)-(a.last||0));
+  let staffN="—";
+  if(["owner","admin"].includes(myRole)){const r=await db.collection("roles").get();staffN=r.size;
+   const rows=[];r.forEach(d=>rows.push('<div class="row"><span class="grow"><b>'+esc(maskEmail(d.id))+"</b></span>"+badgeHtml(d.data().role)+"</div>"));
    $("staffList").innerHTML=rows.length?"<b>🛡️ Staff</b>"+rows.join(""):'<p class="mut">Staff chhaina.</p>'}
- }catch(e){$("adminStats").textContent="Stats load bhayena."}}
+  const stat=(v,l)=>'<div class="stat"><div class="v">'+v+'</div><div class="l">'+l+"</div></div>";
+  $("adminStats").innerHTML=stat(u.size,"👥 Total Users")+stat(on,"🟢 Online Now")+stat(ROOMS.length,"💬 Rooms")+stat(staffN,"🛡️ Staff Roles");
+  drawAdminUsers();
+ }catch(e){$("adminStats").innerHTML='<p class="mut">Stats load bhayena.</p>'}}
 $("roleSet").onclick=async()=>{const key=$("roleEmail").value.trim().toLowerCase(),role=$("roleSel").value;
  if(!key)return toast("Email/ID halnus");
  try{if(role==="member")await db.collection("roles").doc(key).delete();
