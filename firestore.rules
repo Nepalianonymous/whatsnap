@@ -37,9 +37,19 @@ service cloud.firestore {
         allow create: if request.auth != null && request.auth.uid == fid;
       }
     }
+    // Public rooms: staff (Admin/Mod/D-Mod/Owner) le matra add/delete garna
+    // milcha; naam/topic matra chha (email chhaina), guest le pani list herna milcha.
+    match /publicRooms/{roomId} {
+      allow read: if true;
+      allow create, update, delete: if isStaff();
+    }
     match /rooms/{roomId} {
       allow read: if request.auth != null;
-      allow create: if request.auth != null;
+      // Preset room first-join ma banchha; naya public room staff matra.
+      allow create: if request.auth != null
+        && (isStaff() || roomId in ['nepal','world','friendship','music','gaming',
+             'quiz-arena','dice-arena','fun','tech','love','students','abroad']);
+      allow update: if isStaff();
       match /messages/{mid} {
         allow read: if request.auth != null;
         allow create: if request.auth != null

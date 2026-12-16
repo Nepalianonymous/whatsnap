@@ -1,6 +1,6 @@
 // WhatsNep service worker — app-shell cache only.
 // Firebase / PeerJS / call traffic is cross-origin and never cached.
-const CACHE = 'whatsnep-v13';
+const CACHE = 'whatsnep-v14';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './logo.png',
   './icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png'];
 
@@ -29,5 +29,27 @@ self.addEventListener('fetch', e => {
       return r;
     }).catch(() => hit);
     return hit || net;
+  }));
+});
+
+// Chat/call notifications: tap garda app khulchha/focus huncha.
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || './';
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) { if ('focus' in c) return c.focus(); }
+    return clients.openWindow(url);
+  }));
+});
+// Future push backend (VAPID) ko lagi handler — ahile server push chhaina,
+// notification app khulla/background huda matra aauchha.
+self.addEventListener('push', e => {
+  let data = {};
+  try { data = e.data ? e.data.json() : {}; } catch (err) { data = { body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(data.title || 'WhatsNep 🇳🇵', {
+    body: data.body || 'Naya message/call aayo',
+    icon: 'icon-192.png', badge: 'icon-192.png',
+    tag: data.tag || 'whatsnep-push', vibrate: [200, 100, 200],
+    data: { url: data.url || './' }
   }));
 });

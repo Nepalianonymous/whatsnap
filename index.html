@@ -4,6 +4,9 @@
 <title>WhatsNep 🇳🇵 — Chat Together. Play Together.</title>
 <meta name="description" content="WhatsNep by DjNeshan — Mig33-style chatrooms, friends, games, gifts, voice and video calls. Powered by neshanrai.blogspot.com">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="logo.png"><meta name="theme-color" content="#050812">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="WhatsNep">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -56,7 +59,11 @@ nav .in{display:flex;width:100%;max-width:760px}nav button{flex:1;background:non
 .chips{display:flex;gap:7px;overflow-x:auto;padding:8px 0}.chips button{flex:none;background:#16263f;color:#bfe3ff;padding:7px 12px;border-radius:99px;font-size:12px;font-weight:700}
 .seats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.seat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 4px;text-align:center;font-size:11px;overflow:hidden}.seat .mic{font-size:24px;display:block}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.gift{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 4px;text-align:center;color:#fff;font-size:12px}.gift span{display:block;font-size:28px}
-.ttt{display:grid;grid-template-columns:repeat(3,64px);gap:7px;justify-content:center;margin:12px}.ttt button{height:64px;font-size:28px;background:#16263f;color:#fff;border-radius:12px}
+.cmdlist{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cmdlist button{background:#f4f8fc;border:1px solid #cfe0ee;color:#1c2733;border-radius:12px;padding:11px 9px;text-align:left;font-size:13px}
+.cmdlist button b{color:#0b6fa4;font-size:14px}
+.gameLock{background:#fff4e0;border:1px dashed #f0b429;border-radius:14px;padding:16px;text-align:center;margin-top:10px}
+select.inp option{color:#17202b}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:#0b2a4d;border:1px solid var(--cyan);color:#fff;padding:11px 18px;border-radius:99px;z-index:99;display:none;max-width:92vw;text-align:center;font-size:14px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:60;display:grid;place-items:center;padding:18px}.modal .box{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:24px;width:100%;max-width:420px;text-align:center}
 video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{width:110px;position:absolute;right:12px;bottom:12px;border:2px solid var(--cyan)}.vidwrap{position:relative}
@@ -141,6 +148,9 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 .migSec .gtabs button{color:#7a8fa5}.migSec .gtabs button.on{color:#ff7a00;border-bottom-color:#ff7a00}
 .migSec .qtyrow .qbtn{background:#e8f3fb;color:#0b6fa4}
 .migSec .chips{padding:8px 0}
+#bellBtn{position:relative}#bellBadge{position:absolute;top:-6px;right:-6px;background:#e11d48;color:#fff;border-radius:99px;font-size:10px;font-weight:900;padding:1px 6px}
+.installSteps{text-align:left;line-height:1.75;font-size:14px;margin:10px 0}
+.installSteps b{color:#00e5ff}.platRow{display:flex;gap:8px;margin:10px 0}.platRow button{flex:1}
 
 </style></head><body>
 <section id="auth"><div class="box">
@@ -160,7 +170,7 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 
 <section id="app" class="hide">
 <div class="top"><img src="logo.png" alt=""><b>Whats<span class="grad">Nep</span></b><span class="sp"></span>
-<button id="installBtn" class="hide">📲 Install</button><button id="bellBtn">🔔</button><button id="outBtn">⏻</button></div>
+<button id="installBtn">📲 Install</button><button id="bellBtn">🔔<span id="bellBadge" class="hide">0</span></button><button id="outBtn">⏻</button></div>
 <div class="pbar"><img class="av" id="myAv" src="logo.png" alt="">
 <div style="flex:1;min-width:0"><b id="myName">Guest</b> <span id="myBadge"></span><br>
 <span class="mut" id="mySub">Lv.1</span><div class="lvlbar"><i id="xpFill" style="width:5%"></i></div></div>
@@ -171,19 +181,30 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <button class="tile" data-go="rooms"><span>💬</span>Rooms</button>
 <button class="tile" data-go="friends"><span>👥</span>Friends</button>
 <button class="tile" data-go="shop"><span>🛍️</span>Shop</button>
-<button class="tile" id="tileGames"><span>🎮</span>Room Games</button>
+<button class="tile" id="tileGames"><span>🎮</span>Gaming Room</button>
 <button class="tile" data-go="profile"><span>🧑‍🎨</span>Avatar</button>
 <button class="tile" id="tileRandom"><span>🎲</span>Random</button>
 <button class="tile" id="tileDaily"><span>🎁</span>Daily +50</button>
 <button class="tile" data-go="profile"><span>👑</span>VIP</button></div>
-<div class="card">📣 <b>Announcement</b><p class="mut" style="margin-top:6px">Welcome to WhatsNep 🇳🇵 Room join garera chat, game, gift sabai room bhitrai!</p></div>
+<div class="card">📣 <b>Announcement</b><p class="mut" style="margin-top:6px">Welcome to WhatsNep 🇳🇵 Mig33 text games 🎮 Gaming room ma matra — .quiz .dice .lowcard type garera khelne!</p></div>
+<div class="card" id="installCard"><b>📲 WhatsNep App Install Garnus</b>
+<p class="mut" id="installStatus" style="margin:6px 0">Android / iPhone home screen ma app jasari chalaunus — chat ra call notification pani aauchha 🔔</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn o s" id="installHome">📲 Install App</button>
+<button class="btn g s" id="notifHome">🔔 Notification On</button>
+<button class="btn g s" id="installDismiss">Pachi</button></div></div>
 <h2>⭐ Popular Rooms</h2><div id="homeRooms"></div>
 <h2>🕐 Recent Rooms</h2><div id="recentRooms"><p class="mut">No recent rooms yet.</p></div></div>
 
 <div class="view hide" id="v-rooms"><h2>💬 Chatrooms</h2>
 <input class="inp" id="roomSearch" placeholder="🔍 Search room...">
 <div class="chips" id="roomCats"></div><div id="roomList"></div>
-<div class="card"><b>➕ Create Room</b><input class="inp" id="newRoom" placeholder="Room name"><button class="btn s" id="createRoom">Create &amp; Join</button></div></div>
+<div class="card" id="createRoomCard"><b>➕ Public Room Add</b>
+<p class="mut" id="createRoomNote" style="margin-top:6px">Public room Admin / Mod / Owner le matra add garna milcha 🛡️</p>
+<div id="createRoomForm" class="hide">
+<input class="inp" id="newRoom" placeholder="Room name (e.g. 🎮 Dice Arena)">
+<select class="inp" id="newRoomCat"><option value="Fun">😂 Fun</option><option value="Games">🎮 Games — text games chalne gaming room</option><option value="Nepal">🇳🇵 Nepal</option><option value="World">🌍 World</option><option value="Music">🎵 Music</option><option value="Tech">💻 Tech</option></select>
+<input class="inp" id="newRoomDesc" placeholder="Room topic / description (optional)">
+<button class="btn s" id="createRoom">➕ Public Room Add &amp; Join</button></div></div></div>
 
 <div class="view hide" id="v-room"><div class="mig">
 <div class="migTabs" id="migTabs">
@@ -202,9 +223,28 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <div class="migPanel on" id="mp-chat"><div class="chips" id="cmdBar"></div><div id="msgs"></div>
 <div class="emojiBar hide" id="emojiBar"></div>
 <div class="migComposer"><button id="emojiBtn" title="Emoji">😊</button><input id="roomInput" placeholder="Type message... (.help)"><button id="roomSend" title="Send">➤</button></div></div>
-<div class="migPanel" id="mp-games"><div class="migSec"><b>🎮 Room Games</b> <span class="mut">— result chat ma sabai le dekhchhan</span>
-<div class="chips"><button id="gDice">🎲 Dice</button><button id="gLow">🃏 Low Card</button><button id="gQuiz">🧠 Quiz</button><button id="gGuess">🔢 Number Guess</button><button id="gTtt">❌ Tic-Tac-Toe</button></div>
-<div id="gameOut" class="mut">Game chhannus 👆</div><div class="ttt hide" id="ttt"></div></div></div>
+<div class="migPanel" id="mp-games"><div class="migSec"><b>🎮 Mig33 Text Games</b> <span class="mut">— chat ma type garera khelne, result sabai le dekhchhan</span>
+<div id="gameLock" class="gameLock hide">🔒 <b>Games gaming room ma matra!</b><p class="mut" style="margin:8px 0">Yo room ma chat / gift / seats matra chha. Text game khelna Gaming room join garnus.</p>
+<button class="btn o s" id="joinGaming">🎮 Gaming Room Join</button></div>
+<div id="gameList">
+<div class="cmdlist">
+<button data-tgame=".quiz"><b>.quiz</b><br>🧠 Quiz — A/B/C type</button>
+<button data-tgame=".dice"><b>.dice 20</b><br>🎲 Dice vs CPU (bet)</button>
+<button data-tgame=".lowcard"><b>.lowcard 20</b><br>🃏 Sano card jitchha</button>
+<button data-tgame=".highcard"><b>.highcard 20</b><br>🃏 Thulo card jitchha</button>
+<button data-tgame=".guess"><b>.guess</b><br>🔢 1-100 number guess</button>
+<button data-tgame=".word"><b>.word</b><br>🔤 Word scramble</button>
+<button data-tgame=".math"><b>.math</b><br>➗ Math race</button>
+<button data-tgame=".hangman"><b>.hangman</b><br>🪢 Letter guess</button>
+<button data-tgame=".rps rock"><b>.rps rock</b><br>✊ Rock Paper Scissors</button>
+<button data-tgame=".coin head"><b>.coin head 20</b><br>🪙 Coinflip bet</button>
+<button data-tgame=".cricket"><b>.cricket 20</b><br>🏏 6 ball chase</button>
+<button data-tgame=".ludo"><b>.ludo 20</b><br>🎲 Race to 30 — roll type</button>
+<button data-tgame=".ttt"><b>.ttt 20</b><br>❌ Tic-Tac-Toe text board</button>
+<button data-tgame=".games"><b>.games</b><br>📜 Sabai game list</button>
+</div>
+<p class="mut" style="margin-top:10px">Bet optional: <b>.dice 20</b> = 20🪙 bet, jite dobbar. Quiz/Guess/Word/Math ma room ka sabai le answer type garna milcha — pahila milाउने jitchha 🏆 Game rokna <b>.stopgame</b></p>
+</div></div></div>
 <div class="migPanel" id="mp-gifts"><div class="migSec"><b>🎁 Gift Coin</b><div class="gtabs" id="roomGiftTabs"></div><div class="grid" id="roomGifts"></div>
 <div class="qtyrow"><span class="mut">🪙 <b id="giftCoins">0</b></span><button class="qbtn" id="giftMinus">−</button><b id="giftQty">1</b><button class="qbtn" id="giftPlus">+</button><button class="send" id="giftSend">🎁 Send</button></div></div></div>
 <div class="migPanel" id="mp-seats"><div class="migSec"><b>🎙️ Voice Seats</b><div class="seats" id="seats" style="margin-top:10px"></div>
@@ -247,7 +287,14 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <div class="card"><b>🧑‍🎨 Avatar Builder</b><div id="avPick" style="margin:10px 0"></div>
 <div style="font-size:64px;text-align:center" id="avPrev">😀</div>
 <button class="btn" id="avSave">Save as Profile Photo</button></div>
-<div class="card"><b>🔔 Notifications</b><div id="notifBox" style="margin-top:8px"></div>
+<div class="card"><b>🔔 Notifications — Chat / Call</b>
+<p class="mut" id="notifStatus" style="margin:6px 0">Notification status her dai...</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+<button class="btn s" id="notifEnable">🔔 Notification On Garnus</button>
+<button class="btn g s" id="notifTest">Test Notification</button>
+<button class="btn g s" id="installProfile">📲 Install App</button></div>
+<p class="mut">💬 Private chat, 📞 incoming/missed call, 👥 friend request ra room ma @mention auda notification aauchha. App purna banda bhaye push audaina — app background ma khulla rakhnus.</p>
+<div id="notifBox" style="margin-top:8px"></div>
 <button class="btn g s" id="notifClear">Clear all</button></div>
 <div class="card hide" id="adminCard"><b>🖥️ Admin Dashboard</b><p class="mut" style="margin-top:4px">Monitor users, rooms &amp; staff — email hidden 🔒</p>
 <div class="statgrid" id="adminStats"></div>
@@ -268,8 +315,15 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 
 <div id="opSheet" class="sheetwrap hide"><div class="sheet"><div class="card2"><div class="who" id="opWho">Member</div><div id="opBtns"></div></div>
 <button class="cancel" id="opCancel">Cancel</button></div></div>
+<div id="installModal" class="modal hide"><div class="box">
+<h2>📲 WhatsNep Install</h2><p class="mut" id="installModalSub">Home screen ma app jasari thapnus</p>
+<div class="platRow"><button class="btn g" id="platAndroid">🤖 Android</button><button class="btn g" id="platIos">🍎 iPhone</button></div>
+<div class="installSteps" id="installSteps"></div>
+<button class="btn o" id="installNow">📲 Install Garnus</button>
+<button class="btn g" id="installClose" style="margin-top:8px">Close</button>
+</div></div>
 <div id="callModal" class="modal hide"><div class="box">
-<h2 id="callTitle">📞 Call</h2><p class="mut" id="callSub"></p>
+<h2 id="callTitle">📞 Call</h2><p class="mut" id="callSub"></p><p class="mut" id="callStatus" style="color:#00e5ff;font-weight:700;margin:4px 0"></p>
 <div class="vidwrap"><video id="remoteVid" autoplay playsinline></video><video id="localVid" autoplay playsinline muted></video></div>
 <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" id="callAccept">✅ Accept</button><button class="btn o" id="callEnd">📴 End</button></div>
 <div style="display:flex;gap:8px;margin-top:8px"><button class="btn g" id="callMute">🔇 Mute</button><button class="btn g" id="callCam">📷 Camera</button></div>
@@ -293,7 +347,7 @@ const firebaseConfig={
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore();
 let user=null,guest=false,myRole="member",invisible=false,peer=null,conn=null,callObj=null,localStream=null;
-let room=null,unsub=[],quiz=null,chatPeer=null,chatName="",rec=null,recChunks=[],members=[],presenceTimer=null;
+let room=null,unsub=[],quiz=null,chatPeer=null,chatName="",rec=null,recChunks=[],members=[],presenceTimer=null,currentView="home";
 let coins=store.get("coins",100),xp=store.get("xp",0),photo=store.get("photo",""),myNameS=store.get("name",""),customId=store.get("customId","");
 const level=()=>Math.floor(Math.sqrt(xp/100))+1;
 function addCoins(n){coins=Math.max(0,coins+n);store.set("coins",coins);renderMe()}
@@ -312,8 +366,8 @@ function renderMe(){const n=user&&user.email===OWNER_EMAIL?"djneshan":displayNam
  $("profBadges").innerHTML=badgeHtml(myRole)+' <span class="badge">⭐ Lv.'+level()+'</span> <span class="badge">🪙 '+coins+'</span> <span class="badge">👑 VIP '+Math.min(10,level())+'</span>';
  $("homeHello").textContent="Namaste, "+n+" 🙏";$("myDot").className="dot"+(invisible?"":" on");
  $("adminCard").classList.toggle("hide",!["owner","admin","mod","dmod"].includes(myRole));
- $("roleBox").classList.toggle("hide",!["owner","admin"].includes(myRole))}
-function go(v){document.querySelectorAll(".view").forEach(x=>x.classList.add("hide"));$("v-"+v).classList.remove("hide");
+ $("roleBox").classList.toggle("hide",!["owner","admin"].includes(myRole));renderCreateRoom()}
+function go(v){currentView=v;document.querySelectorAll(".view").forEach(x=>x.classList.add("hide"));$("v-"+v).classList.remove("hide");
  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===v));window.scrollTo(0,0);
  if(v==="rooms"||v==="home")renderRooms();if(v==="friends")renderFriends();if(v==="shop")renderShop();
  if(v==="profile"){renderMe();renderNotifs();renderAdmin()}}
@@ -326,15 +380,49 @@ document.querySelectorAll("#migTabs button").forEach(b=>b.onclick=()=>{
 $("emojiBar").innerHTML=["😀","😂","😍","😘","😎","😭","😡","👍","👏","🙏","❤️","🔥","🎉","🇳🇵","🌹","🎂"].map(e=>'<button data-emo="'+e+'">'+e+"</button>").join("");
 $("emojiBar").querySelectorAll("[data-emo]").forEach(b=>b.onclick=()=>{$("roomInput").value+=b.dataset.emo;$("roomInput").focus()});
 $("emojiBtn").onclick=()=>$("emojiBar").classList.toggle("hide");
-$("tileGames").onclick=()=>{go("rooms");toast("🎮 Room join garnus — game room bhitrai chha")};
+$("tileGames").onclick=()=>joinRoom("gaming");
 $("tileRandom").onclick=()=>go("friends");
 $("tileDaily").onclick=()=>{const d=new Date().toDateString();if(store.get("daily","")===d)return toast("🎁 Aaja ko reward liyisaknu bhayo");
  store.set("daily",d);addCoins(50);addXp(20);notify("🎁 Daily reward +50 coins");toast("🎁 +50 coins!")};
-function notify(m){const n=store.get("notifs",[]);n.unshift({m:m,t:Date.now()});store.set("notifs",n.slice(0,40));
- if(document.hidden&&window.Notification&&Notification.permission==="granted")new Notification("WhatsNep",{body:m})}
-function renderNotifs(){const n=store.get("notifs",[]);$("notifBox").innerHTML=n.length?n.map(x=>'<p class="mut" style="padding:5px 0">'+esc(x.m)+"</p>").join(""):'<p class="mut">No notifications.</p>'}
-$("bellBtn").onclick=()=>{go("profile");if(window.Notification&&Notification.permission==="default")Notification.requestPermission()};
-$("notifClear").onclick=()=>{store.set("notifs",[]);renderNotifs()};
+let notifUnread=store.get("notifUnread",0);
+function renderBell(){const b=$("bellBadge");if(b){b.textContent=notifUnread>9?"9+":notifUnread;
+  b.classList.toggle("hide",!notifUnread)}
+ if(navigator.setAppBadge){if(notifUnread)navigator.setAppBadge(notifUnread).catch(()=>{});
+  else if(navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{})}}
+async function showSysNotif(title,body,tag){
+ if(!window.Notification||Notification.permission!=="granted")return;
+ const opts={body:body,icon:"icon-192.png",badge:"icon-192.png",tag:tag||"whatsnep",
+  vibrate:[200,100,200],data:{url:location.href}};
+ try{if("serviceWorker" in navigator){const reg=await navigator.serviceWorker.ready;
+   await reg.showNotification(title,opts);return}}catch(e){}
+ try{const n=new Notification(title,opts);n.onclick=()=>{window.focus();n.close()}}catch(e){}}
+function notify(m,opts){opts=opts||{};
+ const n=store.get("notifs",[]);n.unshift({m:m,t:Date.now()});store.set("notifs",n.slice(0,40));
+ if(!opts.quiet){notifUnread++;store.set("notifUnread",notifUnread);renderBell()}
+ if(opts.force||document.hidden)showSysNotif(opts.title||"WhatsNep 🇳🇵",m,opts.tag);
+ renderNotifs();renderNotifStatus()}
+function renderNotifs(){const el=$("notifBox");if(!el)return;const n=store.get("notifs",[]);
+ el.innerHTML=n.length?n.map(x=>'<p class="mut" style="padding:5px 0">'+esc(x.m)+
+  ' <span style="opacity:.6">'+new Date(x.t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+"</span></p>").join("")
+  :'<p class="mut">No notifications.</p>'}
+function renderNotifStatus(){const el=$("notifStatus");if(!el)return;
+ if(!window.Notification)el.textContent="⚠️ Yo browser ma notification chhaina — Android Chrome / installed iPhone app (iOS 16.4+) ma chha.";
+ else if(Notification.permission==="granted")el.textContent="✅ Notification ON chha — chat/call auda aauchha 🔔";
+ else if(Notification.permission==="denied")el.textContent="❌ Notification block chha — browser/site settings bata Allow garnus.";
+ else el.textContent="🔔 Notification off chha — tala ko button bata On garnus."}
+async function enableNotifs(){if(!window.Notification)
+  return toast("⚠️ Notification yo browser ma chhaina — app install garera try garnus");
+ try{const r=await Notification.requestPermission();renderNotifStatus();
+  if(r==="granted"){toast("✅ Notification ON bhayo 🔔");
+   notify("🔔 WhatsNep notification on bhayo — chat/call auda yaha aauchha",{force:true,tag:"welcome"})}
+  else toast("❌ Notification allow bhayena — settings bata Allow garnus")}catch(e){toast("❌ Notification on bhayena")}}
+$("bellBtn").onclick=()=>{notifUnread=0;store.set("notifUnread",0);renderBell();go("profile");renderNotifStatus()};
+$("notifClear").onclick=()=>{store.set("notifs",[]);notifUnread=0;store.set("notifUnread",0);renderBell();renderNotifs()};
+$("notifEnable").onclick=enableNotifs;$("notifHome").onclick=enableNotifs;
+$("notifTest").onclick=async()=>{if(window.Notification&&Notification.permission!=="granted")await enableNotifs();
+ notify("🔔 Test notification — WhatsNep chat/call alert yesto aauchha",{force:true,tag:"test"});
+ toast("🔔 Test pathaiyo")};
+renderBell();renderNotifStatus();
 /* AUTH */
 let mode="login";
 function setMode(m){mode=m;$("tabLogin").classList.toggle("on",m==="login");$("tabSignup").classList.toggle("on",m==="signup");
@@ -362,31 +450,75 @@ auth.onAuthStateChanged(async u=>{if(u){user=u;guest=false;myRole=u.email===OWNE
   enterApp();setPresence(true);if(presenceTimer)clearInterval(presenceTimer);presenceTimer=setInterval(()=>setPresence(true),30000);watchRequests();
  }else if(!guest){$("auth").classList.remove("hide");$("app").classList.add("hide")}});
 function enterApp(){$("auth").classList.add("hide");$("app").classList.remove("hide");renderMe();initPeer();go("home");
+ renderInstallStatus();renderNotifStatus();
+ const startGo=new URLSearchParams(location.search).get("go");
+ if(startGo==="gaming")joinRoom("gaming");
+ else if(["rooms","friends","profile"].includes(startGo))go(startGo);
  const d=new Date().toDateString();if(store.get("loginDay","")!==d){store.set("loginDay",d);addXp(25)}}
 async function setPresence(on){if(!user)return;try{await db.collection("users").doc(user.uid).set(
  {name:user.email===OWNER_EMAIL?"djneshan":displayName(),wid:myWid(),photo:photo||user.photoURL||"",status:store.get("status",""),bio:store.get("bio",""),country:store.get("country",""),level:level(),online:!!on&&!invisible,last:Date.now()},{merge:true})}catch(e){}}
 /* ROOMS */
-const ROOMS=[["nepal","🇳🇵 Nepal Chat","Nepal","#dc2626","🇳🇵"],["world","🌍 Worldwide","World","#0284c7","🌍"],["friendship","🤝 Friendship","Fun","#db2777","🤝"],["music","🎵 Music Lovers","Music","#7c3aed","🎵"],["gaming","🎮 Gaming","Games","#ea580c","🎮"],["fun","😂 Entertainment","Fun","#ca8a04","😂"],["tech","💻 Technology","Tech","#0891b2","💻"],["love","❤️ Love","Fun","#e11d48","❤️"],["students","📚 Students","Nepal","#16a34a","📚"],["abroad","✈️ Abroad Nepali","World","#2563eb","✈️"]];
+const ROOMS=[["nepal","🇳🇵 Nepal Chat","Nepal","#dc2626","🇳🇵"],["world","🌍 Worldwide","World","#0284c7","🌍"],["friendship","🤝 Friendship","Fun","#db2777","🤝"],["music","🎵 Music Lovers","Music","#7c3aed","🎵"],["gaming","🎮 Gaming Room","Games","#ea580c","🎮"],["quiz-arena","🧠 Quiz Arena","Games","#9333ea","🧠"],["dice-arena","🎲 Dice & Cards","Games","#b45309","🎲"],["fun","😂 Entertainment","Fun","#ca8a04","😂"],["tech","💻 Technology","Tech","#0891b2","💻"],["love","❤️ Love","Fun","#e11d48","❤️"],["students","📚 Students","Nepal","#16a34a","📚"],["abroad","✈️ Abroad Nepali","World","#2563eb","✈️"]];
+let customRooms=store.get("publicRooms",[]),publicRoomsAt=0;
+function allRooms(){const ids=new Set(ROOMS.map(r=>r[0]));
+ return ROOMS.concat(customRooms.filter(r=>r&&r[0]&&!ids.has(r[0])))}
+function roomMeta(id){return allRooms().find(r=>r[0]===id)||null}
+function isGamingRoom(id){const r=roomMeta(id);return !!r&&(r[2]==="Games"||r[5]===true)}
+function isStaffRole(){return["owner","admin","mod","dmod"].includes(myRole)}
+function renderCreateRoom(){const f=$("createRoomForm"),n=$("createRoomNote");if(!f||!n)return;
+ const staff=isStaffRole()&&!!user;
+ f.classList.toggle("hide",!staff);
+ n.textContent=staff?"🛡️ Staff bhayeko le public room add garna milcha — sabai user le dekhchhan. Games category = text games chalne gaming room 🎮"
+  :"Public room Admin / Mod / Owner le matra add garna milcha 🛡️ (login + staff role chahinchha)"}
+async function loadPublicRooms(force){if(!force&&Date.now()-publicRoomsAt<15000)return;publicRoomsAt=Date.now();
+ try{const snap=await db.collection("publicRooms").orderBy("t","desc").limit(60).get();const list=[];
+  snap.forEach(d=>{const x=d.data();list.push([d.id,x.name||d.id,x.cat||"Fun",x.color||"#805cff",x.icon||"💬",x.cat==="Games",x.desc||"",x.byName||""])});
+  customRooms=list;store.set("publicRooms",list)}catch(e){}}
 let roomCat="All";
 $("roomCats").innerHTML=["All","Nepal","World","Fun","Music","Games","Tech"].map(c=>'<button data-c="'+c+'">'+c+"</button>").join("");
 $("roomCats").querySelectorAll("button").forEach(b=>b.onclick=()=>{roomCat=b.dataset.c;renderRooms()});
 $("roomSearch").oninput=renderRooms;
 async function roomCount(id){if(!user)return"·";try{const s=await db.collection("rooms").doc(id).collection("members").where("last",">",Date.now()-90000).get();return s.size}catch(e){return"·"}}
-async function renderRooms(){const q=($("roomSearch").value||"").toLowerCase();
- const list=ROOMS.filter(r=>(roomCat==="All"||r[2]===roomCat)&&r[1].toLowerCase().includes(q));
- const html=await Promise.all(list.map(async r=>'<button class="row" data-room="'+r[0]+'"><span class="ic" style="background:'+r[3]+'">'+r[4]+'</span><span class="grow"><b>'+esc(r[1])+'</b><span class="mut">'+r[2]+'</span></span><span class="cnt">('+await roomCount(r[0])+"/80) ›</span></button>"));
- $("roomList").innerHTML='<p class="mut" style="margin:8px 0">⭐ OFFICIAL / 🎮 PLAY GAMES — game room bhitrai</p>'+html.join("");
+async function renderRooms(){await loadPublicRooms();renderCreateRoom();
+ const q=($("roomSearch").value||"").toLowerCase();
+ const list=allRooms().filter(r=>(roomCat==="All"||r[2]===roomCat)&&r[1].toLowerCase().includes(q));
+ const html=await Promise.all(list.map(async r=>{const custom=!ROOMS.find(x=>x[0]===r[0]);
+  return '<div class="row" style="padding:0;overflow:hidden"><button data-room="'+r[0]+'" style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;background:none;color:#fff;text-align:left;padding:12px"><span class="ic" style="background:'+r[3]+'">'+r[4]+'</span><span class="grow"><b>'+esc(r[1])+'</b><span class="mut">'+r[2]+(r[2]==="Games"?" · 🎮 text games":"")+(custom?" · 🌐 public":"")+(r[6]?" · "+esc(r[6]):"")+'</span></span><span class="cnt">('+await roomCount(r[0])+"/80) ›</span></button>"
+  +(custom&&isStaffRole()&&user?'<button data-delroom="'+r[0]+'" title="Delete public room" style="background:none;color:#fb7185;font-size:18px;padding:12px">🗑️</button>':"")+"</div>"}));
+ $("roomList").innerHTML='<p class="mut" style="margin:8px 0">⭐ OFFICIAL rooms · 🎮 Games category = text games chalne gaming room matra</p>'+html.join("");
+ document.querySelectorAll("[data-delroom]").forEach(b=>b.onclick=async e=>{e.stopPropagation();
+  if(!confirm("Yo public room delete garne?"))return;
+  try{await db.collection("publicRooms").doc(b.dataset.delroom).delete();
+   customRooms=customRooms.filter(r=>r[0]!==b.dataset.delroom);store.set("publicRooms",customRooms);
+   toast("🗑️ Public room deleted");renderRooms()}catch(err){toast("❌ Permission chhaina")}});
  $("homeRooms").innerHTML=html.slice(0,4).join("");
  const rec=store.get("recentRooms",[]);
- $("recentRooms").innerHTML=rec.length?rec.map(id=>{const r=ROOMS.find(x=>x[0]===id);return r?'<button class="row" data-room="'+id+'"><span class="ic" style="background:'+r[3]+'">'+r[4]+'</span><span class="grow"><b>'+esc(r[1])+'</b></span><span class="cnt">›</span></button>':""}).join(""):'<p class="mut">No recent rooms yet.</p>';
+ $("recentRooms").innerHTML=rec.length?rec.map(id=>{const r=roomMeta(id);return r?'<button class="row" data-room="'+id+'"><span class="ic" style="background:'+r[3]+'">'+r[4]+'</span><span class="grow"><b>'+esc(r[1])+'</b></span><span class="cnt">›</span></button>':""}).join(""):'<p class="mut">No recent rooms yet.</p>';
  document.querySelectorAll("[data-room]").forEach(b=>b.onclick=()=>joinRoom(b.dataset.room))}
-$("createRoom").onclick=()=>{const n=$("newRoom").value.trim();if(!n)return toast("Room name halnus");
- const id="room-"+n.toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,30);
- if(!ROOMS.find(r=>r[0]===id))ROOMS.push([id,"💬 "+n,"Fun","#805cff","💬"]);joinRoom(id)};
-function roomName(id){const r=ROOMS.find(x=>x[0]===id);return r?r[1]:id}
+$("createRoom").onclick=async()=>{
+ if(!user||!isStaffRole())return toast("🛡️ Public room Admin/Mod/Owner le matra add garna milcha");
+ const n=$("newRoom").value.trim();if(!n)return toast("Room name halnus");
+ const cat=$("newRoomCat").value,desc=$("newRoomDesc").value.trim().slice(0,80);
+ const slug=n.replace(/[^a-zA-Z0-9 ]/g,"").trim().toLowerCase().replace(/\s+/g,"-").slice(0,28)||"room";
+ const id="pub-"+slug+"-"+Date.now().toString(36).slice(-4);
+ const icon=cat==="Games"?"🎮":cat==="Nepal"?"🇳🇵":cat==="Music"?"🎵":cat==="Tech"?"💻":cat==="World"?"🌍":"💬";
+ const color=cat==="Games"?"#ea580c":"#805cff";
+ const name=/^[\p{Extended_Pictographic}]/u.test(n)?n:icon+" "+n;
+ try{await db.collection("publicRooms").doc(id).set({name:name,cat:cat,desc:desc,icon:icon,color:color,
+   byRole:myRole,byName:myRole==="owner"?"djneshan":displayName(),t:Date.now()});
+  await db.collection("rooms").doc(id).set({name:name,cat:cat,desc:desc},{merge:true}).catch(()=>{});
+  customRooms.unshift([id,name,cat,color,icon,cat==="Games",desc,""]);store.set("publicRooms",customRooms);
+  $("newRoom").value="";$("newRoomDesc").value="";
+  toast("✅ Public room add bhayo — sabai le dekhchhan");notify("🌐 Public room: "+name);
+  joinRoom(id);
+ }catch(e){toast("❌ Room add bhayena — staff permission check garnus")}};
+function roomName(id){const r=roomMeta(id);return r?r[1]:id}
 async function joinRoom(id){room=id;go("room");migTab("chat");$("roomTitle").textContent=roomName(id);
  $("migAv").src=photo||(user&&user.photoURL)||"logo.png";
- $("roomTopic").textContent="Welcome to "+roomName(id)+"! Respect garnus, spam nagarnus. .help = commands · .quiz · .dice";
+ const meta=roomMeta(id),gaming=isGamingRoom(id);
+ $("roomTopic").textContent=(meta&&meta[6]?meta[6]+" · ":"Welcome to "+roomName(id)+"! ")
+  +(gaming?"🎮 Text games yahi chha: .games .quiz .dice .lowcard":"Respect garnus, spam nagarnus. 🎮 Games ko lagi Gaming Room join garnus");
+ resetRoomGame();renderCmdBar();updateGamePanel();
  $("roomSub").textContent=user?"Live room":"Guest — local matra, login garda live";
  store.set("recentRooms",[id,...store.get("recentRooms",[]).filter(x=>x!==id)].slice(0,5));
  unsub.forEach(u=>u());unsub=[];$("msgs").innerHTML="";members=[];renderSeats();
@@ -473,7 +605,21 @@ function msgHtml(m){const nm=maskEmail(m.name||"WhatsNep user");
   +": "+esc(maskEmail(m.text))+'</div><span class="mtime">'
   +new Date(m.t||Date.now()).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+"</span></div>"}
 function scrollMsgs(){const m=$("msgs");m.scrollTop=m.scrollHeight}
-function renderMsgs(ms){$("msgs").innerHTML=ms.map(msgHtml).join("");scrollMsgs()}
+function renderMsgs(ms){
+ if(msgsInit){for(const m of ms){if(!m.id||seenMsgs.has(m.id))continue;seenMsgs.add(m.id);
+  if(m.kind==="game"&&(!user||m.uid!==user.uid)&&typeof m.text==="string"&&m.text.startsWith("🏆 "+displayName()+" le ")
+   &&!creditedWins.includes(m.id)){const mm=m.text.match(/\+(\d+)🪙/);
+   if(mm){creditedWins.push(m.id);creditedWins=creditedWins.slice(-60);store.set("creditedWins",creditedWins);
+    addCoins(+mm[1]);addXp(15);recordGame(true);toast("🏆 Jityo! +"+mm[1]+"🪙")}}
+  if(activeGame&&isGamingRoom(room)&&m.kind==="text"&&(!user||m.uid!==user.uid))
+   processAnswer(m.text,maskEmail(m.name||"Member"),false);
+  if(m.kind==="text"&&(!user||m.uid!==user.uid)&&typeof m.text==="string"
+   &&(m.text.toLowerCase().includes("@"+displayName().toLowerCase())
+     ||m.text.toLowerCase().includes(myWid().toLowerCase())))
+   notify("💬 "+maskEmail(m.name||"Member")+" le "+roomName(room)+" ma mention garyo: "+m.text.slice(0,80),
+    {title:"WhatsNep mention 💬",tag:"mention"})}}
+ else{ms.forEach(m=>{if(m.id)seenMsgs.add(m.id)});msgsInit=true}
+ $("msgs").innerHTML=ms.map(msgHtml).join("");scrollMsgs()}
 function sysMsg(t){$("msgs").insertAdjacentHTML("beforeend",msgHtml({kind:"sys",text:t}));scrollMsgs()}
 $("msgs").addEventListener("click",e=>{const b=e.target.closest?e.target.closest("[data-mnm]"):null;if(!b)return;
  const mem=members.find(x=>(b.dataset.muid&&x.uid===b.dataset.muid)||(b.dataset.mwid&&x.wid===b.dataset.mwid));
@@ -507,32 +653,218 @@ $("giftSend").onclick=()=>{const g=GIFTS[selGift],total=g[2]*giftQty;
  postRoom("🎁 "+displayName()+" le "+g[0]+" "+g[1]+" ×"+giftQty+" gift pathayo! (🪙"+total+")","gift");
  notify("🎁 Gift sent "+g[1]+" ×"+giftQty);toast("🎁 Gift pathaiyo!");migTab("chat")};
 drawQty();
-const QUIZ=[["Nepal ko rajdhani kun ho?",["Pokhara","Kathmandu","Dharan"],1],["Sagarmatha ko uchai kati m?",["8848","7654","9123"],0],["Nepal ko jhanda kasto chha?",["Charkune","Dui trikon","Golakar"],1],["Buddha kaha janmeka hun?",["Kathmandu","Lumbini","Pokhara"],1],["1 dozen = kati?",["10","12","20"],1],["Pani ko formula?",["CO2","H2O","O2"],1]];
-const CMDS=[".help",".quiz",".dice",".gift",".level",".coins",".members",".rules",".joke",".coinflip"];
-$("cmdBar").innerHTML=CMDS.map(c=>'<button data-cmd="'+c+'">'+c+"</button>").join("");
-$("cmdBar").querySelectorAll("button").forEach(b=>b.onclick=()=>handleCmd(b.dataset.cmd));
-function startQuiz(){const q=QUIZ[Math.floor(Math.random()*QUIZ.length)];quiz={opts:q[1],ans:q[2],t:Date.now()};
- postRoom("🧠 QUIZ: "+q[0]+"\nA) "+q[1][0]+"  B) "+q[1][1]+"  C) "+q[1][2]+"\n30 sec bhitra A/B/C type garnus!","game");
- const myQ=quiz;setTimeout(()=>{if(quiz===myQ){postRoom("⏰ Time sakiyo! Answer: "+"ABC"[myQ.ans]+") "+myQ.opts[myQ.ans],"game");quiz=null}},30500)}
-function handleCmd(c){c=c.trim().toLowerCase();
- if(c===".help")return sysMsg("⚡ Commands: "+CMDS.join(" "));
- if(c===".quiz"||c===".qz on")return startQuiz();
- if(c===".dice"){const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);addXp(10);
-  if(a>b)addCoins(10);return postRoom("🎲 "+displayName()+": "+a+" vs CPU: "+b+(a>b?" — 🎉 Jityo +10🪙":a<b?" — 😅 Haryo":" — 🤝 Draw"),"game")}
+/* ===== Mig33 TEXT GAMES — gaming room ma matra, chat ma type garera khelne ===== */
+const QUIZ=[["Nepal ko rajdhani kun ho?",["Pokhara","Kathmandu","Dharan"],1],["Sagarmatha ko uchai kati m?",["8848","7654","9123"],0],["Nepal ko jhanda kasto chha?",["Charkune","Dui trikon","Golakar"],1],["Buddha kaha janmeka hun?",["Kathmandu","Lumbini","Pokhara"],1],["1 dozen = kati?",["10","12","20"],1],["Pani ko formula?",["CO2","H2O","O2"],1],["Nepal ko rashtriya janawar?",["Bagh","Gaida","Gai"],2],["Dashain kati din ko huncha?",["7","10","15"],2],["Football ma ek team ma kati player?",["9","10","11"],2],["Surya kata bata udauchha?",["Paschim","Purba","Uttar"],1],["Nepal ma kati jilla chhan?",["75","77","79"],1],["Laligurans ke ho?",["Rashtriya phool","Rashtriya panchi","Rashtriya rukh"],0]];
+const WORDS=[["NEPAL","hamro desh"],["KATHMANDU","rajdhani"],["SAGARMATHA","sansar ko aglo himal"],["POKHARA","tal ko sahar"],["MOMO","mitho khana"],["CRICKET","khel"],["DASHAIN","chad parba"],["TIHAR","batti ko chad"],["HIMAL","pahad"],["BUDDHA","Lumbini"],["GAIDA","rashtriya janawar"],["LALIGURANS","rashtriya phool"]];
+const GAME_CMDS=[".games",".quiz",".dice",".lowcard",".highcard",".guess",".word",".math",".hangman",".rps",".coin",".cricket",".ludo",".ttt",".score"];
+let activeGame=null,seenMsgs=new Set(),msgsInit=false,creditedWins=store.get("creditedWins",[]);
+function resetRoomGame(){if(activeGame&&activeGame.timer)clearTimeout(activeGame.timer);
+ activeGame=null;seenMsgs=new Set();msgsInit=false}
+function renderCmdBar(){const base=[".help",".gift",".level",".coins",".members",".rules",".joke"];
+ const list=isGamingRoom(room)?[".help",".games",".quiz",".dice",".lowcard",".guess",".word",".math",".cricket",".ludo",".gift",".members"]:base;
+ $("cmdBar").innerHTML=list.map(c=>'<button data-cmd="'+c+'">'+c+"</button>").join("");
+ $("cmdBar").querySelectorAll("button").forEach(b=>b.onclick=()=>handleCmd(b.dataset.cmd))}
+function updateGamePanel(){const g=isGamingRoom(room);
+ $("gameLock").classList.toggle("hide",g);$("gameList").classList.toggle("hide",!g)}
+$("joinGaming").onclick=()=>joinRoom("gaming");
+document.querySelectorAll("[data-tgame]").forEach(b=>b.onclick=()=>{migTab("chat");handleCmd(b.dataset.tgame)});
+function gameLocked(){sysMsg("🔒 Text games 🎮 Gaming room ma matra chha — Rooms bata Gaming Room / Quiz Arena join garnus");return false}
+function gameStats(){return store.get("gameStats",{w:0,l:0})}
+function recordGame(win){const st=gameStats();if(win)st.w++;else st.l++;store.set("gameStats",st)}
+function parseBet(arg){const n=parseInt(arg,10);if(!arg||isNaN(n))return 0;
+ if(n<5||n>100){toast("🪙 Bet 5-100 coins matra");return -1}
+ if(coins<n){toast("🪙 Coins pugena — "+coins+" matra chha");return -1}
+ addCoins(-n);return n}
+function endGame(refund){if(!activeGame)return;
+ if(activeGame.timer)clearTimeout(activeGame.timer);
+ if(refund&&activeGame.bet)addCoins(activeGame.bet);
+ activeGame=null}
+function armGameTimeout(ms,onTimeout){const g=activeGame;
+ g.timer=setTimeout(()=>{if(activeGame===g){onTimeout();if(activeGame===g)endGame(true)}},ms)}
+function scramble(w){let a=w.split("");for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ const s=a.join("");return s===w?scramble(w):s}
+function busyGame(){if(activeGame){sysMsg("⏳ "+activeGame.label+" chaliraheko chha — sakiye pachi arko, rokna .stopgame");return true}return false}
+function startQuiz(){if(busyGame())return;const q=QUIZ[Math.floor(Math.random()*QUIZ.length)];
+ activeGame={type:"quiz",label:"🧠 Quiz",ans:q[2],opts:q[1],starter:myWid()};
+ postRoom("🧠 QUIZ: "+q[0]+"\nA) "+q[1][0]+"  B) "+q[1][1]+"  C) "+q[1][2]+"\n⚡ 30 sec — pahila A/B/C milाउने le +20🪙","game");
+ armGameTimeout(30500,()=>postRoom("⏰ Quiz time sakiyo! Answer: "+"ABC"[q[2]]+") "+q[1][q[2]],"game"))}
+function startGuess(){if(busyGame())return;const n=1+Math.floor(Math.random()*100);
+ activeGame={type:"guess",label:"🔢 Number Guess",n:n,tries:0,starter:myWid()};
+ postRoom("🔢 NUMBER GUESS 1-100! Number type garnus — ma 🔼 thulo / 🔽 sano hint dinchhu. Pahila milाउने +30🪙 (2 min)","game");
+ armGameTimeout(120000,()=>postRoom("⏰ Guess time sakiyo! Number thiyo: "+n,"game"))}
+function startWord(){if(busyGame())return;const w=WORDS[Math.floor(Math.random()*WORDS.length)];
+ activeGame={type:"word",label:"🔤 Word Game",word:w[0],starter:myWid()};
+ postRoom("🔤 WORD GAME: "+scramble(w[0])+"  ("+w[0].length+" letter · hint: "+w[1]+")\n⚡ Sahi word type garnus — pahila milाउने +25🪙 (90 sec)","game");
+ armGameTimeout(90000,()=>postRoom("⏰ Word time sakiyo! Word thiyo: "+w[0],"game"))}
+function startMath(){if(busyGame())return;const ops=["+","-","×"];const op=ops[Math.floor(Math.random()*3)];
+ let a=2+Math.floor(Math.random()*40),b=2+Math.floor(Math.random()*30),ans;
+ if(op==="+")ans=a+b;else if(op==="-"){if(b>a)[a,b]=[b,a];ans=a-b}else{a=2+Math.floor(Math.random()*12);b=2+Math.floor(Math.random()*9);ans=a*b}
+ activeGame={type:"math",label:"➗ Math Race",ans:ans,starter:myWid()};
+ postRoom("➗ MATH RACE: "+a+" "+op+" "+b+" = ?\n⚡ Answer number type garnus — pahila milाउने +20🪙 (60 sec)","game");
+ armGameTimeout(60000,()=>postRoom("⏰ Math time sakiyo! Answer: "+ans,"game"))}
+function hangPattern(g){return g.word.split("").map(c=>g.got.includes(c)?c:"_").join(" ")}
+function startHangman(){if(busyGame())return;const w=WORDS[Math.floor(Math.random()*WORDS.length)];
+ activeGame={type:"hangman",label:"🪢 Hangman",word:w[0],got:[],wrong:0,starter:myWid()};
+ postRoom("🪢 HANGMAN: "+hangPattern(activeGame)+"  (hint: "+w[1]+")\nEk-ek letter type garnus — 6 galti = game over. Jitne +30🪙","game");
+ armGameTimeout(180000,()=>postRoom("⏰ Hangman time sakiyo! Word thiyo: "+w[0],"game"))}
+function startCricket(bet){if(busyGame())return;const target=18+Math.floor(Math.random()*13);
+ activeGame={type:"cricket",label:"🏏 Cricket",bet:bet,target:target,score:0,balls:0,starter:myWid()};
+ postRoom("🏏 CRICKET: "+displayName()+" le "+target+" run chase garne, 6 ball!\nPratyek ball ma 1-6 number type garnus — bowler sanga milyo bhane OUT!"+(bet?" Bet 🪙"+bet:""),"game");
+ armGameTimeout(180000,()=>postRoom("⏰ Cricket time sakiyo — bet farkiyo","game"))}
+function ludoBar(n){const f=Math.round(n/30*10);return"▓".repeat(f)+"░".repeat(10-f)+" "+n+"/30"}
+function startLudo(bet){if(busyGame())return;
+ activeGame={type:"ludo",label:"🎲 Ludo Race",bet:bet,me:0,cpu:0,starter:myWid()};
+ postRoom("🎲 LUDO RACE: "+displayName()+" vs CPU — pahila 30 pugne jitchha!\nType garnus: roll"+(bet?" · Bet 🪙"+bet:""),"game");
+ armGameTimeout(300000,()=>postRoom("⏰ Ludo time sakiyo — bet farkiyo","game"))}
+function tttBoard(b){const cell=i=>b[i]==="X"?"❌":b[i]==="O"?"⭕":(i+1)+"️⃣";
+ return[0,1,2].map(r=>[0,1,2].map(c=>cell(r*3+c)).join(" ")).join("\n")}
+function tttWin(b,p){return[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(l=>l.every(i=>b[i]===p))}
+function startTtt(bet){if(busyGame())return;
+ activeGame={type:"ttt",label:"❌ Tic-Tac-Toe",bet:bet,board:Array(9).fill(""),starter:myWid()};
+ postRoom("❌ TIC-TAC-TOE: "+displayName()+" (❌) vs CPU (⭕)\n"+tttBoard(activeGame.board)+"\nNumber 1-9 type garnus"+(bet?" · Bet 🪙"+bet:""),"game");
+ armGameTimeout(300000,()=>postRoom("⏰ Tic-Tac-Toe time sakiyo — bet farkiyo","game"))}
+function winPost(name,coinsWin,what){postRoom("🏆 "+name+" le "+what+" jityo! +"+coinsWin+"🪙 🎉","game");
+ if(name===displayName()){addCoins(coinsWin);addXp(15);recordGame(true)}}
+/* Answer processing: starter ko client le room ka sabai answer herchha (text game) */
+function processAnswer(text,name,isMine){const g=activeGame;if(!g)return false;
+ const v=String(text).trim();
+ if(g.type==="quiz"&&/^[abc]$/i.test(v)){
+  if("abc".indexOf(v.toLowerCase())===g.ans){const nm=name;endGame(false);winPost(nm,20,"quiz")}
+  else if(isMine)toast("❌ Milena, feri try garnus");
+  return true}
+ if(g.type==="guess"&&/^\d+$/.test(v)){const n=+v;if(n<1||n>100)return true;g.tries++;
+  if(n===g.n){const nm=name,t=g.tries;endGame(false);winPost(nm,30,"number guess ("+t+" try)")}
+  else postRoom("🔢 "+name+": "+n+" — "+(n<g.n?"🔼 ajhai THULO":"🔽 ajhai SANO"),"game");
+  return true}
+ if(g.type==="word"&&/^[a-z]+$/i.test(v)){
+  if(v.toUpperCase()===g.word){const nm=name;endGame(false);winPost(nm,25,"word game")}
+  else if(isMine)toast("❌ Word milena");
+  return true}
+ if(g.type==="math"&&/^-?\d+$/.test(v)){
+  if(+v===g.ans){const nm=name;endGame(false);winPost(nm,20,"math race")}
+  else if(isMine)toast("❌ Milena");
+  return true}
+ if(g.type==="hangman"&&/^[a-z]$/i.test(v)){const c=v.toUpperCase();
+  if(g.got.includes(c))return true;g.got.push(c);
+  if(!g.word.includes(c)){g.wrong++;
+   if(g.wrong>=6){const w=g.word;endGame(false);postRoom("🪢 Hangman GAME OVER! Word thiyo: "+w,"game");return true}}
+  postRoom("🪢 "+hangPattern(g)+"  · galti "+g.wrong+"/6 · "+name+": "+c,"game");
+  if(g.word.split("").every(ch=>g.got.includes(ch))){const nm=name;endGame(false);winPost(nm,30,"hangman")}
+  return true}
+ if(g.type==="cricket"&&/^[1-6]$/.test(v)){
+  if(!isMine)return true;
+  const bat=+v,bowl=1+Math.floor(Math.random()*6);g.balls++;
+  if(bat===bowl){const sc=g.score,tg=g.target,bet=g.bet;endGame(false);recordGame(false);
+   postRoom("🏏 OUT! "+displayName()+" "+sc+"/"+tg+" — bowler le "+bowl+" falyo 😅"+(bet?" Bet 🪙"+bet+" gayo":""),"game");return true}
+  g.score+=bat;
+  if(g.score>=g.target){const bet=g.bet,sc=g.score;endGame(false);recordGame(true);
+   if(bet)addCoins(bet*2);addXp(15);
+   postRoom("🏏🏆 "+displayName()+" le cricket jityo! "+sc+" run, "+g.balls+" ball ma chase complete 🎉"+(bet?" +"+(bet*2)+"🪙":""),"game");return true}
+  if(g.balls>=6){const sc=g.score,tg=g.target,bet=g.bet;endGame(false);recordGame(false);
+   postRoom("🏏 Over sakiyo: "+sc+"/"+tg+" — chase bhayena 😅"+(bet?" Bet 🪙"+bet+" gayo":""),"game");return true}
+  postRoom("🏏 Ball "+g.balls+"/6: bat "+bat+", bowl "+bowl+" — score "+g.score+"/"+g.target+" (chahine "+(g.target-g.score)+")","game");
+  return true}
+ if(g.type==="ludo"&&/^roll$/i.test(v)){
+  if(!isMine)return true;
+  const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);
+  if(g.me+a<=30)g.me+=a;if(g.cpu+b<=30)g.cpu+=b;
+  if(g.me===30||g.cpu===30){const bet=g.bet,iWon=g.me===30;endGame(false);recordGame(iWon);
+   if(iWon){if(bet)addCoins(bet*2);addXp(15)}
+   postRoom("🎲 "+(iWon?"🏆 "+displayName()+" le Ludo jityo! 🎉"+(bet?" +"+(bet*2)+"🪙":""):"CPU le Ludo jityo 😅"+(bet?" Bet 🪙"+bet+" gayo":"")),"game");return true}
+  postRoom("🎲 Roll: timi "+a+" · CPU "+b+"\n👤 "+ludoBar(g.me)+"\n🤖 "+ludoBar(g.cpu)+"\nFeri: roll","game");
+  return true}
+ if(g.type==="ttt"&&/^[1-9]$/.test(v)){
+  if(!isMine)return true;
+  const i=+v-1;if(g.board[i]){toast("Tyaha already chha — arko number");return true}
+  g.board[i]="X";
+  if(tttWin(g.board,"X")){const bet=g.bet,bd=tttBoard(g.board);endGame(false);recordGame(true);
+   if(bet)addCoins(bet*2);addXp(15);
+   postRoom("❌🏆 "+displayName()+" le Tic-Tac-Toe jityo! 🎉"+(bet?" +"+(bet*2)+"🪙":"")+"\n"+bd,"game");return true}
+  if(g.board.every(Boolean)){const bet=g.bet;endGame(false);if(bet)addCoins(bet);
+   postRoom("❌⭕ Draw 🤝"+(bet?" Bet farkiyo":""),"game");return true}
+  let mv=-1;for(const p of["O","X"]){for(let j=0;j<9;j++){if(!g.board[j]){g.board[j]=p;const w=tttWin(g.board,p);g.board[j]="";if(w){mv=j;break}}}if(mv>=0)break}
+  if(mv<0){const e=g.board.map((x,j)=>x?null:j).filter(x=>x!==null);mv=e[Math.floor(Math.random()*e.length)]}
+  g.board[mv]="O";
+  if(tttWin(g.board,"O")){const bet=g.bet,bd=tttBoard(g.board);endGame(false);recordGame(false);
+   postRoom("⭕ CPU le Tic-Tac-Toe jityo 😅"+(bet?" Bet 🪙"+bet+" gayo":"")+"\n"+bd,"game");return true}
+  if(g.board.every(Boolean)){const bet=g.bet;endGame(false);if(bet)addCoins(bet);
+   postRoom("❌⭕ Draw 🤝"+(bet?" Bet farkiyo":""),"game");return true}
+  postRoom("❌⭕\n"+tttBoard(g.board)+"\nTimro turn — number 1-9","game");
+  return true}
+ return false}
+function isAnswerLike(v){if(!activeGame)return false;const t=activeGame.type;
+ if(t==="quiz"||t==="hangman")return/^[a-z]$/i.test(v);
+ if(t==="guess"||t==="math")return/^-?\d+$/.test(v);
+ if(t==="word")return/^[a-z]+$/i.test(v);
+ if(t==="cricket")return/^[1-6]$/.test(v);
+ if(t==="ttt")return/^[1-9]$/.test(v);
+ if(t==="ludo")return/^roll$/i.test(v);
+ return false}
+function instantBetGame(kind,bet){const me=displayName();addXp(10);
+ if(kind==="dice"){const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);
+  if(a>b){recordGame(true);if(bet)addCoins(bet*2);else addCoins(10);
+   return postRoom("🎲 "+me+": "+a+" vs CPU: "+b+" — 🏆 Jityo +"+(bet?bet*2:10)+"🪙","game")}
+  if(a===b){if(bet)addCoins(bet);return postRoom("🎲 "+me+": "+a+" vs CPU: "+b+" — 🤝 Draw"+(bet?", bet farkiyo":""),"game")}
+  recordGame(false);return postRoom("🎲 "+me+": "+a+" vs CPU: "+b+" — 😅 Haryo"+(bet?" Bet 🪙"+bet+" gayo":""),"game")}
+ if(kind==="lowcard"||kind==="highcard"){const a=1+Math.floor(Math.random()*13),b=1+Math.floor(Math.random()*13);
+  const lbl=n=>n===1?"A":n===11?"J":n===12?"Q":n===13?"K":String(n);
+  const win=kind==="lowcard"?a<b:a>b,icon=kind==="lowcard"?"🃏 LowCard":"🃏 HighCard";
+  if(win){recordGame(true);if(bet)addCoins(bet*2);else addCoins(15);
+   return postRoom(icon+" "+me+": "+lbl(a)+" vs CPU: "+lbl(b)+" — 🏆 Jityo +"+(bet?bet*2:15)+"🪙","game")}
+  if(a===b){if(bet)addCoins(bet);return postRoom(icon+" "+me+": "+lbl(a)+" vs CPU: "+lbl(b)+" — 🤝 Draw"+(bet?", bet farkiyo":""),"game")}
+  recordGame(false);return postRoom(icon+" "+me+": "+lbl(a)+" vs CPU: "+lbl(b)+" — 😅 Haryo"+(bet?" Bet 🪙"+bet+" gayo":""),"game")}}
+function handleCmd(raw){const parts=String(raw).trim().toLowerCase().split(/\s+/);const c=parts[0],arg=parts[1]||"",arg2=parts[2]||"";
+ const gameCmd=GAME_CMDS.includes(c)||c===".qz"||c===".lc"||c===".coinflip"||c===".stopgame";
+ if(c===".help")return sysMsg(isGamingRoom(room)
+  ?"⚡ Commands: .games .quiz .dice 20 .lowcard .guess .word .math .hangman .rps rock .coin head .cricket .ludo .ttt .score .gift .members .rules"
+  :"⚡ Commands: .help .gift .level .coins .members .rules .joke · 🎮 Text games Gaming room ma matra (.games)");
+ if(c===".games")return sysMsg(isGamingRoom(room)
+  ?"🎮 MIG33 TEXT GAMES: .quiz (A/B/C) · .dice 20 · .lowcard 20 · .highcard · .guess (1-100) · .word · .math · .hangman · .rps rock/paper/scissors · .coin head/tail 20 · .cricket 20 (1-6 type) · .ludo 20 (roll type) · .ttt 20 (1-9 type) · .score · .stopgame"
+  :"🔒 Text games 🎮 Gaming Room / Quiz Arena / Dice & Cards ma matra chha — Rooms bata join garnus");
+ if(gameCmd&&!isGamingRoom(room))return gameLocked();
+ if(c===".quiz"||c===".qz")return startQuiz();
+ if(c===".guess")return startGuess();
+ if(c===".word")return startWord();
+ if(c===".math")return startMath();
+ if(c===".hangman")return startHangman();
+ if(c===".cricket"){const bet=parseBet(arg);if(bet<0)return;return startCricket(bet)}
+ if(c===".ludo"){const bet=parseBet(arg);if(bet<0)return;return startLudo(bet)}
+ if(c===".ttt"){if(activeGame&&activeGame.type==="ttt"&&/^[1-9]$/.test(arg))return processAnswer(arg,displayName(),true);
+  const bet=parseBet(arg);if(bet<0)return;return startTtt(bet)}
+ if(c===".dice"){const bet=parseBet(arg);if(bet<0)return;return instantBetGame("dice",bet)}
+ if(c===".lowcard"||c===".lc"){const bet=parseBet(arg);if(bet<0)return;return instantBetGame("lowcard",bet)}
+ if(c===".highcard"){const bet=parseBet(arg);if(bet<0)return;return instantBetGame("highcard",bet)}
+ if(c===".rps"){const pick={rock:"🪨 Rock",paper:"📄 Paper",scissors:"✂️ Scissors"}[arg];
+  if(!pick)return sysMsg("✊ .rps rock / .rps paper / .rps scissors type garnus");
+  const bet=parseBet(arg2);if(bet<0)return;
+  const opts=["rock","paper","scissors"],cpu=opts[Math.floor(Math.random()*3)];
+  const cpuLbl={rock:"🪨 Rock",paper:"📄 Paper",scissors:"✂️ Scissors"}[cpu];addXp(10);
+  if(arg===cpu){if(bet)addCoins(bet);return postRoom("✊ "+displayName()+": "+pick+" vs CPU: "+cpuLbl+" — 🤝 Draw"+(bet?", bet farkiyo":""),"game")}
+  const win=(arg==="rock"&&cpu==="scissors")||(arg==="paper"&&cpu==="rock")||(arg==="scissors"&&cpu==="paper");
+  recordGame(win);
+  if(win){if(bet)addCoins(bet*2);else addCoins(15)}
+  return postRoom("✊ "+displayName()+": "+pick+" vs CPU: "+cpuLbl+(win?" — 🏆 Jityo +"+(bet?bet*2:15)+"🪙":" — 😅 Haryo"+(bet?" Bet 🪙"+bet+" gayo":"")),"game")}
+ if(c===".coin"||c===".coinflip"){const side=(arg==="head"||arg==="heads")?"HEAD":(arg==="tail"||arg==="tails")?"TAIL":null;
+  const bet=parseBet(side?arg2:arg);if(bet<0)return;
+  const flip=Math.random()<.5?"HEAD":"TAIL";addXp(5);
+  if(!side)return postRoom("🪙 Coinflip: "+flip,"game");
+  const win=side===flip;recordGame(win);
+  if(win){if(bet)addCoins(bet*2);else addCoins(10)}
+  return postRoom("🪙 "+displayName()+" le "+side+" chhanyo — coin: "+flip+(win?" 🏆 Jityo +"+(bet?bet*2:10)+"🪙":" 😅 Haryo"+(bet?" Bet 🪙"+bet+" gayo":"")),"game")}
+ if(c===".score"){const st=gameStats();return sysMsg("🏆 Timro game score: Jiteko "+st.w+" · Hareko "+st.l+" · 🪙 "+coins+" · ⭐ Lv."+level())}
+ if(c===".stopgame"){if(!activeGame)return sysMsg("Kunai game chaliraheko chhaina");
+  const lbl=activeGame.label;endGame(true);return postRoom("🛑 "+lbl+" rokkiyo ("+displayName()+") — bet farkiyo","game")}
  if(c===".level")return postRoom("⭐ "+displayName()+" Lv."+level()+" · XP "+xp,"game");
  if(c===".coins")return sysMsg("🪙 Timro coins: "+coins);
  if(c===".members")return openMembers();
  if(c===".gift")return migTab("gifts");
- if(c===".rules")return sysMsg("📜 Rules: respect garnus, spam nagarnus, personal info nadeu.");
+ if(c===".rules")return sysMsg("📜 Rules: respect garnus, spam nagarnus, personal info nadeu."+(isGamingRoom(room)?" Game ma cheat nagarnus 🎮":""));
  if(c===".joke")return postRoom("😂 Teacher: Homework kina garena? Student: Sir, light gayo!","game");
- if(c===".coinflip")return postRoom("🪙 Coinflip: "+(Math.random()<.5?"HEAD":"TAIL"),"game");
  sysMsg("❓ Unknown command — .help type garnus")}
 $("roomSend").onclick=sendRoom;$("roomInput").onkeydown=e=>{if(e.key==="Enter")sendRoom()};
 function sendRoom(){const v=$("roomInput").value.trim();if(!v)return;$("roomInput").value="";
  if(/^[./$!]/.test(v))return handleCmd(v);
- if(quiz&&/^[abc]$/i.test(v)){if("abc".indexOf(v.toLowerCase())===quiz.ans){addCoins(20);addXp(15);
-   postRoom("🎉 "+displayName()+" le quiz jityo! +20🪙 Answer: "+v.toUpperCase(),"game");quiz=null;return}
-  toast("❌ Milena, feri try garnus");return}
+ if(isGamingRoom(room)&&isAnswerLike(v)){postRoom(v);processAnswer(v,displayName(),true);return}
  postRoom(v);addXp(5)}
 let micStream=null;
 function renderSeats(){const names=members.slice(0,9);
@@ -543,27 +875,6 @@ $("seatJoin").onclick=()=>{postRoom("🎙️ "+displayName()+" seat ma basyo","s
 $("seatLeave").onclick=()=>postRoom("🪑 "+displayName()+" seat chhodyo","sys");
 $("micBtn").onclick=async()=>{try{if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;$("micBtn").textContent="🎤 Mic On"}
  else{micStream=await navigator.mediaDevices.getUserMedia({audio:true});$("micBtn").textContent="🔇 Mic Off";toast("🎤 Mic on")}}catch(e){toast("🎤 Mic permission chahinchha")}};
-function gameResult(t){$("gameOut").textContent=t;postRoom(t,"game");addXp(10)}
-$("gDice").onclick=()=>handleCmd(".dice");
-$("gLow").onclick=()=>{if(coins<5)return toast("🪙 5 coins chahinchha");addCoins(-5);
- const a=1+Math.floor(Math.random()*13),b=1+Math.floor(Math.random()*13);
- if(a<b){addCoins(15);gameResult("🃏 LowCard "+displayName()+": "+a+" vs CPU "+b+" — 🎉 +15🪙")}else gameResult("🃏 LowCard "+a+" vs CPU "+b+" — 😅")};
-$("gQuiz").onclick=()=>{migTab("chat");startQuiz()};
-$("gGuess").onclick=()=>{const n=1+Math.floor(Math.random()*10),g=prompt("1-10 number guess garnus");if(g===null)return;
- if(+g===n){addCoins(20);gameResult("🔢 "+displayName()+" le "+n+" guess milayo! 🎉 +20🪙")}else gameResult("🔢 Guess "+g+", answer "+n+" — 😅")};
-let tttB=Array(9).fill("");
-$("gTtt").onclick=()=>{if(coins<5)return toast("🪙 5 coins chahinchha");addCoins(-5);tttB=Array(9).fill("");
- $("ttt").classList.remove("hide");drawTtt();$("gameOut").textContent="❌ Timro turn (X)"};
-function drawTtt(){$("ttt").innerHTML=tttB.map((v,i)=>'<button data-i="'+i+'">'+v+"</button>").join("");
- $("ttt").querySelectorAll("button").forEach(b=>b.onclick=()=>tttMove(+b.dataset.i))}
-function tttWin(b,p){return[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(l=>l.every(i=>b[i]===p))}
-function tttMove(i){if(tttB[i])return;tttB[i]="X";
- if(tttWin(tttB,"X")){drawTtt();addCoins(25);return gameResult("❌⭕ "+displayName()+" Tic-Tac-Toe jityo! 🎉 +25🪙")}
- if(tttB.every(Boolean)){drawTtt();return gameResult("❌⭕ Draw 🤝")}
- let mv=-1;for(const p of["O","X"]){for(let j=0;j<9;j++){if(!tttB[j]){tttB[j]=p;const w=tttWin(tttB,p);tttB[j]="";if(w){mv=j;break}}}if(mv>=0)break}
- if(mv<0){const e=tttB.map((v,j)=>v?null:j).filter(v=>v!==null);mv=e[Math.floor(Math.random()*e.length)]}
- tttB[mv]="O";drawTtt();
- if(tttWin(tttB,"O"))gameResult("❌⭕ CPU jityo 😅");else if(tttB.every(Boolean))gameResult("❌⭕ Draw 🤝")}
 /* FRIENDS */
 $("copyWid").onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(myWid());toast("📋 ID copied")};
 $("shareWid").onclick=()=>{const t="WhatsNep ma mero ID: "+myWid()+" — https://nepalianonymous.github.io/whatsnap/";
@@ -575,8 +886,13 @@ $("addFriend").onclick=async()=>{const id=$("friendId").value.trim().toLowerCase
   const to=s.docs[0].id;if(to===user.uid)return toast("Afai lai hoina 😄");
   await db.collection("friendRequests").add({from:user.uid,to:to,fromName:displayName(),fromWid:myWid(),t:Date.now()});
   toast("✅ Request pathaiyo");notify("👥 Friend request sent")}catch(e){toast("❌ "+e.message)}};
+let prevReqIds=null;
 function watchRequests(){if(!user)return;
  db.collection("friendRequests").where("to","==",user.uid).onSnapshot(s=>{const rs=[];s.forEach(d=>rs.push(Object.assign({id:d.id},d.data())));
+  if(prevReqIds)rs.filter(r=>!prevReqIds.has(r.id)).forEach(r=>
+   notify("👥 "+maskEmail(r.fromName||"Sathi")+" le friend request pathayo",
+    {title:"WhatsNep friend request 👥",tag:"friend-request"}));
+  prevReqIds=new Set(rs.map(r=>r.id));
   $("reqBox").innerHTML=rs.map(r=>'<div class="row"><span class="grow"><b>'+esc(maskEmail(r.fromName))+'</b><br><span class="mut">'+esc(r.fromWid||"")+'</span></span><button class="btn s" data-acc="'+r.id+'" data-from="'+r.from+'" data-wid="'+esc(r.fromWid||"")+'" data-nm="'+esc(maskEmail(r.fromName))+'">Accept</button><button class="btn g s" data-rej="'+r.id+'">✖</button></div>').join("");
   $("reqBox").querySelectorAll("[data-acc]").forEach(b=>b.onclick=async()=>{
    await db.collection("users").doc(user.uid).collection("friends").doc(b.dataset.from).set({name:b.dataset.nm,wid:b.dataset.wid,t:Date.now()});
@@ -599,52 +915,182 @@ async function renderFriends(){const el=$("friendList");
   el.querySelectorAll("[data-call]").forEach(b=>b.onclick=()=>startCall(b.dataset.call,false));
   el.querySelectorAll("[data-vcall]").forEach(b=>b.onclick=()=>startCall(b.dataset.vcall,true));
  }catch(e){el.innerHTML='<div class="card"><p class="mut">Friend list load bhayena.</p></div>'}}
-/* PEER CHAT + CALL */
-function initPeer(){if(peer||typeof Peer==="undefined")return;
- peer=new Peer(myWid(),{config:{iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"}]}});
+/* PEER CHAT + CALL — WebRTC (PeerJS) + STUN/TURN relay.
+   K bata chalcha: duijana online + page khulla + mic/camera permission +
+   internet. TURN relay le farak network (WiFi/mobile data) ma pani
+   connect garna maddat garchha, tara 100% guarantee hudaina. */
+const ICE_SERVERS=[
+ {urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"},
+ {urls:"stun:stun2.l.google.com:19302"},
+ {urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},
+ {urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"},
+ {urls:"turn:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"}];
+let peerId="",peerRetry=false,callTimer=null,callTick=null,callStartAt=0,incomingVideo=false,pendingChat=[];
+function callStatus(t){const e=$("callStatus");if(e)e.textContent=t||""}
+function initPeer(altId){if(peer&&!peer.destroyed)return peer;
+ if(typeof Peer==="undefined"){toast("📞 Call system load bhayena — internet check garera reload garnus");return null}
+ peerId=altId||myWid();
+ peer=new Peer(peerId,{debug:0,config:{iceServers:ICE_SERVERS,iceCandidatePoolSize:4}});
+ peer.on("open",id=>{peerId=id;console.log("peer open",id)});
+ peer.on("disconnected",()=>{console.log("peer disconnected — reconnecting");
+  setTimeout(()=>{if(peer&&!peer.destroyed&&peer.disconnected)peer.reconnect()},1500)});
  peer.on("connection",c=>{conn=c;chatPeer=c.peer;wireConn();toast("💬 Naya message connection")});
- peer.on("call",c=>{callObj=c;$("callModal").classList.remove("hide");$("callTitle").textContent="📞 Incoming Call";
-  $("callSub").textContent=c.peer;$("callAccept").classList.remove("hide")});
- peer.on("error",e=>console.log(e.type))}
-function wireConn(){conn.on("data",d=>{if(!d)return;
- if(d.t==="msg")chatBubble(d.text,false,d.name);
- if(d.t==="voice")chatBubble('<audio controls src="'+d.data+'"></audio>',false,d.name,true)})}
-function openChat(wid,name){chatPeer=wid;chatName=name||wid;$("chatName").textContent=chatName;$("chatSub").textContent=wid;$("chatMsgs").innerHTML="";go("chat");
- if(peer&&wid!=="sathi-ai"&&(!conn||conn.peer!==wid||!conn.open)){conn=peer.connect(wid);conn.on("open",()=>toast("✅ Connected"));wireConn()}}
+ peer.on("call",c=>{if(callObj){try{c.close()}catch(e){}toast("📞 Arko call aayo — busy chhu");return}
+  callObj=c;incomingVideo=!!(c.metadata&&c.metadata.video);
+  const who=(c.metadata&&c.metadata.name)||c.peer;
+  $("callModal").classList.remove("hide");
+  $("callTitle").textContent=incomingVideo?"📹 Incoming Video Call":"📞 Incoming Voice Call";
+  $("callSub").textContent=who+" le call gardai chha";callStatus("🔔 Ringing...");
+  $("callAccept").classList.remove("hide");$("callEnd").textContent="📴 Decline";
+  notify((incomingVideo?"📹 Video call: ":"📞 Voice call: ")+who+" le call gardai chha — Accept garnus",
+   {title:"WhatsNep incoming call 📞",tag:"incoming-call",force:document.hidden});
+  startRing();
+  clearTimeout(callTimer);callTimer=setTimeout(()=>{if(callObj===c&&!localStream){
+   notify("📞 Missed call: "+who,{title:"WhatsNep missed call 📞",tag:"missed-call",force:true});
+   toast("📞 Call miss bhayo");endCallUI()}},40000)});
+ peer.on("error",e=>{console.log("peer error",e.type);
+  if(e.type==="unavailable-id"&&!peerRetry){peerRetry=true;
+   toast("⚠️ ID arko tab/device ma khulla chha — tyo banda garnus, yaha naya ID liyiyo");
+   try{peer.destroy()}catch(err){}peer=null;
+   initPeer(myWid()+"-"+Math.random().toString(36).slice(2,6));return}
+  if(e.type==="peer-unavailable"){callStatus("❌ Sathi offline / page banda chha");
+   toast("❌ Sathi online chhaina — app khulla rakhera feri try garnus");
+   clearTimeout(callTimer);setTimeout(endCallUI,1800);return}
+  if(e.type==="network"||e.type==="server-error"||e.type==="socket-error"){
+   setTimeout(()=>{if(peer&&!peer.destroyed&&peer.disconnected)peer.reconnect()},3000)}});
+ return peer}
+function waitPeerOpen(ms){initPeer();
+ return new Promise((resolve,reject)=>{if(!peer)return reject(new Error("no-peer"));
+  if(peer.open)return resolve(peer);
+  const to=setTimeout(()=>reject(new Error("peer-timeout")),ms||9000);
+  peer.once("open",()=>{clearTimeout(to);resolve(peer)});
+  peer.once("error",e=>{clearTimeout(to);reject(e)})})}
+function wireConn(){if(!conn)return;const c=conn;
+ c.on("data",d=>{if(!d)return;const nm=maskEmail(d.name||c.peer);
+  const away=document.hidden||currentView!=="chat"||chatPeer!==c.peer;
+  if(d.t==="msg"){chatBubble(d.text,false,d.name);
+   if(away)notify("💬 "+nm+": "+String(d.text||"").slice(0,90),
+    {title:"WhatsNep chat 💬",tag:"chat-"+c.peer,force:true})}
+  if(d.t==="voice"){chatBubble('<audio controls src="'+d.data+'"></audio>',false,d.name,true);
+   if(away)notify("🎙️ "+nm+" le voice message pathayo",
+    {title:"WhatsNep voice message 🎙️",tag:"chat-"+c.peer,force:true})}});
+ c.on("open",()=>{if(pendingChat.length){pendingChat.forEach(m=>{try{c.send(m)}catch(e){}});pendingChat=[]}});
+ c.on("error",e=>console.log("conn error",e));
+ c.on("close",()=>{if(conn===c)conn=null})}
+async function connectChat(wid){try{await waitPeerOpen(7000)}catch(e){return false}
+ if(conn&&conn.peer===wid&&conn.open)return true;
+ conn=peer.connect(wid,{reliable:true,metadata:{name:displayName(),wid:myWid()}});
+ wireConn();
+ return new Promise(res=>{const to=setTimeout(()=>res(false),7000);
+  conn.once("open",()=>{clearTimeout(to);res(true)});
+  conn.once("error",()=>{clearTimeout(to);res(false)})})}
+function openChat(wid,name){chatPeer=wid;chatName=name||wid;$("chatName").textContent=chatName;
+ $("chatSub").textContent=wid;$("chatMsgs").innerHTML="";go("chat");
+ if(wid!=="sathi-ai")connectChat(wid).then(ok=>toast(ok?"✅ Connected":"⚠️ Sathi online chhaina — message pathauda feri connect try huncha"))}
 $("chatBack").onclick=()=>go("friends");
 function chatBubble(text,me,name,html){$("chatMsgs").insertAdjacentHTML("beforeend",
  '<div class="msg'+(me?" me":"")+'">'+(me?"":'<div class="who">'+esc(maskEmail(name||chatName))+"</div>")+(html?text:esc(maskEmail(text)))+"</div>");
  window.scrollTo(0,document.body.scrollHeight)}
-function sendChat(){const v=$("chatInput").value.trim();if(!v)return;$("chatInput").value="";chatBubble(v,true);
- if(chatPeer==="sathi-ai"){setTimeout(()=>chatBubble(/namaste|hello|hi/i.test(v)?"Namaste 🙏 Kasto chha?":/room/i.test(v)?"Rooms tab ma Nepal Chat join garnus 💬":/game/i.test(v)?"Game room bhitrai chha 🎮 .quiz try garnus!":"Ramro! Aru kei sodhnus 😊",false,"🌸 Sathi AI"),700);return}
- if(conn&&conn.open)conn.send({t:"msg",text:v,name:displayName()});else toast("⚠️ Sathi online chhaina — page khulla hunu parchha");addXp(3)}
+async function sendChat(){const v=$("chatInput").value.trim();if(!v)return;$("chatInput").value="";chatBubble(v,true);
+ if(chatPeer==="sathi-ai"){setTimeout(()=>chatBubble(/namaste|hello|hi/i.test(v)?"Namaste 🙏 Kasto chha?":/room/i.test(v)?"Rooms tab ma Nepal Chat join garnus 💬":/game/i.test(v)?"Text games 🎮 Gaming Room ma matra chha — .quiz .dice type garera khelne!":"Ramro! Aru kei sodhnus 😊",false,"🌸 Sathi AI"),700);return}
+ const payload={t:"msg",text:v,name:displayName()};
+ if(conn&&conn.open&&conn.peer===chatPeer)conn.send(payload);
+ else{pendingChat.push(payload);toast("⏳ Connect gardai...");
+  const ok=await connectChat(chatPeer);
+  if(!ok)toast("⚠️ Sathi online chhaina — page khulla hunu parchha")}
+ addXp(3)}
 $("chatSend").onclick=sendChat;$("chatInput").onkeydown=e=>{if(e.key==="Enter")sendChat()};
 $("voiceMsgBtn").onclick=async()=>{try{
  if(rec&&rec.state==="recording"){rec.stop();$("voiceMsgBtn").textContent="🎙️";return}
  const s=await navigator.mediaDevices.getUserMedia({audio:true});recChunks=[];rec=new MediaRecorder(s);
  rec.ondataavailable=e=>recChunks.push(e.data);
  rec.onstop=()=>{s.getTracks().forEach(t=>t.stop());const r=new FileReader();
-  r.onload=()=>{chatBubble('<audio controls src="'+r.result+'"></audio>',true,"",true);
-   if(conn&&conn.open)conn.send({t:"voice",data:r.result,name:displayName()})};
+  r.onload=async()=>{chatBubble('<audio controls src="'+r.result+'"></audio>',true,"",true);
+   const payload={t:"voice",data:r.result,name:displayName()};
+   if(conn&&conn.open)conn.send(payload);
+   else{pendingChat.push(payload);if(!await connectChat(chatPeer))toast("⚠️ Sathi online chhaina")}};
   r.readAsDataURL(new Blob(recChunks,{type:rec.mimeType||"audio/webm"}))};
  rec.start();$("voiceMsgBtn").textContent="⏹️";toast("🎙️ Recording... feri tap = send");
 }catch(e){toast("🎤 Mic permission chahinchha")}};
-async function startCall(wid,video){chatPeer=wid;initPeer();
- try{localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:!!video});
-  $("localVid").srcObject=localStream;$("callModal").classList.remove("hide");$("callAccept").classList.add("hide");
-  $("callTitle").textContent=video?"📹 Video Call":"📞 Voice Call";$("callSub").textContent="Calling "+wid+"...";
-  callObj=peer.call(wid,localStream);callObj.on("stream",s=>{$("remoteVid").srcObject=s;$("callSub").textContent="Connected ✅"});
-  callObj.on("close",endCallUI);
- }catch(e){toast("🎤📷 Permission chahinchha")}}
+async function getMedia(video){
+ const audio={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
+ if(!video)return navigator.mediaDevices.getUserMedia({audio:audio});
+ try{return await navigator.mediaDevices.getUserMedia({audio:audio,
+  video:{facingMode:"user",width:{ideal:640},height:{ideal:480}}})}
+ catch(e){toast("📷 Camera bhayena — voice matra connect huncha");
+  return navigator.mediaDevices.getUserMedia({audio:audio})}}
+let ringCtx=null,ringTimer=null;
+function startRing(){try{if(navigator.vibrate)navigator.vibrate([500,250,500,250,500])}catch(e){}
+ try{ringCtx=ringCtx||new(window.AudioContext||window.webkitAudioContext)();
+  if(ringCtx.state==="suspended")ringCtx.resume();
+  const beep=()=>{if(!ringCtx)return;const o=ringCtx.createOscillator(),g=ringCtx.createGain();
+   o.frequency.value=880;o.type="sine";g.gain.setValueAtTime(.12,ringCtx.currentTime);
+   g.gain.exponentialRampToValueAtTime(.001,ringCtx.currentTime+.7);
+   o.connect(g);g.connect(ringCtx.destination);o.start();o.stop(ringCtx.currentTime+.75)};
+  beep();clearInterval(ringTimer);ringTimer=setInterval(beep,1600)}catch(e){}}
+function stopRing(){clearInterval(ringTimer);ringTimer=null;
+ try{if(navigator.vibrate)navigator.vibrate(0)}catch(e){}}
+function wireCall(c){callObj=c;
+ c.on("stream",s=>{clearTimeout(callTimer);const rv=$("remoteVid");rv.srcObject=s;
+  rv.play&&rv.play().catch(()=>{});
+  callStartAt=Date.now();callStatus("✅ Connected");
+  clearInterval(callTick);callTick=setInterval(()=>{
+   const sec=Math.floor((Date.now()-callStartAt)/1000);
+   callStatus("✅ Connected · "+Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0"))},1000);
+  if(navigator.wakeLock)navigator.wakeLock.request("screen").catch(()=>{})});
+ c.on("close",()=>{toast("📴 Call sakiyo");endCallUI()});
+ c.on("error",e=>{console.log("call error",e);callStatus("⚠️ Call error — feri try garnus")});
+ const pc=c.peerConnection;
+ if(pc){pc.oniceconnectionstatechange=()=>{const st=pc.iceConnectionState;console.log("ice",st);
+   if(st==="checking")callStatus("⏳ Connecting...");
+   if(st==="connected"||st==="completed"){if(!callStartAt)callStatus("✅ Connected")}
+   if(st==="disconnected"){callStatus("⚠️ Network kamjor — reconnect gardai...");
+    setTimeout(()=>{if(pc.iceConnectionState==="disconnected"&&pc.restartIce)try{pc.restartIce()}catch(e){}},2500)}
+   if(st==="failed"){callStatus("❌ Connect bhayena — duijana ko internet check garera feri try garnus");
+    if(pc.restartIce)try{pc.restartIce()}catch(e){}}}}}
+async function startCall(wid,video){if(!wid||wid==="sathi-ai")return toast("Call garna sathi chhannus");
+ if(callObj)return toast("📞 Call chaliraheko chha");
+ chatPeer=wid;
+ $("callModal").classList.remove("hide");$("callAccept").classList.add("hide");
+ $("callEnd").textContent="📴 End";
+ $("callTitle").textContent=video?"📹 Video Call":"📞 Voice Call";
+ $("callSub").textContent=wid;callStatus("⏳ Mic/camera + connect gardai...");
+ try{const[stream]=await Promise.all([getMedia(video),waitPeerOpen(9000)]);
+  localStream=stream;$("localVid").srcObject=stream;
+  callStatus("🔔 Ringing... sathi le Accept garnu parchha");
+  const c=peer.call(wid,stream,{metadata:{video:!!video,name:displayName(),wid:myWid()}});
+  if(!c)throw new Error("call-failed");
+  wireCall(c);
+  clearTimeout(callTimer);callTimer=setTimeout(()=>{if(!callStartAt){
+   toast("📞 Jawaf aayena — sathi online/page khulla chha ki check garnus");endCallUI()}},40000);
+ }catch(e){console.log(e);
+  toast(e&&e.name==="NotAllowedError"?"🎤📷 Permission dinus — browser ma Allow garnus"
+   :"📞 Connect bhayena — internet check garera feri try garnus");
+  endCallUI()}}
 $("callVoice").onclick=()=>startCall(chatPeer,false);$("callVideo").onclick=()=>startCall(chatPeer,true);
-$("callAccept").onclick=async()=>{try{localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:true});
- $("localVid").srcObject=localStream;callObj.answer(localStream);$("callAccept").classList.add("hide");
- callObj.on("stream",s=>{$("remoteVid").srcObject=s;$("callSub").textContent="Connected ✅"});callObj.on("close",endCallUI);
-}catch(e){toast("🎤📷 Permission chahinchha")}};
-function endCallUI(){$("callModal").classList.add("hide");if(localStream)localStream.getTracks().forEach(t=>t.stop());localStream=null}
-$("callEnd").onclick=()=>{if(callObj)callObj.close();endCallUI()};
-$("callMute").onclick=()=>{if(localStream)localStream.getAudioTracks().forEach(t=>t.enabled=!t.enabled)};
-$("callCam").onclick=()=>{if(localStream)localStream.getVideoTracks().forEach(t=>t.enabled=!t.enabled)};
+$("callAccept").onclick=async()=>{if(!callObj)return;stopRing();
+ const c=callObj;$("callAccept").classList.add("hide");$("callEnd").textContent="📴 End";
+ callStatus("⏳ Mic/camera kholdai...");
+ try{localStream=await getMedia(incomingVideo);$("localVid").srcObject=localStream;
+  clearTimeout(callTimer);wireCall(c);c.answer(localStream);callStatus("⏳ Connecting...");
+  callTimer=setTimeout(()=>{if(!callStartAt){toast("📞 Connect bhayena — feri try garnus");endCallUI()}},40000);
+ }catch(e){toast("🎤📷 Permission dinus — browser ma Allow garnus");endCallUI()}};
+function endCallUI(){stopRing();clearTimeout(callTimer);clearInterval(callTick);callStartAt=0;
+ $("callModal").classList.add("hide");callStatus("");
+ $("callAccept").classList.remove("hide");$("callEnd").textContent="📴 End";
+ $("callMute").textContent="🔇 Mute";$("callCam").textContent="📷 Camera";
+ try{$("remoteVid").srcObject=null;$("localVid").srcObject=null}catch(e){}
+ if(localStream)localStream.getTracks().forEach(t=>t.stop());localStream=null;
+ if(callObj){const c=callObj;callObj=null;try{c.close()}catch(e){}}}
+$("callEnd").onclick=()=>endCallUI();
+$("callMute").onclick=()=>{if(!localStream)return toast("Call chhaina");
+ const t=localStream.getAudioTracks()[0];if(!t)return;
+ t.enabled=!t.enabled;$("callMute").textContent=t.enabled?"🔇 Mute":"🎤 Unmute";
+ toast(t.enabled?"🎤 Mic on":"🔇 Mic muted")};
+$("callCam").onclick=()=>{if(!localStream)return toast("Call chhaina");
+ const t=localStream.getVideoTracks()[0];if(!t)return toast("📷 Camera chhaina — voice call ho");
+ t.enabled=!t.enabled;$("callCam").textContent=t.enabled?"📷 Camera":"📷 Camera On";
+ toast(t.enabled?"📷 Camera on":"📷 Camera off")};
 $("randomBtn").onclick=()=>{if(!confirm("18+ hunuhuncha? Random stranger chat start garne?"))return;
  openChat("whatsnep-lobby-"+(1+Math.floor(Math.random()*5)),"🎲 Stranger");toast("🎲 Searching... arko manche pani khojdai hunu parchha")};
 $("sathiBtn").onclick=()=>{openChat("sathi-ai","🌸 Sathi AI");chatBubble("Namaste 🙏 Ma Sathi AI hu. Kura garam!",false,"🌸 Sathi AI")};
@@ -701,7 +1147,7 @@ async function renderAdmin(){if(!["owner","admin","mod","dmod"].includes(myRole)
    const rows=[];r.forEach(d=>rows.push('<div class="row"><span class="grow"><b>'+esc(maskEmail(d.id))+"</b></span>"+badgeHtml(d.data().role)+"</div>"));
    $("staffList").innerHTML=rows.length?"<b>🛡️ Staff</b>"+rows.join(""):'<p class="mut">Staff chhaina.</p>'}
   const stat=(v,l)=>'<div class="stat"><div class="v">'+v+'</div><div class="l">'+l+"</div></div>";
-  $("adminStats").innerHTML=stat(u.size,"👥 Total Users")+stat(on,"🟢 Online Now")+stat(ROOMS.length,"💬 Rooms")+stat(staffN,"🛡️ Staff Roles");
+  $("adminStats").innerHTML=stat(u.size,"👥 Total Users")+stat(on,"🟢 Online Now")+stat(allRooms().length,"💬 Rooms")+stat(staffN,"🛡️ Staff Roles");
   drawAdminUsers();
  }catch(e){$("adminStats").innerHTML='<p class="mut">Stats load bhayena.</p>'}}
 $("roleSet").onclick=async()=>{const key=$("roleEmail").value.trim().toLowerCase(),role=$("roleSel").value;
@@ -709,10 +1155,50 @@ $("roleSet").onclick=async()=>{const key=$("roleEmail").value.trim().toLowerCase
  try{if(role==="member")await db.collection("roles").doc(key).delete();
   else await db.collection("roles").doc(key).set({role:role,by:myRole==="owner"?"djneshan":"staff",t:Date.now()});
   toast("✅ Role set: "+role);notify("🛡️ Role assigned "+role);renderAdmin()}catch(e){toast("❌ Permission chhaina")}};
-/* PWA */
-let deferred=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("installBtn").classList.remove("hide")});
-$("installBtn").onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;$("installBtn").classList.add("hide")}
- else toast("iPhone: Share ⬆️ → Add to Home Screen")};
+/* PWA INSTALL — Android (Chrome prompt) + iPhone (Safari Add to Home Screen) */
+let deferred=null;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)
+ ||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const isAndroid=/android/i.test(navigator.userAgent);
+function isStandalone(){return window.matchMedia("(display-mode: standalone)").matches
+ ||window.navigator.standalone===true}
+function renderInstallStatus(){const el=$("installStatus"),card=$("installCard");
+ if(isStandalone()){if(card)card.classList.add("hide");
+  $("installBtn").textContent="✅ Installed";return}
+ if(store.get("installDismissed",false)&&card)card.classList.add("hide");
+ if(el)el.textContent=isIOS
+  ?"🍎 iPhone: Safari ma Share ⬆️ → Add to Home Screen — app jasari khulchha, notification pani aauchha (iOS 16.4+)."
+  :isAndroid?"🤖 Android: Install tap garnus — home screen ma WhatsNep app banchha, chat/call notification aauchha 🔔"
+  :"📲 Browser ko Install / Add to Home Screen bata WhatsNep app thapnus — chat/call notification aauchha 🔔"}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;renderInstallStatus()});
+window.addEventListener("appinstalled",()=>{deferred=null;toast("✅ WhatsNep install bhayo 🎉");
+ notify("📲 WhatsNep app install bhayo",{quiet:true});renderInstallStatus()});
+function installStepsHtml(plat){
+ if(plat==="ios")return "<b>🍎 iPhone / iPad (Safari):</b><br>1️⃣ Safari ma yo page kholnuhos<br>2️⃣ Tala ko <b>Share ⬆️</b> button tap garnus<br>3️⃣ <b>Add to Home Screen</b> chhannus<br>4️⃣ <b>Add</b> tap garnus — WhatsNep icon aauchha 🎉<br><span class='mut'>Notification ko lagi install gareko app kholera 🔔 Notification On garnus (iOS 16.4+).</span>";
+ return "<b>🤖 Android (Chrome):</b><br>1️⃣ <b>Install Garnus</b> button tap garnus<br>2️⃣ Popup ma <b>Install</b> tap garnus<br>3️⃣ Home screen ma WhatsNep icon aauchha 🎉<br><span class='mut'>Button naaaye: Chrome menu ⋮ → <b>Install app / Add to Home screen</b>. Ani app kholera 🔔 Notification On garnus.</span>"}
+function openInstall(plat){plat=plat||(isIOS?"ios":"android");
+ $("installSteps").innerHTML=installStepsHtml(plat);
+ $("installNow").textContent=plat==="ios"?"🍎 Bujhe — Share ⬆️ bata thapchhu":"📲 Install Garnus";
+ $("installNow").dataset.plat=plat;
+ $("installModal").classList.remove("hide")}
+async function installApp(){if(isStandalone())return toast("✅ WhatsNep already install bhaisakeko chha");
+ if(deferred){try{deferred.prompt();const r=await deferred.userChoice;deferred=null;
+   if(r&&r.outcome==="accepted")toast("✅ Install hudai chha 🎉");else openInstall();
+   renderInstallStatus();return}catch(e){}}
+ openInstall()}
+$("installBtn").onclick=installApp;$("installHome").onclick=installApp;
+$("installProfile").onclick=installApp;
+$("installDismiss").onclick=()=>{store.set("installDismissed",true);$("installCard").classList.add("hide");
+ toast("📲 Install option mathi ko Install button ma sadhai chha")};
+$("platAndroid").onclick=()=>openInstall("android");
+$("platIos").onclick=()=>openInstall("ios");
+$("installClose").onclick=()=>$("installModal").classList.add("hide");
+$("installModal").onclick=e=>{if(e.target===$("installModal"))$("installModal").classList.add("hide")};
+$("installNow").onclick=async()=>{if($("installNow").dataset.plat==="ios"){
+   $("installModal").classList.add("hide");
+   toast("🍎 Safari Share ⬆️ → Add to Home Screen → Add");return}
+  $("installModal").classList.add("hide");await installApp()};
+renderInstallStatus();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 renderRooms();
 </script></body></html>
