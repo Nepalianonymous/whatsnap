@@ -71,3 +71,14 @@ merge nagarnus**. Cache `whatsnep-v24`.
 - "Missing or insufficient permissions" fix: friend ID khojna aba `widIndex` (whatsnep-xxxx → uid/name, email chhaina) bata sidhai herinchha, users list query garnu pardaina; Firestore rules ma users/friends/friendRequests ko get/list/create spashta garieko chha — **rules publish garnu parchha**.
 - ID matra (whatsnep- nabhayeko) hale pani milcha; pahilai friend bhaye bhancha; Accept garda duwai ko friend list ma thapinchha; friend list load nabhaye 🔄 Feri try button.
 - Sathi le 1 choti login garera app kholeko hunu parchha (ID index tyahi bela banchha); guest ma friend add hudaina.
+
+## 👥 Friend Fix v25 — SIMPLE rules
+Permission error ajhai aayeko le friend rules ekdam simple: `widIndex`,
+`friendRequests`, `users/{uid}/friends` — **login gareko user le matra**
+read/write (guest lai hoina), field/status/doc-ID check chhaina.
+Code pani eutai write path (fallback chain hataiyo), error ma step
+(`lookup` / `request-write`) + v25 dekhinchha. `firestore.rules`
+**verbatim publish garnus, merge nagarnus** — publish pachi editor ma
+"v25 SIMPLE" dekhinchha ki verify garnus. Cache `whatsnep-v25`.
+Tradeoff: signed-in user le arko ko friend request/index bigarna sakchha
+(email/private data chhaina yaha) — chale pachi pachhi tight garna milcha.

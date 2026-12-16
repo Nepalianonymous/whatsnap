@@ -1606,27 +1606,19 @@ $("addFriend").onclick=async()=>{let id=$("friendId").value.trim().toLowerCase()
   if(to===user.uid)return toast("Afai lai hoina 😄");
   const already=await db.collection("users").doc(user.uid).collection("friends").doc(to).get().catch(()=>null);
   if(already&&already.exists)return toast("✅ "+maskEmail(toName||"Sathi")+" pahilai friend chha");
-  /* v24: merged live rules le fromUid_toUid doc ID + status pending khojeko
-     thiyo, code le from/to auto-ID pathautheo — tyahi mismatch le permission
-     error. Aba duwai schema: deterministic ID + from/to + fromUid/toUid +
-     status pending. Strict rules bhaye purano/minimal schema fallback pani. */
+  /* v25 SIMPLE: eutai write matra — deterministic ID, from/to +
+     fromUid/toUid + status pending. Fallback chain chhaina (error lukthyo).
+     Rules pani simple: login gareko user le friendRequests write milcha. */
   const _t=Date.now(),_rid=user.uid+"_"+to;
-  const _req={from:user.uid,to:to,fromUid:user.uid,toUid:to,fromName:displayName(),
-   toName:toName||"",fromWid:myWid(),toWid:id,status:"pending",t:_t,createdAt:_t};
-  try{const ex=await db.collection("friendRequests").doc(_rid).get().catch(()=>null);
-   if(ex&&ex.exists&&(ex.data().status||"pending")==="pending")
-    return toast("⏳ Request pahilai pathaisakeko chha — sathi le Accept garnu parchha");
-   await db.collection("friendRequests").doc(_rid).set(_req);
-  }catch(e1){
-   try{await db.collection("friendRequests").doc(_rid)
-     .set({fromUid:user.uid,toUid:to,fromName:displayName(),fromWid:myWid(),status:"pending",t:_t});
-   }catch(e2){await db.collection("friendRequests")
-     .add({from:user.uid,to:to,fromName:displayName(),fromWid:myWid(),status:"pending",t:_t})}}
+  try{await db.collection("friendRequests").doc(_rid).set(
+   {from:user.uid,to:to,fromUid:user.uid,toUid:to,fromName:displayName(),
+    toName:toName||"",fromWid:myWid(),toWid:id,status:"pending",t:_t,createdAt:_t});
+  }catch(e){throw Object.assign(e||{},{_step:"request-write"})}
   $("friendId").value="";toast("✅ Friend request pathaiyo"+(toName?" — "+maskEmail(toName):""));
   notify("👥 Friend request sent");
  }catch(e){toast(e&&e.code==="permission-denied"
-   ?"❌ Permission error (permission-denied) — page reload garera feri login garnus, ani try garnus"
-   :"❌ Request gayena — internet check garera feri try garnus")}
+   ?"❌ Permission error v25 ("+(e._step||"lookup")+") — app band garera feri kholnuhos, login check garnus"
+   :"❌ Request gayena ("+((e&&e.code)||"error")+") — internet check garera feri try garnus")}
  finally{btn.disabled=false;btn.textContent="Send Request"}};
 let prevReqIds=null,reqById={};
 function watchRequests(){if(!user)return;
@@ -1643,12 +1635,10 @@ function watchRequests(){if(!user)return;
     .set({uid:b.dataset.from,name:b.dataset.nm,wid:b.dataset.wid,t:Date.now()});
    try{await db.collection("users").doc(b.dataset.from).collection("friends").doc(user.uid)
     .set({uid:user.uid,name:displayName(),wid:myWid(),t:Date.now()})}catch(e){}
-   try{await db.collection("friendRequests").doc(b.dataset.acc).update({status:"accepted"})}catch(e){}
    try{await db.collection("friendRequests").doc(b.dataset.acc).delete()}catch(e){}
    delete reqById[b.dataset.acc];toast("✅ Friend added");draw();renderFriends();
   }catch(e){toast("❌ Accept bhayena ("+((e&&e.code)||"error")+") — reload garera try garnus")}});
   $("reqBox").querySelectorAll("[data-rej]").forEach(b=>b.onclick=async()=>{
-   try{await db.collection("friendRequests").doc(b.dataset.rej).update({status:"rejected"})}catch(e){}
    try{await db.collection("friendRequests").doc(b.dataset.rej).delete()}catch(e){}
    delete reqById[b.dataset.rej];draw()})};
  ["to","toUid"].forEach(f=>db.collection("friendRequests").where(f,"==",user.uid)
