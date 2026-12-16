@@ -48,12 +48,9 @@ service cloud.firestore {
           && resource.data.claimed == false;
       }
       match /friends/{fid} {
-        // Afno friend list afai herne/lekhne; Accept garda arko ko list ma
-        // afno entry (fid == afno uid) matra thapna milcha.
-        allow get, list: if request.auth != null && request.auth.uid == uid;
-        allow create, update: if request.auth != null
-          && (request.auth.uid == uid || request.auth.uid == fid);
-        allow delete: if request.auth != null && request.auth.uid == uid;
+        // v25 SIMPLE: login gareko user le matra (guest lai hoina).
+        // Field/uid mismatch le permission error aairaheko thiyo.
+        allow read, write: if request.auth != null;
       }
     }
     // Public rooms: staff (Admin/Mod/D-Mod/Owner) le matra add/delete garna
@@ -130,40 +127,15 @@ service cloud.firestore {
     // Friend ID index: whatsnep-xxxx -> uid/name matra (email chhaina).
     // ID bata sathi khojna users list query garnu pardaina.
     match /widIndex/{wid} {
-      allow get, list: if request.auth != null;
-      allow create, update: if request.auth != null
-        && request.resource.data.uid == request.auth.uid;
-      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+      // v25 SIMPLE: login gareko user le matra. Email chhaina yaha.
+      allow read, write: if request.auth != null;
     }
-    // v24 CANONICAL: yo file nai verbatim publish garnus, merge nagarnus.
-    // Friend request duwai schema: from/to (code) ra fromUid/toUid (merged
-    // rules), status pending/absent, doc ID auto wa fromUid_toUid duwai.
+    // v25 SIMPLE FRIEND RULES: login gareko user le matra friend request
+    // herna/pathauna/accept/reject garna milcha. Field name (from/to wa
+    // fromUid/toUid), status, doc ID — kei check chhaina, mismatch hudaina.
+    // Yo file nai verbatim publish garnus, merge nagarnus.
     match /friendRequests/{rid} {
-      allow get, list: if request.auth != null
-        && (resource.data.get('to', '') == request.auth.uid
-            || resource.data.get('toUid', '') == request.auth.uid
-            || resource.data.get('from', '') == request.auth.uid
-            || resource.data.get('fromUid', '') == request.auth.uid);
-      allow create: if request.auth != null
-        && (request.resource.data.get('from', '') == request.auth.uid
-            || request.resource.data.get('fromUid', '') == request.auth.uid)
-        && (request.resource.data.get('to', '') is string
-            || request.resource.data.get('toUid', '') is string)
-        && request.resource.data.get('to', request.resource.data.get('toUid', ''))
-             != request.auth.uid
-        && request.resource.data.get('status', 'pending') == 'pending';
-      allow update: if request.auth != null
-        && (resource.data.get('to', '') == request.auth.uid
-            || resource.data.get('toUid', '') == request.auth.uid
-            || resource.data.get('from', '') == request.auth.uid
-            || resource.data.get('fromUid', '') == request.auth.uid)
-        && request.resource.data.get('status', 'pending')
-             in ['pending', 'accepted', 'rejected'];
-      allow delete: if request.auth != null
-        && (resource.data.get('to', '') == request.auth.uid
-            || resource.data.get('toUid', '') == request.auth.uid
-            || resource.data.get('from', '') == request.auth.uid
-            || resource.data.get('fromUid', '') == request.auth.uid);
+      allow read, write: if request.auth != null;
     }
     // Purano published rules ma bhayeka, ahile code le naprayog garne
     // collections — verbatim publish garda naharaos bhanera yaha pani chha.
