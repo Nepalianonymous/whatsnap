@@ -12,9 +12,9 @@ Live: https://nepalianonymous.github.io/whatsnap/
 - Home dashboard: popular + recent rooms, daily reward, announcements
 - Public chatrooms: live member count (n/80), live members
 - 🌐 Public room add: Admin/Mod/D-Mod/Owner matra (Firestore `publicRooms`, staff-only rules) — sabai user le dekhchhan, staff le delete pani milcha; Games category room = gaming room
-- Moderation: mute / kick / ban / unban, enforced in Firestore rules
+- Moderation: mute / kick / ban / unban, enforced in Firestore rules (Owner kahile mute/ban hudaina; message fail bhaye sanchhai mute chha ki check garera matra bhancha — false muted fix, member heartbeat le online count sahi)
 - 🎮 Mig33 TEXT games — gaming room ma matra (Gaming Room / Quiz Arena / Dice & Cards + staff le banayeko Games room); aru room ma game command lock 🔒
-- Text games chat ma type garera: .quiz (A/B/C) .dice 20 .lowcard .highcard .guess .word .math .hangman .rps rock .coin head .cricket (1-6) .ludo (roll) .ttt (1-9) .games .score .stopgame — bet optional, quiz/guess/word/math ma room sabai le answer dina milcha
+- 🎮 Mig33 JOIN games: .dice .lowcard .highcard .rps .coin .cricket .ludo .ttt le table open huncha, sathi .join (wa JOIN button) garera join, host .start (45s auto-start, table full bhaye turuntai; eklo bhaye CPU) — turn-by-turn text move (roll/draw/rock-paper-scissors/head-tail/1-6/1-9), .players list, .leavegame; .quiz .guess .word .math .hangman open-join (answer type = join); bet optional host ko, jite dobbar
 - Full Mig33 chatroom: blue tab bar (Chat / Members / Games / Gifts / Seats), orange room header + online count, topic strip, white line-style chat (avatar + colored name + role tag, no bubbles), emoji bar + composer; old stacked-card room UI deleted
 - Members drawer (Online count, colored names, Owner/Admin/Operator/D-Mod labels, ⋮ menu), 9 numbered voice seats, Gift Coin tabs (Gift/Hot/Event/Exclusive) with quantity + Send
 - Operator menu (⋮ or tap a name in chat): Promote Admin (Owner) / Promote operator / Promote D-Mod / Remove operator, Mute 10min, Kick out, Ban/Unban — role-gated, staff protected from Mod actions

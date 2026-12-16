@@ -23,10 +23,11 @@ service cloud.firestore {
     }
     function isMutedOrBanned(roomId) {
       let p = /databases/$(database)/documents/rooms/$(roomId)/mod/$(request.auth.uid);
-      return exists(p) && (
+      // Owner kahile mute/ban hudaina; expired mute le rokdaina.
+      return !isOwner() && exists(p) && (
         get(p).data.action == 'ban'
         || ((get(p).data.action == 'mute' || get(p).data.action == 'kick')
-            && get(p).data.until > request.time.toMillis())
+            && get(p).data.get('until', 0) > request.time.toMillis())
       );
     }
     match /users/{uid} {
@@ -49,12 +50,17 @@ service cloud.firestore {
       allow create: if request.auth != null
         && (isStaff() || roomId in ['nepal','world','friendship','music','gaming',
              'quiz-arena','dice-arena','fun','tech','love','students','abroad']);
-      allow update: if isStaff();
+      // Staff full update; member le name matra (first-join merge) — natra
+      // existing room ma join garda member write nai rokkinthyo (0 online bug).
+      allow update: if isStaff()
+        || (request.auth != null
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']));
       match /messages/{mid} {
         allow read: if request.auth != null;
         allow create: if request.auth != null
           && request.resource.data.uid == request.auth.uid
-          && request.resource.data.get('role', 'member') == (isOwner() ? 'owner' : roleOf())
+          && (request.resource.data.get('role', 'member') == 'member'
+              || request.resource.data.get('role', 'member') == (isOwner() ? 'owner' : roleOf()))
           && !isMutedOrBanned(roomId);
         allow delete: if request.auth != null
           && (resource.data.uid == request.auth.uid || isStaff());
@@ -62,7 +68,9 @@ service cloud.firestore {
       match /members/{uid} {
         allow read: if request.auth != null;
         allow write: if request.auth != null && request.auth.uid == uid
-          && request.resource.data.get('role', 'member') == (isOwner() ? 'owner' : roleOf());
+          && (request.resource.data.get('role', 'member') == 'member'
+              || request.resource.data.get('role', 'member') == (isOwner() ? 'owner' : roleOf()));
+        allow delete: if request.auth != null && request.auth.uid == uid;
       }
       match /mod/{uid} {
         allow read: if request.auth != null;
