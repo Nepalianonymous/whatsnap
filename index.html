@@ -204,6 +204,38 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 .hdbadge{display:inline-block;margin-top:7px;background:#facc15;color:#713f12;font-weight:1000;border-radius:99px;padding:5px 14px;font-size:16px}
 .hdwin{background:linear-gradient(145deg,#92400e,#f59e0b 55%,#facc15);color:#451a03;text-align:center}
 .hdwin .trophy{font-size:64px;filter:drop-shadow(0 10px 16px rgba(120,53,15,.5))}
+/* ===== Game Lobby — screenshot style (Game Zone / PLAY NOW cards) ===== */
+.lobbyHero{background:radial-gradient(420px 200px at 85% -20%,rgba(255,150,0,.45),transparent),linear-gradient(145deg,#1e1b4b,#0b2a4d 55%,#3b0764);border:1px solid #4c3a8a;border-radius:22px;padding:18px;margin:12px 0;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.lobbyHero h2{margin:0;font-size:30px}.livePill{background:#052e1b;color:#4ade80;border:1px solid #22c55e;border-radius:99px;padding:3px 12px;font-weight:900;font-size:12px;vertical-align:6px;margin-left:8px}
+.lobbyStats{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.lobbyStats span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:800}
+.lchips{display:flex;gap:8px;overflow-x:auto;padding:6px 0 12px}.lchips button{flex:none;background:#3b0f2e;color:#fbcfe8;border:1px solid #7e2255;padding:10px 18px;border-radius:14px;font-weight:800}
+.lchips button.on{background:linear-gradient(90deg,#be185d,#9333ea);color:#fff;border-color:#f472b6}
+.gameGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gcard{border-radius:20px;padding:16px 12px 13px;text-align:center;color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:0 12px 26px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.4);position:relative;overflow:hidden}
+.gcard:before{content:"";position:absolute;inset:0;background:radial-gradient(180px 90px at 50% -10%,rgba(255,255,255,.5),transparent)}
+.gcard>*{position:relative}.gcard .gic{font-size:54px;display:block;filter:drop-shadow(0 8px 12px rgba(0,0,0,.45))}
+.gcard b{font-size:17px;display:block;margin-top:4px;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.gcard .gdesc{font-size:12px;opacity:.94;display:block;margin:4px 0 10px;line-height:1.4}
+.gcard .play{background:linear-gradient(90deg,#0284c7,#2563eb);color:#fff;font-weight:1000;letter-spacing:.4px;border-radius:99px;padding:10px 20px;box-shadow:0 6px 16px rgba(2,132,199,.55);width:100%}
+.gcard .gmode{position:absolute;top:9px;right:9px;background:rgba(0,0,0,.45);border-radius:99px;padding:2px 9px;font-size:10px;font-weight:900}
+.gc1{background:linear-gradient(160deg,#2563eb,#0ea5e9)}.gc2{background:linear-gradient(160deg,#db2777,#9333ea)}
+.gc3{background:linear-gradient(160deg,#ea580c,#f59e0b)}.gc4{background:linear-gradient(160deg,#059669,#65a30d)}
+.gc5{background:linear-gradient(160deg,#7c3aed,#2563eb)}.gc6{background:linear-gradient(160deg,#dc2626,#ea580c)}
+.gc7{background:linear-gradient(160deg,#0891b2,#2563eb)}.gc8{background:linear-gradient(160deg,#be185d,#e11d48)}
+@media(min-width:640px){.gameGrid{grid-template-columns:repeat(3,1fr)}}
+/* HD boards: Snakes / Connect Four / Memory */
+.hdsnakes{background:linear-gradient(160deg,#14532d,#16a34a 55%,#0ea5e9)}
+.hdsgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-top:10px}
+.hdscell{aspect-ratio:1;display:grid;place-items:center;border-radius:6px;background:rgba(255,255,255,.85);color:#14532d;font-size:10px;font-weight:800;position:relative}
+.hdscell.alt{background:#bbf7d0}.hdscell .pawn{font-size:15px;line-height:1}
+.hdc4{background:linear-gradient(160deg,#1e3a8a,#2563eb 60%,#0891b2);text-align:center}
+.hdc4grid{display:grid;grid-template-columns:repeat(7,38px);gap:5px;justify-content:center;margin-top:10px}
+.hdc4cell{height:38px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.4);font-size:24px}
+.hdc4num{font-size:13px;font-weight:1000;color:#bfdbfe}
+.hdmemory{background:linear-gradient(160deg,#9d174d,#9333ea 65%,#4f46e5);text-align:center}
+.hdmgrid{display:grid;grid-template-columns:repeat(4,56px);gap:8px;justify-content:center;margin-top:10px}
+.hdmcell{height:64px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(160deg,#facc15,#f59e0b);color:#713f12;font-size:30px;font-weight:1000;box-shadow:0 7px 15px rgba(0,0,0,.3)}
+.hdmcell.open{background:linear-gradient(160deg,#fff,#e0e7ff)}
 </style></head><body>
 <section id="auth"><div class="box">
 <img class="logo" src="logo.png" alt="WhatsNep">
@@ -233,12 +265,12 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <button class="tile" data-go="rooms"><span>💬</span>Rooms</button>
 <button class="tile" data-go="friends"><span>👥</span>Friends</button>
 <button class="tile" data-go="shop"><span>🛍️</span>Shop</button>
-<button class="tile" id="tileGames"><span>🎮</span>Gaming Room</button>
+<button class="tile" id="tileGames"><span>🎮</span>Game Lobby</button>
 <button class="tile" data-go="profile"><span>🧑‍🎨</span>Avatar</button>
 <button class="tile" id="tileRandom"><span>🎲</span>Random</button>
 <button class="tile" id="tileDaily"><span>🎁</span>Daily +50</button>
 <button class="tile" data-go="profile"><span>👑</span>VIP</button></div>
-<div class="card">📣 <b>Announcement</b><p class="mut" style="margin-top:6px">Welcome to WhatsNep 🇳🇵 Mig33 text games 🎮 Gaming room ma matra — .quiz .dice .lowcard type garera khelne!</p></div>
+<div class="card">📣 <b>Announcement</b><p class="mut" style="margin-top:6px">Welcome to WhatsNep 🇳🇵 🎮 Game Lobby bata PLAY NOW — Snakes, Connect Four, Memory, LowCard, Cricket sabai gaming room ma, free (gambling chhaina) 😘</p></div>
 <div class="card" id="installCard"><b>📲 WhatsNep App Install Garnus</b>
 <p class="mut" id="installStatus" style="margin:6px 0">Android / iPhone home screen ma app jasari chalaunus — chat ra call notification pani aauchha 🔔</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn o s" id="installHome">📲 Install App</button>
@@ -257,6 +289,20 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <select class="inp" id="newRoomCat"><option value="Fun">😂 Fun</option><option value="Games">🎮 Games — text games chalne gaming room</option><option value="Nepal">🇳🇵 Nepal</option><option value="World">🌍 World</option><option value="Music">🎵 Music</option><option value="Tech">💻 Tech</option></select>
 <input class="inp" id="newRoomDesc" placeholder="Room topic / description (optional)">
 <button class="btn s" id="createRoom">➕ Public Room Add &amp; Join</button></div></div></div>
+
+
+<div class="view hide" id="v-games">
+<div class="lobbyHero"><h2>🎮 Game Zone<span class="livePill">● LIVE</span></h2>
+<p class="mut" style="color:#dbeafe;margin-top:6px">Popular Games — PLAY NOW thichnus, sidhai 🎮 Gaming Room ma table open huncha, sathi <b>.join</b> garera khelchha (eklo bhaye CPU 🤖)</p>
+<div class="lobbyStats"><span>🪙 <b id="lobbyCoins">0</b> WhatsNep Coin</span><span>🏆 Jiteko <b id="lobbyWins">0</b></span><span>⭐ Lv.<b id="lobbyLevel">1</b></span><span>👥 Gaming Room <b id="lobbyOnline">…</b> online</span></div></div>
+<div class="lchips" id="lobbyCats">
+<button data-lcat="All" class="on">▦ All</button><button data-lcat="Multiplayer">👥 Multiplayer</button>
+<button data-lcat="Cards">🃏 Cards</button><button data-lcat="Skill">🧠 Skill</button><button data-lcat="Word">🔤 Word</button></div>
+<h2>🔥 Popular Games</h2><div class="gameGrid" id="lobbyGrid"></div>
+<h2>🕐 Recently Played</h2><div id="lobbyRecent"><p class="mut">Ahile samma kei kheleko chhaina — PLAY NOW bata suru garnus 🎮</p></div>
+<div class="card"><b>📊 My Game Statistics</b><p class="mut" id="lobbyStats" style="margin-top:6px"></p>
+<p class="mut" style="margin-top:6px">✅ Sabai game <b>free</b> ho — gambling game chhaina, paisa halne/nikalne system pani chhaina. WhatsNep Coin game/gift/shop ko virtual coin matra ho.</p>
+<button class="btn o s" id="lobbyRoom" style="margin-top:10px">🎮 Gaming Room Join</button></div></div>
 
 <div class="view hide" id="v-room"><div class="mig">
 <div class="migTabs" id="migTabs">
@@ -294,6 +340,10 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <button data-tgame=".cricket"><b>.cricket 20</b><br>🏏 ⚡ AUTO cricket — HD scorecard, manual hoina</button>
 <button data-tgame=".ludo"><b>.ludo 20</b><br>🎲 ⚡ Auto roll, HD track</button>
 <button data-tgame=".ttt"><b>.ttt 20</b><br>❌ HD board Tic-Tac-Toe — 2 player</button>
+<button data-tgame=".snakes"><b>.snakes</b><br>🐍 Snakes &amp; Ladders — ⚡ auto roll, HD board, free</button>
+<button data-tgame=".connect"><b>.connect</b><br>🔴 Connect Four — column 1-7, HD board, free</button>
+<button data-tgame=".memory"><b>.memory</b><br>🧠 Memory Match — card number type, HD, free</button>
+<button data-tgame=".highlow"><b>.highlow</b><br>🃏 High &amp; Low — high/low guess, real HD card, free</button>
 <button data-tgame=".games"><b>.games</b><br>📜 Sabai game list</button>
 </div>
 <p class="mut" style="margin-top:10px">Mig33 style: game command le <b>table open</b> huncha, sathi le <b>.join</b> type garera (wa JOIN button) join garchha, host le <b>.start</b> garchha (45 sec ma auto-start; eklo bhaye CPU sanga). WhatsNep Coin bet default 🪙10, afai chahiye <b>.dice 20</b>; dice/card/rps/coin <b>auto draw</b>, cricket <b>ball-by-ball AUTO</b> (manual hoina) — <b>sabai game HD visual</b> (HD card/dice/scorecard/board/tiles) huncha. Quiz/Guess/Word/Math/Hangman ma answer type garnu nai join ho 🏆 <b>.players</b> list · <b>.leavegame</b> chhodne · <b>.stopgame</b> rokne</p>
@@ -371,6 +421,7 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <nav><div class="in">
 <button data-go="home" class="on"><span>🏠</span>Home</button>
 <button data-go="rooms"><span>💬</span>Rooms</button>
+<button data-go="games"><span>🎮</span>Games</button>
 <button data-go="friends"><span>👥</span>Friends</button>
 <button data-go="shop"><span>🛍️</span>Shop</button>
 <button data-go="profile"><span>👤</span>Profile</button>
@@ -432,7 +483,7 @@ function renderMe(){const n=user&&user.email===OWNER_EMAIL?"djneshan":displayNam
  $("roleBox").classList.toggle("hide",!["owner","admin"].includes(myRole));renderCreateRoom()}
 function go(v){currentView=v;document.querySelectorAll(".view").forEach(x=>x.classList.add("hide"));$("v-"+v).classList.remove("hide");
  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===v));window.scrollTo(0,0);
- if(v==="rooms"||v==="home")renderRooms();if(v==="friends")renderFriends();if(v==="shop")renderShop();
+ if(v==="rooms"||v==="home")renderRooms();if(v==="friends")renderFriends();if(v==="shop")renderShop();if(v==="games")renderLobby();
  if(v==="profile"){renderMe();renderNotifs();renderAdmin()}}
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
 function migTab(t){document.querySelectorAll(".migPanel").forEach(x=>x.classList.toggle("on",x.id==="mp-"+t));
@@ -443,7 +494,7 @@ document.querySelectorAll("#migTabs button").forEach(b=>b.onclick=()=>{
 $("emojiBar").innerHTML=["😀","😂","😍","😘","😎","😭","😡","👍","👏","🙏","❤️","🔥","🎉","🇳🇵","🌹","🎂"].map(e=>'<button data-emo="'+e+'">'+e+"</button>").join("");
 $("emojiBar").querySelectorAll("[data-emo]").forEach(b=>b.onclick=()=>{$("roomInput").value+=b.dataset.emo;$("roomInput").focus()});
 $("emojiBtn").onclick=()=>$("emojiBar").classList.toggle("hide");
-$("tileGames").onclick=()=>joinRoom("gaming");
+$("tileGames").onclick=()=>go("games");
 $("tileRandom").onclick=()=>go("friends");
 $("tileDaily").onclick=()=>{const d=new Date().toDateString();if(store.get("daily","")===d)return toast("🎁 Aaja ko reward liyisaknu bhayo");
  store.set("daily",d);addCoins(50);addXp(20);notify("🎁 Daily reward +50 coins");toast("🎁 +50 coins!")};
@@ -516,10 +567,50 @@ function enterApp(){$("auth").classList.add("hide");$("app").classList.remove("h
  renderInstallStatus();renderNotifStatus();
  const startGo=new URLSearchParams(location.search).get("go");
  if(startGo==="gaming")joinRoom("gaming");
- else if(["rooms","friends","profile"].includes(startGo))go(startGo);
+ else if(["rooms","friends","profile","games"].includes(startGo))go(startGo);
  const d=new Date().toDateString();if(store.get("loginDay","")!==d){store.set("loginDay",d);addXp(25)}}
 async function setPresence(on){if(!user)return;try{await db.collection("users").doc(user.uid).set(
  {name:user.email===OWNER_EMAIL?"djneshan":displayName(),wid:myWid(),photo:photo||user.photoURL||"",status:store.get("status",""),bio:store.get("bio",""),country:store.get("country",""),level:level(),online:!!on&&!invisible,last:Date.now()},{merge:true})}catch(e){}}
+
+/* ===== GAME LOBBY (screenshot style) — PLAY NOW = gaming room table =====
+   No gambling game chhaina, sabai free. */
+const LOBBY_GAMES=[
+ [".dice","🎲","Dice Battle","⚡ Auto roll HD dice — thulo number jitchha","Multiplayer","2-6P · AUTO","gc1"],
+ [".lowcard","🃏","Low Card","Real HD card auto draw — sano card jitchha","Cards","2-6P · AUTO","gc2"],
+ [".snakes","🐍","Snakes & Ladders","⚡ Auto roll — 🪜 chadhne, 🐍 jharne, 50 pugne jitchha","Multiplayer","2-4P · FREE","gc4"],
+ [".cricket","🏏","Cricket","⚡ Ball-by-ball AUTO — HD scorecard chase","Multiplayer","2P · AUTO","gc3"],
+ [".quiz","🧠","Quiz Battle","A/B/C type — pahila milाउने jitchha","Skill","ALL · OPEN","gc5"],
+ [".ludo","🎲","Ludo Race","⚡ Auto roll HD track — 30 pugne jitchha","Multiplayer","2-4P · AUTO","gc6"],
+ [".connect","🔴","Connect Four","Column 1-7 type — 4 ota line banaune jitchha","Skill","2P · FREE","gc7"],
+ [".memory","🧠","Memory Match","Card number type garera jodi milaune","Skill","ALL · FREE","gc8"],
+ [".highlow","🃏","High & Low","Arko card HIGH ki LOW? Real HD card guess","Cards","2-6P · FREE","gc2"],
+ [".word","🔤","Unscramble Words","HD letter tiles — sahi word type garnus","Word","ALL · OPEN","gc5"],
+ [".ttt","❌","Tic-Tac-Toe","Neon HD board — number 1-9","Skill","2P","gc1"],
+ [".hangman","🪢","Hangman","Ek-ek letter type — word guess","Word","ALL · OPEN","gc8"],
+ [".highcard","🃏","High Card","Real HD card auto draw — thulo card jitchha","Cards","2-6P · AUTO","gc3"],
+ [".guess","🔢","Number Guess","1-100 guess — 🔼🔽 hint HD","Skill","ALL · OPEN","gc7"],
+ [".math","➗","Math Race","Hisab answer type — ⚡ 60 sec","Skill","ALL · OPEN","gc6"],
+ [".rps","✊","Rock Paper Scissors","⚡ Auto draw HD hand","Multiplayer","2P · AUTO","gc4"],
+ [".coin","🪙","Coinflip","⚡ Auto pick + HD coin flip","Multiplayer","2-6P · AUTO","gc3"]];
+let lobbyCat="All";
+function lobbyCard(g){return '<div class="gcard '+g[6]+'"><span class="gmode">'+g[5]+'</span><span class="gic">'+g[1]+'</span><b>'+g[2]+'</b><span class="gdesc">'+g[3]+'</span><button class="play" data-play="'+g[0]+'">▶ PLAY NOW</button></div>'}
+async function renderLobby(){const st=gameStats();
+ $("lobbyCoins").textContent=coins;$("lobbyWins").textContent=st.w;$("lobbyLevel").textContent=level();
+ $("lobbyStats").textContent="🏆 Jiteko "+st.w+" · Hareko "+st.l+" · ⭐ Lv."+level()+" · 🪙 "+coins+" WhatsNep Coin";
+ const list=LOBBY_GAMES.filter(g=>lobbyCat==="All"||g[4]===lobbyCat);
+ $("lobbyGrid").innerHTML=list.map(lobbyCard).join("");
+ const rec=store.get("recentGames",[]).map(c=>LOBBY_GAMES.find(g=>g[0]===c)).filter(Boolean);
+ $("lobbyRecent").innerHTML=rec.length?'<div class="gameGrid">'+rec.map(lobbyCard).join("")+"</div>"
+  :'<p class="mut">Ahile samma kei kheleko chhaina — PLAY NOW bata suru garnus 🎮</p>';
+ document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>playLobby(b.dataset.play));
+ $("lobbyOnline").textContent=await roomCount("gaming")}
+$("lobbyCats").querySelectorAll("button").forEach(b=>b.onclick=()=>{lobbyCat=b.dataset.lcat;
+ $("lobbyCats").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));renderLobby()});
+$("lobbyRoom").onclick=()=>joinRoom("gaming");
+async function playLobby(cmd){store.set("recentGames",[cmd,...store.get("recentGames",[]).filter(x=>x!==cmd)].slice(0,4));
+ await joinRoom("gaming");migTab("chat");
+ setTimeout(()=>handleCmd(cmd),350)}
+
 /* ROOMS */
 const ROOMS=[["nepal","🇳🇵 Nepal Chat","Nepal","#dc2626","🇳🇵"],["world","🌍 Worldwide","World","#0284c7","🌍"],["friendship","🤝 Friendship","Fun","#db2777","🤝"],["music","🎵 Music Lovers","Music","#7c3aed","🎵"],["gaming","🎮 Gaming Room","Games","#ea580c","🎮"],["quiz-arena","🧠 Quiz Arena","Games","#9333ea","🧠"],["dice-arena","🎲 Dice & Cards","Games","#b45309","🎲"],["fun","😂 Entertainment","Fun","#ca8a04","😂"],["tech","💻 Technology","Tech","#0891b2","💻"],["love","❤️ Love","Fun","#e11d48","❤️"],["students","📚 Students","Nepal","#16a34a","📚"],["abroad","✈️ Abroad Nepali","World","#2563eb","✈️"]];
 let customRooms=store.get("publicRooms",[]),publicRoomsAt=0;
@@ -676,6 +767,7 @@ async function modAction(uid,act){if(!uid||!user)return;
  try{await db.collection("rooms").doc(room).collection("mod").doc(uid).set({action:act==="unban"?"none":act,until:Date.now()+(act==="mute"?600000:60000),by:myRole});
   postRoom("🛡️ "+act.toUpperCase()+" action bhayo","sys");toast("✅ "+act)}catch(e){toast("❌ Permission chhaina")}}
 async function modMenu(uid){if(!uid||!user)return;const act=prompt("Action: mute / kick / ban / unban");if(!act)return;modAction(uid,act.trim().toLowerCase())}
+const SNAKE_MAP={47:26,38:15,32:10,24:5,17:7},LADDER_MAP={4:25,11:28,20:38,29:45,36:44};
 function richText(t){let h=esc(maskEmail(t));
  h=h.replace(/\[\[CARD:([A-Z0-9]+)([♠♥♦♣])\]\]/g,(x,r,su)=>'<span class="hdwrap"><span class="hdcard'+((su==="♥"||su==="♦")?" red":"")+'"><span class="cr">'+r+'<br>'+su+'</span><span class="cs">'+su+'</span><span class="cr2">'+r+'<br>'+su+'</span></span></span>');
  h=h.replace(/\[\[DICE:([1-6])\]\]/g,(x,n)=>{const on={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n];return '<span class="hdwrap"><span class="hddice">'+Array.from({length:9},(_,i)=>'<i class="'+(on.includes(i)?"":"off")+'"></i>').join("")+'</span></span>'});
@@ -691,6 +783,17 @@ function richText(t){let h=esc(maskEmail(t));
  h=h.replace(/\[\[LUDO:([0-9,]{3,15})\]\]/g,(x,ps)=>{const col=["#ef4444","#38bdf8","#facc15","#4ade80"],pawn=["🔴","🔵","🟡","🟢"];return '<span class="hdpanel hdludo"><span class="hdtitle">🎲 Ludo Race → 30</span>'+ps.split(",").map((n,i)=>'<span class="hdtrack" style="display:block">'+pawn[i]+" "+n+'/30<span class="bar" style="display:block"><span class="fill" style="display:block;width:'+Math.round(n/30*100)+"%;background:"+col[i]+'"></span></span></span>').join("")+"</span>"});
  h=h.replace(/\[\[CRICKET:(\d):(\d):(\d+):(\d+):([0-6]):(play|out|win|over)\]\]/g,(x,bat,bowl,score,target,balls,st)=>{const badge=balls==="0"?"⚡ AUTO START — ball aaudai chha":st==="out"?"💥 OUT!":st==="win"?"🎉 CHASE COMPLETE!":st==="over"?"🏁 OVER SAKIYO":bat==="6"?"🚀 SIX!":bat==="4"?"🔥 FOUR!":"🏏 Ball "+balls+"/6";return '<span class="hdpanel hdcricket"><span class="hdtitle">🏏 Cricket — Auto</span><span class="hdvs"><span class="hdhand">🏏</span><span class="hdbignum" style="font-size:40px">'+bat+'<small style="font-size:18px"> bat</small></span><span class="hdvsbadge">VS</span><span class="hdbignum" style="font-size:40px">'+bowl+'<small style="font-size:18px"> bowl</small></span><span class="hdhand">⚾</span></span><div class="hdscore">'+score+" / "+target+'</div><span class="hdsub">Target chase · chahine '+Math.max(0,target-score)+' run</span><span class="hdballs">'+Array.from({length:6},(_,i)=>'<span class="hdball'+(i<balls?" done":"")+'"></span>').join("")+'</span><br><span class="hdbadge">'+badge+"</span></span>"});
  h=h.replace(/\[\[WIN:(\d+)\]\]/g,'<span class="hdpanel hdwin"><div class="trophy">🏆</div><div class="hdscore">+$1 🪙</div><span class="hdsub">WhatsNep Coin jityo 🎉</span></span>');
+ h=h.replace(/\[\[SNAKES:([0-9,]{1,15})\]\]/g,(x,ps)=>{const pos=ps.split(",").map(Number),pawn=["🔴","🔵","🟡","🟢"];
+  let cells="";for(let n=50;n>=1;n--){const pi=pos.indexOf(n);
+   cells+='<span class="hdscell'+((Math.floor((n-1)/10)%2)?" alt":"")+'">'+(pi>=0?'<span class="pawn">'+pawn[pi]+"</span>":SNAKE_MAP[n]?"🐍":LADDER_MAP[n]?"🪜":n)+"</span>"}
+  return '<span class="hdpanel hdsnakes"><span class="hdtitle">🐍 Snakes &amp; Ladders → 50</span><span class="hdsgrid">'+cells+'</span><span class="hdsub">'+pos.map((n,i)=>pawn[i]+" "+n+"/50").join(" · ")+" · 🪜 ladder · 🐍 snake</span></span>"});
+ h=h.replace(/\[\[C4:([RO.]{42})\]\]/g,(x,b)=>'<span class="hdpanel hdc4"><span class="hdtitle">🔴 Connect Four 🟡</span><span class="hdc4grid">'
+  +[1,2,3,4,5,6,7].map(n=>'<span class="hdc4num">'+n+"</span>").join("")
+  +b.split("").map(c=>'<span class="hdc4cell">'+(c==="R"?"🔴":c==="O"?"🟡":"")+"</span>").join("")
+  +'</span><span class="hdsub">👉 Column 1-7 type garnus</span></span>');
+ h=h.replace(/\[\[MEM:([^\]]{5,80})\]\]/g,(x,cells)=>'<span class="hdpanel hdmemory"><span class="hdtitle">🧠 Memory Match</span><span class="hdmgrid">'
+  +cells.split(",").map((c,i)=>'<span class="hdmcell'+(c==="?"?"":" open")+'">'+(c==="?"?(i+1):c)+"</span>").join("")
+  +'</span><span class="hdsub">👉 Card number 1-12 type garnus — jodi milaunus</span></span>');
  return h.replace(/\n/g,"<br>")}
 function msgHtml(m){const nm=maskEmail(m.name||"WhatsNep user");
  if(m.kind==="sys")return'<div class="mline sys"><span>'+esc(maskEmail(m.text))+"</span></div>";
@@ -779,12 +882,12 @@ drawQty();
 /* ===== Mig33 TEXT GAMES — gaming room ma matra, chat ma type garera khelne ===== */
 const QUIZ=[["Nepal ko rajdhani kun ho?",["Pokhara","Kathmandu","Dharan"],1],["Sagarmatha ko uchai kati m?",["8848","7654","9123"],0],["Nepal ko jhanda kasto chha?",["Charkune","Dui trikon","Golakar"],1],["Buddha kaha janmeka hun?",["Kathmandu","Lumbini","Pokhara"],1],["1 dozen = kati?",["10","12","20"],1],["Pani ko formula?",["CO2","H2O","O2"],1],["Nepal ko rashtriya janawar?",["Bagh","Gaida","Gai"],2],["Dashain kati din ko huncha?",["7","10","15"],2],["Football ma ek team ma kati player?",["9","10","11"],2],["Surya kata bata udauchha?",["Paschim","Purba","Uttar"],1],["Nepal ma kati jilla chhan?",["75","77","79"],1],["Laligurans ke ho?",["Rashtriya phool","Rashtriya panchi","Rashtriya rukh"],0]];
 const WORDS=[["NEPAL","hamro desh"],["KATHMANDU","rajdhani"],["SAGARMATHA","sansar ko aglo himal"],["POKHARA","tal ko sahar"],["MOMO","mitho khana"],["CRICKET","khel"],["DASHAIN","chad parba"],["TIHAR","batti ko chad"],["HIMAL","pahad"],["BUDDHA","Lumbini"],["GAIDA","rashtriya janawar"],["LALIGURANS","rashtriya phool"]];
-const GAME_CMDS=[".games",".quiz",".dice",".lowcard",".highcard",".guess",".word",".math",".hangman",".rps",".coin",".cricket",".ludo",".ttt",".score"];
+const GAME_CMDS=[".games",".quiz",".dice",".lowcard",".highcard",".guess",".word",".math",".hangman",".rps",".coin",".cricket",".ludo",".ttt",".snakes",".snake",".connect",".c4",".memory",".highlow",".hl",".score"];
 let activeGame=null,remoteLobby=null,seenMsgs=new Set(),msgsInit=false,creditedWins=store.get("creditedWins",[]);
 function resetRoomGame(){if(activeGame&&activeGame.timer)clearTimeout(activeGame.timer);
  activeGame=null;remoteLobby=null;seenMsgs=new Set();msgsInit=false;updateJoinBar()}
 function renderCmdBar(){const base=[".help",".gift",".level",".coins",".members",".rules",".joke"];
- const list=isGamingRoom(room)?[".help",".games",".join",".start",".quiz",".dice",".lowcard",".guess",".word",".math",".cricket",".ludo",".gift",".members"]:base;
+ const list=isGamingRoom(room)?[".help",".games",".join",".start",".quiz",".dice",".lowcard",".snakes",".connect",".memory",".highlow",".cricket",".ludo",".gift",".members"]:base;
  $("cmdBar").innerHTML=list.map(c=>'<button data-cmd="'+c+'">'+c+"</button>").join("");
  $("cmdBar").querySelectorAll("button").forEach(b=>b.onclick=()=>handleCmd(b.dataset.cmd))}
 function updateGamePanel(){const g=isGamingRoom(room);
@@ -831,6 +934,13 @@ function startHangman(){if(busyGame())return;const w=WORDS[Math.floor(Math.rando
  activeGame={type:"hangman",label:"🪢 Hangman",word:w[0],got:[],wrong:0,starter:myWid()};
  postRoom("🪢 HANGMAN (hint: "+w[1]+")\n[[HANG:"+hangPattern(activeGame).replace(/ /g,"")+":0]]\n👉 Join garna ek-ek letter type garnus — 6 galti = game over. Jitne +30🪙","game");
  armGameTimeout(180000,()=>postRoom("⏰ Hangman time sakiyo! Word thiyo: "+w[0],"game"))}
+function startMemory(){if(busyGame())return;
+ const pairs=["🍎","🍌","🍇","🍓","🍊","🍋"],deck=pairs.concat(pairs);
+ for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+ activeGame={type:"memory",label:"🧠 Memory Match",deck:deck,matched:[],shown:[],scores:{},starter:myWid()};
+ postRoom("🧠 MEMORY MATCH — 6 jodi milaunus!\n[[MEM:"+deck.map(()=>"?").join(",")+"]]\n👉 Join garna card number 1-12 type garnus, dui card kholnus — jodi milaye feri chance, sabai bhanda badi jodi jitchha +30🪙 (3 min)","game");
+ armGameTimeout(180000,()=>postRoom("⏰ Memory time sakiyo!","game"))}
+function memToken(g){return "[[MEM:"+g.deck.map((c,i)=>(g.matched.includes(i)||g.shown.includes(i))?c:"?").join(",")+"]]"}
 function ludoBar(n){const f=Math.round(n/30*10);return"▓".repeat(f)+"░".repeat(10-f)+" "+n+"/30"}
 function tttBoard(b){const cell=i=>b[i]==="X"?"❌":b[i]==="O"?"⭕":(i+1)+"️⃣";
  return[0,1,2].map(r=>[0,1,2].map(c=>cell(r*3+c)).join(" ")).join("\n")}
@@ -851,6 +961,12 @@ function autoDrawAll(g){
   if(!g.moves[x.name])processAnswer(g.type==="coin"?(Math.random()<.5?"head":"tail"):["rock","paper","scissors"][Math.floor(Math.random()*3)],x.name,false)}));
  if(g.type==="ludo")autoLater(g,1200,()=>{const cur=g.players[g.turn];if(cur)processAnswer("roll",cur.name,cur.name===displayName())});
  if(g.type==="cricket"){g.autoCricket=true;autoLater(g,1400,()=>autoCricketBall(g))}
+ if(g.type==="snakes")autoLater(g,1200,()=>{const cur=g.players[g.turn];if(cur)processAnswer("roll",cur.name,cur.name===displayName())});
+ if(g.type==="connect"){const mn=g.moveNo||0;autoLater(g,25000,()=>{if((g.moveNo||0)!==mn)return;
+  const cur=g.players[g.turn],cols=[0,1,2,3,4,5,6].filter(c=>!g.board[c]);
+  if(cur&&cols.length)processAnswer(String(cols[Math.floor(Math.random()*cols.length)]+1),cur.name,false)})}
+ if(g.type==="highlow")g.players.forEach((x,i)=>autoLater(g,12000+i*700,()=>{
+  if(!g.moves[x.name])processAnswer(Math.random()<.5?"high":"low",x.name,false)}));
  if(g.type==="ttt")autoLater(g,20000,()=>{const cur=g.players[g.turn];const e=g.board.map((x,j)=>x?null:j).filter(x=>x!==null);
   if(cur&&e.length)processAnswer(String(e[Math.floor(Math.random()*e.length)]+1),cur.name,false)})}
 function autoCricketBall(g){if(activeGame!==g||g.phase!=="playing")return;
@@ -865,7 +981,10 @@ const TABLE_CFG={
  coin:{label:"🪙 Coinflip",max:6,how:"⚡ AUTO PICK + AUTO FLIP — HD coin afai ghumchha"},
  cricket:{label:"🏏 Cricket",max:2,how:"⚡ AUTO CRICKET — ball-by-ball afai khelchha, HD scorecard herne matra! Bat=bowl bhaye OUT, 6 ball ma target chase"},
  ludo:{label:"🎲 Ludo Race",max:4,how:"⚡ AUTO ROLL turn-by-turn — pahila 30 pugne jitchha (roll type pani milcha)"},
- ttt:{label:"❌ Tic-Tac-Toe",max:2,how:"afno turn ma number 1-9 type garnus — HD board"}};
+ ttt:{label:"❌ Tic-Tac-Toe",max:2,how:"afno turn ma number 1-9 type garnus — HD board"},
+ snakes:{label:"🐍 Snakes & Ladders",max:4,how:"⚡ AUTO ROLL turn-by-turn — 🪜 ladder chadhne, 🐍 snake le jharne, pahila 50 pugne jitchha (free)"},
+ connect:{label:"🔴 Connect Four",max:2,how:"afno turn ma column 1-7 type garnus — 🔴🟡 4 ota line (↔↕↗↘) banaune jitchha (free)"},
+ highlow:{label:"🃏 High & Low",max:6,how:"dekheko card bhanda arko card HIGH ki LOW — high/low type garnus (12 sec ma auto pick), milाउने jitchha (free)"}};
 function roster(g){return g.players.map(x=>x.name+(x.host?" 👑host":x.cpu?" 🤖":"")).join(", ")}
 function gamePrize(g){return g.bet?g.bet*2:20}
 function updateJoinBar(){const bar=$("joinBar");if(!bar)return;
@@ -892,11 +1011,18 @@ function beginTable(){const g=activeGame;if(!g||g.phase!=="lobby")return;
  if(g.type==="cricket"){g.target=18+Math.floor(Math.random()*13);g.score=0;g.balls=0;g.pending={}}
  if(g.type==="ludo"){g.pos={};g.players.forEach(x=>g.pos[x.name]=0);g.turn=0}
  if(g.type==="ttt"){g.board=Array(9).fill("");g.turn=0}
- if(g.type==="lowcard"||g.type==="highcard")g.deck=shuffledDeck();g.autoTimers=[];
+ if(g.type==="lowcard"||g.type==="highcard"||g.type==="highlow")g.deck=shuffledDeck();
+ if(g.type==="snakes"){g.pos={};g.players.forEach(x=>g.pos[x.name]=0);g.turn=0}
+ if(g.type==="connect"){g.board=Array(42).fill("");g.turn=0;g.moveNo=0}
+ if(g.type==="highlow")g.first=g.deck.pop();
+ g.autoTimers=[];
  postRoom("🎮 GAME START: "+g.label+"\nPlayers: "+roster(g)+"\n👉 "+TABLE_CFG[g.type].how+
   (g.type==="cricket"?"\n🏏 "+g.players[0].name+" (batter) le "+g.target+" chase garne, bowler "+g.players[1].name+"\n[[CRICKET:0:0:0:"+g.target+":0:play]]":"")+
   (g.type==="ttt"?"\n[[TTT:"+g.board.map(c=>c||".").join("")+"]]\n❌ "+g.players[0].name+" ko turn — number 1-9":"")+
-  (g.type==="ludo"?"\n🎲 "+g.players[0].name+" ko turn — roll type garnus":""),"game");
+  (g.type==="ludo"?"\n🎲 "+g.players[0].name+" ko turn — roll type garnus":"")+
+  (g.type==="snakes"?"\n[[SNAKES:"+g.players.map(()=>0).join(",")+"]]\n🎲 "+g.players[0].name+" ko turn — ⚡ auto roll":"")+
+  (g.type==="connect"?"\n[[C4:"+g.board.map(c=>c||".").join("")+"]]\n🔴 "+g.players[0].name+" ko turn — column 1-7":"")+
+  (g.type==="highlow"?"\n🃏 Pahilo card: "+g.first.lbl+"\n[[CARD:"+g.first.lbl.slice(0,-1)+g.first.suit+"]]\n👉 Arko card HIGH ki LOW? high / low type garnus":""),"game");
  updateJoinBar();autoDrawAll(g);
  g.timer=setTimeout(()=>{if(activeGame===g){postRoom("⏰ "+g.label+" time sakiyo — bet farkiyo","game");endGame(true);updateJoinBar()}},300000)}
 function finishTable(winnerName,what){const g=activeGame;if(!g)return;
@@ -913,10 +1039,23 @@ function cpuMove(g){if(!g.players.some(x=>x.cpu))return;
   else if(g.type==="rps")processAnswer(["rock","paper","scissors"][Math.floor(Math.random()*3)],"CPU",false);
   else if(g.type==="coin")processAnswer(Math.random()<.5?"head":"tail","CPU",false);
   else if(g.type==="cricket")processAnswer(String(1+Math.floor(Math.random()*6)),"CPU",false);
+  else if(g.type==="snakes")processAnswer("roll","CPU",false);
+  else if(g.type==="highlow")processAnswer(Math.random()<.5?"high":"low","CPU",false);
+  else if(g.type==="connect"){const cols=[0,1,2,3,4,5,6].filter(c=>!g.board[c]);
+   const drop=(b,c,p)=>{for(let r=5;r>=0;r--){if(!b[r*7+c]){b[r*7+c]=p;return r}}return -1};
+   let mv=-1;for(const p of["O","R"]){for(const c of cols){const b=g.board.slice();drop(b,c,p);
+    if(c4Win(b,p)){mv=c;break}}if(mv>=0)break}
+   if(mv<0)mv=cols[Math.floor(Math.random()*cols.length)];
+   processAnswer(String(mv+1),"CPU",false)}
   else if(g.type==="ttt"){const e=g.board.map((x,j)=>x?null:j).filter(x=>x!==null);
    let mv=-1;for(const p of["O","X"]){for(const j of e){g.board[j]=p;const w=tttWin(g.board,p);g.board[j]="";if(w){mv=j;break}}if(mv>=0)break}
    if(mv<0)mv=e[Math.floor(Math.random()*e.length)];
    processAnswer(String(mv+1),"CPU",false)}},900)}
+function c4Win(b,p){for(let r=0;r<6;r++)for(let c=0;c<7;c++){if(b[r*7+c]!==p)continue;
+  for(const[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]]){let ok=true;
+   for(let k=1;k<4;k++){const rr=r+dr*k,cc=c+dc*k;
+    if(rr<0||rr>5||cc<0||cc>6||b[rr*7+cc]!==p){ok=false;break}}
+   if(ok)return true}}return false}
 function tableMove(g,v,name,isMine,isAuto){
  const player=g.players.find(x=>x.name===name);
  if(!player){if(isMine)toast("Pahila .join garnus — table ma chhainau");return true}
@@ -1017,6 +1156,56 @@ function tableMove(g,v,name,isMine,isAuto){
   postRoom("❌⭕ "+name+": "+(mark==="X"?"❌":"⭕")+" "+v+hdB+"\n👉 "+g.players[g.turn].name+" ("+(g.turn===0?"❌":"⭕")+") ko turn — number 1-9","game");
   if(g.players[g.turn].cpu)cpuMove(g);
   return true}
+ if(g.type==="snakes"){
+  if(v!=="roll")return false;
+  const cur=g.players[g.turn];
+  if(name!==cur.name){if(isMine)toast("⏳ "+cur.name+" ko turn chha");return true}
+  const a=1+Math.floor(Math.random()*6);let to=g.pos[name]+a,note="";
+  if(to>=50)to=50;
+  else if(LADDER_MAP[to]){note=" 🪜 Ladder! "+to+" → "+LADDER_MAP[to];to=LADDER_MAP[to]}
+  else if(SNAKE_MAP[to]){note=" 🐍 Snake! "+to+" → "+SNAKE_MAP[to];to=SNAKE_MAP[to]}
+  g.pos[name]=to;
+  const hd="\n[[DICE:"+a+"]]\n[[SNAKES:"+g.players.map(x=>g.pos[x.name]).join(",")+"]]\n"+
+   g.players.map((x,i)=>["🔴","🔵","🟡","🟢"][i]+" "+x.name+" "+g.pos[x.name]+"/50").join(" · ");
+  if(to===50){postRoom("🐍 "+name+" 50 pugyo! 🎉"+hd,"game");finishTable(name,g.label);return true}
+  g.turn=(g.turn+1)%g.players.length;
+  postRoom("🎲 AUTO ROLL "+name+": "+a+" → "+to+"/50"+note+hd+
+   "\n👉 "+g.players[g.turn].name+" ko turn — ⚡ auto roll hudai chha","game");
+  autoDrawAll(g);
+  return true}
+ if(g.type==="connect"){
+  if(!/^[1-7]$/.test(v))return false;
+  const cur=g.players[g.turn],mark=g.turn===0?"R":"O",col=+v-1;
+  if(name!==cur.name){if(isMine)toast("⏳ "+cur.name+" ko turn chha");return true}
+  let row=-1;for(let r=5;r>=0;r--)if(!g.board[r*7+col]){row=r;break}
+  if(row<0){if(isMine)toast("Column "+v+" full chha — arko column");return true}
+  g.board[row*7+col]=mark;g.moveNo=(g.moveNo||0)+1;
+  const hdB="\n[[C4:"+g.board.map(c=>c||".").join("")+"]]";
+  if(c4Win(g.board,mark)){postRoom("🔴🟡 "+name+" le 4 ota line banayo! 🎉"+hdB,"game");finishTable(name,g.label);return true}
+  if(g.board.every(Boolean)){drawTable("🔴🟡 Connect Four Draw 🤝"+hdB);return true}
+  g.turn=1-g.turn;
+  postRoom((mark==="R"?"🔴 ":"🟡 ")+name+": column "+v+hdB+"\n👉 "+g.players[g.turn].name+
+   " ("+(g.turn===0?"🔴":"🟡")+") ko turn — column 1-7","game");
+  if(g.players[g.turn].cpu)cpuMove(g);else autoDrawAll(g);
+  return true}
+ if(g.type==="highlow"){
+  if(v!=="high"&&v!=="low")return false;
+  if(g.moves[name])return true;
+  g.moves[name]=v;
+  postRoom("🃏 "+name+": "+v.toUpperCase()+" ("+Object.keys(g.moves).length+"/"+g.players.length+")","game");
+  if(g.players.some(x=>x.cpu)&&!g.moves["CPU"])cpuMove(g);
+  if(Object.keys(g.moves).length>=g.players.length){
+   const second=g.deck.pop();
+   postRoom("🃏 Arko card: "+second.lbl+" (pahilo "+g.first.lbl+")\n[[CARD:"+second.lbl.slice(0,-1)+second.suit+"]]","game");
+   if(second.v===g.first.v){drawTable("🤝 Card barabar — draw!");return true}
+   const ans=second.v>g.first.v?"high":"low";
+   const winners=g.players.filter(x=>g.moves[x.name]===ans).map(x=>x.name);
+   if(!winners.length)drawTable("😅 Kohi milena — answer "+ans.toUpperCase()+" thiyo");
+   else{const prize=gamePrize(g);
+    if(!winners.includes(displayName()))recordGame(false);
+    endGame(false);updateJoinBar();
+    winners.forEach(w=>winPost(w,prize,"High & Low"))}}
+  return true}
  return false}
 function processAnswer(text,name,isMine,isAuto){const g=activeGame;if(!g)return false;
  const v=String(text).trim(),lv=v.toLowerCase();
@@ -1046,6 +1235,26 @@ function processAnswer(text,name,isMine,isAuto){const g=activeGame;if(!g)return 
   if(n===g.n){const nm=name,t=g.tries;endGame(false);winPost(nm,30,"number guess ("+t+" try)")}
   else postRoom("🔢 "+name+": "+n+" — "+(n<g.n?"🔼 ajhai THULO":"🔽 ajhai SANO")+"\n[[GUESS:"+n+":"+(n<g.n?"up":"down")+"]]","game");
   return true}
+ if(g.type==="memory"&&/^\d+$/.test(v)){const i=+v-1;
+  if(i<0||i>11)return true;
+  if(g.matched.includes(i)||g.shown.includes(i)){if(isMine)toast("Tyo card already khulla chha — arko number");return true}
+  if(g.shown.length>=2)g.shown=[];
+  g.shown.push(i);
+  if(g.shown.length===1){postRoom("🧠 "+name+" le card "+v+" kholyo: "+g.deck[i]+"\n"+memToken(g),"game");return true}
+  const[a,b]=g.shown;
+  if(g.deck[a]===g.deck[b]){g.matched.push(a,b);g.shown=[];g.scores[name]=(g.scores[name]||0)+1;
+   const scoreLine=Object.entries(g.scores).map(e=>e[0]+" "+e[1]+" jodi").join(" · ");
+   if(g.matched.length>=12){const top=Math.max(...Object.values(g.scores));
+    const winners=Object.keys(g.scores).filter(n=>g.scores[n]===top);
+    postRoom("🧠 Sabai jodi milyo! "+scoreLine+"\n"+memToken(g),"game");
+    endGame(false);
+    if(winners.length>1)postRoom("🤝 Memory draw — "+winners.join(", ")+" ("+top+" jodi)","game");
+    else winPost(winners[0],30,"memory match");
+    return true}
+   postRoom("✅ Jodi milyo "+name+"! "+g.deck[a]+" · "+scoreLine+"\n"+memToken(g)+"\n👉 "+name+" feri kholnus","game");
+   return true}
+  postRoom("❌ Milena "+name+": "+g.deck[a]+" vs "+g.deck[b]+"\n"+memToken(g),"game");
+  return true}
  if(g.type==="word"&&/^[a-z]+$/i.test(v)){
   if(v.toUpperCase()===g.word){const nm=name;endGame(false);winPost(nm,25,"word game")}
   else if(isMine)toast("❌ Word milena");
@@ -1071,14 +1280,18 @@ function isAnswerLike(v){const lv=String(v).trim().toLowerCase();
  if(t==="word")return/^[a-z]+$/i.test(v);
  if(t==="cricket")return/^[1-6]$/.test(v);
  if(t==="ttt")return/^[1-9]$/.test(v);
+ if(t==="connect")return/^[1-7]$/.test(v);
+ if(t==="memory")return/^\d+$/.test(v);
+ if(t==="highlow")return lv==="high"||lv==="low";
+ if(t==="snakes")return lv==="roll";
  return false}
 function handleCmd(raw){const parts=String(raw).trim().toLowerCase().split(/\s+/);const c=parts[0],arg=parts[1]||"",arg2=parts[2]||"";
  const gameCmd=GAME_CMDS.includes(c)||[".qz",".lc",".coinflip",".stopgame",".join",".start",".players",".leavegame"].includes(c);
  if(c===".help")return sysMsg(isGamingRoom(room)
-  ?"⚡ Commands: .games .join .start .players .quiz .dice 20 .lowcard .guess .word .math .hangman .rps .coin .cricket .ludo .ttt .score .gift .buy .members .rules"
+  ?"⚡ Commands: .games .join .start .players .quiz .dice 20 .lowcard .snakes .connect .memory .highlow .guess .word .math .hangman .rps .coin .cricket .ludo .ttt .score .gift .buy .members .rules"
   :"⚡ Commands: .help .gift .level .coins .members .rules .joke · 🎮 Text games Gaming room ma matra (.games)");
  if(c===".games")return sysMsg(isGamingRoom(room)
-  ?"🎮 MIG33 JOIN GAMES: table game (.dice .lowcard .highcard .rps .coin .cricket .ludo .ttt) le table open huncha — sathi .join, host .start (45s auto, eklo bhaye CPU). Open join: .quiz .guess .word .math .hangman (answer type = join) · .players · .leavegame · .score · .stopgame"
+  ?"🎮 MIG33 JOIN GAMES: table game (.dice .lowcard .highcard .rps .coin .cricket .ludo .ttt .snakes .connect .highlow) le table open huncha — sathi .join, host .start (45s auto, eklo bhaye CPU). Open join: .quiz .guess .word .math .hangman .memory (answer type = join) · .players · .leavegame · .score · .stopgame · 🎮 Game Lobby bata PLAY NOW pani milcha"
   :"🔒 Text games 🎮 Gaming Room / Quiz Arena / Dice & Cards ma matra chha — Rooms bata join garnus");
  if(gameCmd&&!isGamingRoom(room))return gameLocked();
  if(c===".quiz"||c===".qz")return startQuiz();
@@ -1086,6 +1299,7 @@ function handleCmd(raw){const parts=String(raw).trim().toLowerCase().split(/\s+/
  if(c===".word")return startWord();
  if(c===".math")return startMath();
  if(c===".hangman")return startHangman();
+ if(c===".memory")return startMemory();
  if(c===".join"){
   if(activeGame&&activeGame.phase==="lobby")return sysMsg("👑 Timi host hau — sathi .join gare pachi .start garnus (45 sec ma auto-start)");
   postRoom(".join");return toast("✅ Join pathaiyo — table open bhaye host ko list ma naam aauchha")}
@@ -1099,9 +1313,11 @@ function handleCmd(raw){const parts=String(raw).trim().toLowerCase().split(/\s+/
   if(activeGame&&activeGame.phase==="lobby"){const lbl=activeGame.label;endGame(true);updateJoinBar();
    return postRoom("🛑 "+lbl+" table banda bhayo (host le chhodyo) — bet farkiyo","game")}
   remoteLobby=null;updateJoinBar();postRoom(".leavegame");return toast("👋 Game chhodyo")}
- if([".dice",".lowcard",".lc",".highcard",".rps",".coin",".coinflip",".cricket",".ludo",".ttt"].includes(c)){
+ if([".dice",".lowcard",".lc",".highcard",".rps",".coin",".coinflip",".cricket",".ludo",".ttt",".snakes",".snake",".connect",".c4",".highlow",".hl"].includes(c)){
   const kind={".dice":"dice",".lowcard":"lowcard",".lc":"lowcard",".highcard":"highcard",".rps":"rps",
-   ".coin":"coin",".coinflip":"coin",".cricket":"cricket",".ludo":"ludo",".ttt":"ttt"}[c];
+   ".coin":"coin",".coinflip":"coin",".cricket":"cricket",".ludo":"ludo",".ttt":"ttt",
+   ".snakes":"snakes",".snake":"snakes",".connect":"connect",".c4":"connect",".highlow":"highlow",".hl":"highlow"}[c];
+  if(["snakes","connect","highlow"].includes(kind))return startTable(kind,0);
   const betArg=/^\d+$/.test(arg)?arg:(/^\d+$/.test(arg2)?arg2:"");
   let bet=parseBet(betArg);if(bet<0)return;if(!betArg){bet=coins>=10?10:0;if(bet)addCoins(-bet)}
   return startTable(kind,bet)}
