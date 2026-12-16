@@ -8,9 +8,13 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="WhatsNep">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script>if(!window.firebase)document.write('<script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.js"><\/script>')</script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script>if(!(window.firebase&&firebase.auth))document.write('<script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.js"><\/script>')</script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>if(!(window.firebase&&firebase.firestore))document.write('<script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-firestore-compat.js"><\/script>')</script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>if(!window.Peer)document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>')</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#050812;color:#eef4ff;min-height:100vh}
 button{cursor:pointer;border:0;font:inherit}input,select{font:inherit}
@@ -489,6 +493,7 @@ const firebaseConfig={
   messagingSenderId:"423290045439",
   appId:"1:423290045439:web:17d41a6886799413cf9dca"
 };
+if(!window.firebase||!firebase.auth){document.getElementById("authMsg").innerHTML="❌ Login server load bhayena — VPN/ad-block OFF garera, internet check garera page reload garnus. Guest entry try garna saknuhunchha.";throw new Error("firebase-sdk-blocked")}
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore();
 let user=null,guest=false,myRole="member",invisible=false,peer=null,conn=null,callObj=null,localStream=null;
@@ -600,19 +605,45 @@ let mode="login";
 function setMode(m){mode=m;$("tabLogin").classList.toggle("on",m==="login");$("tabSignup").classList.toggle("on",m==="signup");
  $("aName").classList.toggle("hide",m==="login");$("aGo").textContent=m==="login"?"Login":"Create Account";$("aForgot").style.display=m==="login"?"":"none"}
 $("tabLogin").onclick=()=>setMode("login");$("tabSignup").onclick=()=>setMode("signup");
-const aErr=e=>({"auth/invalid-email":"Email milena.","auth/user-not-found":"Account chhaina — Sign Up garnus.","auth/wrong-password":"Password milena.","auth/invalid-credential":"Email/password milena.","auth/email-already-in-use":"Yo email already chha — Login garnus.","auth/weak-password":"Password 6+ character rakhnus.","auth/operation-not-allowed":"Email login enable chhaina."}[e.code]||e.message);
-$("aGo").onclick=async()=>{invisible=$("aInv").checked;$("authMsg").textContent="⏳...";
- try{await auth.setPersistence($("aAuto").checked?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION);
-  if(mode==="signup"){const c=await auth.createUserWithEmailAndPassword($("aEmail").value.trim(),$("aPass").value);
-   if($("aName").value.trim()){await c.user.updateProfile({displayName:$("aName").value.trim()});myNameS=$("aName").value.trim();store.set("name",myNameS)}
-   c.user.sendEmailVerification().catch(()=>{});$("authMsg").textContent="✅ Account banyo! Verify email pathaiyo."}
-  else await auth.signInWithEmailAndPassword($("aEmail").value.trim(),$("aPass").value);
- }catch(e){$("authMsg").textContent="❌ "+aErr(e)}};
-$("aGoogle").onclick=async()=>{invisible=$("aInv").checked;
- try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}
- catch(e){try{await auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider())}catch(e2){$("authMsg").textContent="❌ "+aErr(e2)}}};
-$("aForgot").onclick=async()=>{const em=$("aEmail").value.trim();if(!em)return $("authMsg").textContent="Email halnus pahila.";
- try{await auth.sendPasswordResetEmail(em);$("authMsg").textContent="✉️ Password reset email pathaiyo."}catch(e){$("authMsg").textContent="❌ "+aErr(e)}};
+const aErr=e=>({"auth/invalid-email":"Email milena.","auth/user-not-found":"Account chhaina — Sign Up garnus.","auth/wrong-password":"Password milena.","auth/invalid-credential":"Email/password milena.","auth/email-already-in-use":"Yo email already chha — Login garnus.","auth/weak-password":"Password 6+ character rakhnus.","auth/operation-not-allowed":"Email login enable chhaina.","auth/network-request-failed":"🌍 Network le login server pugena — VPN OFF garnus, WiFi/mobile data change garera feri try garnus. Account bane ko huna sakchha, Login pani try garnus.","auth/too-many-requests":"Dherai try bhayo — kei minute parkhera feri try garnus.","auth/popup-blocked":"Popup block bhayo — browser ma popup Allow garera feri try garnus.","auth/popup-closed-by-user":"Gmail window banda bhayo — feri try garnus.","auth/unauthorized-domain":"Yo website login ko lagi authorized chhaina — owner lai bhannus.","auth/internal-error":"Login server error — kei chhin pachi feri try garnus."}[e&&e.code]||((e&&e.message)||"Login bhayena — feri try garnus."));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function authRetry(fn,label){let last;
+ for(let i=0;i<3;i++){try{return await fn()}catch(e){last=e;
+  if(!e||e.code!=="auth/network-request-failed"||i===2)throw e;
+  $("authMsg").textContent="⏳ Network slow chha — feri try gardai ("+(i+2)+"/3)… VPN chha bhane OFF garnus";
+  await sleep(1500*(i+1))}}
+ throw last}
+let authBusy=false;
+$("aGo").onclick=async()=>{if(authBusy)return;invisible=$("aInv").checked;
+ const email=$("aEmail").value.trim().toLowerCase(),pass=$("aPass").value;
+ if(!email||!pass){$("authMsg").textContent="Email ra password halnus.";return}
+ if(!navigator.onLine){$("authMsg").textContent="❌ Internet chhaina — WiFi/mobile data ON garera feri try garnus.";return}
+ authBusy=true;$("aGo").disabled=true;$("aGo").style.opacity=.6;$("authMsg").textContent="⏳ Login gardai…";
+ try{try{await auth.setPersistence($("aAuto").checked?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION)}catch(e){}
+  if(mode==="signup"){let c;
+   try{c=await authRetry(()=>auth.createUserWithEmailAndPassword(email,pass))}
+   catch(e){if(e.code==="auth/email-already-in-use"){ // pahilo try ma account banera response harayeko huna sakchha
+     await authRetry(()=>auth.signInWithEmailAndPassword(email,pass));$("authMsg").textContent="✅ Login bhayo!";return}
+    throw e}
+   if($("aName").value.trim()){myNameS=$("aName").value.trim();store.set("name",myNameS);
+    try{await c.user.updateProfile({displayName:myNameS})}catch(e){}}
+   try{await c.user.sendEmailVerification()}catch(e){}
+   $("authMsg").textContent="✅ Account banyo! Verify email pathaiyo."}
+  else await authRetry(()=>auth.signInWithEmailAndPassword(email,pass));
+ }catch(e){$("authMsg").textContent="❌ "+aErr(e)}
+ finally{authBusy=false;$("aGo").disabled=false;$("aGo").style.opacity=1}};
+$("aGoogle").onclick=async()=>{if(authBusy)return;invisible=$("aInv").checked;
+ if(!navigator.onLine){$("authMsg").textContent="❌ Internet chhaina — ON garera feri try garnus.";return}
+ authBusy=true;$("authMsg").textContent="⏳ Gmail login khuldai…";
+ try{try{await auth.setPersistence($("aAuto").checked?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION)}catch(e){}
+  await authRetry(()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()))}
+ catch(e){if(e.code==="auth/popup-blocked"||e.code==="auth/cancelled-popup-request"){
+   try{await auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());return}catch(e2){$("authMsg").textContent="❌ "+aErr(e2)}}
+  else $("authMsg").textContent="❌ "+aErr(e)}
+ finally{authBusy=false}};
+$("aForgot").onclick=async()=>{const em=$("aEmail").value.trim().toLowerCase();if(!em)return $("authMsg").textContent="Email halnus pahila.";
+ try{await authRetry(()=>auth.sendPasswordResetEmail(em));$("authMsg").textContent="✉️ Password reset email pathaiyo."}catch(e){$("authMsg").textContent="❌ "+aErr(e)}};
+$("aPass").addEventListener("keydown",e=>{if(e.key==="Enter")$("aGo").click()});
 $("aGuest").onclick=()=>{guest=true;user=null;myRole="member";enterApp()};
 $("outBtn").onclick=async()=>{await setPresence(false);if(peer)peer.destroy();await auth.signOut().catch(()=>{});location.reload()};
 auth.onAuthStateChanged(async u=>{if(u){user=u;guest=false;myRole=u.email===OWNER_EMAIL?"owner":"member";
@@ -1481,7 +1512,7 @@ const ICE_SERVERS=[
  {urls:"turn:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"}];
 let peerId="",peerRetry=false,callTimer=null,callTick=null,callStartAt=0,incomingVideo=false,pendingChat=[];
 function callStatus(t){const e=$("callStatus");if(e)e.textContent=t||""}
-function initPeer(altId){if(peer&&!peer.destroyed)return peer;
+function initPeer(altId){if(!window.Peer){console.warn("PeerJS load bhayena");return null}if(peer&&!peer.destroyed)return peer;
  if(typeof Peer==="undefined"){toast("📞 Call system load bhayena — internet check garera reload garnus");return null}
  peerId=altId||myWid();
  peer=new Peer(peerId,{debug:0,config:{iceServers:ICE_SERVERS,iceCandidatePoolSize:4}});

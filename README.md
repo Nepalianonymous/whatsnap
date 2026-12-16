@@ -45,3 +45,8 @@ Both pages must stay open for calls — call/chat notification app khulla/backgr
 
 ## License
 MIT
+
+## 🌍 Worldwide login fix
+- Email signup/login/Gmail/forgot-password auto-retry (3x) on network failure; if account was created but response was lost, it signs in automatically.
+- Firebase/PeerJS CDN fallback (jsDelivr) if the main CDN is blocked by VPN/ad-block/region.
+- Clear Nepali message for `auth/network-request-failed`: turn VPN off, switch WiFi/mobile data, retry. Guest entry still works.
