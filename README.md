@@ -129,3 +129,7 @@ Installed, it opens full-screen from the home screen with the Nepali logo. Calls
 ## Room Games (chatroom bhitra matra)
 - Standalone Games page/nav hataiyo — Dice, Low Card, Quiz, Number Guess, Tic-Tac-Toe chatroom join garepachi room bhitra matra khelnu milchha.
 - Game result room message bhayera sabai member le dekhchhan (login bhaye Firestore live; guest local).
+
+
+## ⚡ A-Z Room System
+Room commands (`.help .quiz .dice .gift .level .coins .members .seats .rules .joke .coinflip`), room quiz with A/B/C answers in chat (+20 coins), 8 voice seats with mic toggle, gifts and levels inside the room. Branding: Powered by neshanrai.blogspot.com · Created by DJNeshan.

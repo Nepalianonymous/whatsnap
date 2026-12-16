@@ -2414,5 +2414,98 @@ async function postResult(text){
   .observe(el,{childList:true,characterData:true,subtree:true});});
 })();
 </script>
+
+<style>
+#azBar{margin:10px 0;padding:10px;border:1px solid #00c6ff66;border-radius:12px;background:linear-gradient(180deg,#071b33,#050812)}
+#azBar .azH{color:#7dd7ff;font-weight:800;margin-bottom:8px}
+.azChips{display:flex;gap:6px;flex-wrap:wrap}.azChips button{border-radius:999px;padding:6px 10px;font-size:12px}
+#voiceSeats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.seat{border:1px solid #ffffff2a;border-radius:12px;padding:10px 4px;text-align:center;background:#ffffff0d;font-size:12px}
+.seat.me{border-color:#ffb300;background:#ffb30022}.seat b{display:block;font-size:20px}
+#azLevel{margin-top:8px;color:#ffe082;font-size:13px}
+.rmsg.quiz{border:1px solid #ffb30088;background:#2a1c00!important}
+</style>
+<script>
+/* ===== WhatsNep A-Z room system: commands, room quiz, voice seats, gifts, levels ===== */
+(function(){"use strict";const $=id=>document.getElementById(id);
+const esc=t=>String(t||"").replace(/[&<>\"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let room=null,quiz=null,mySeat=+(localStorage.getItem("whatsnep-seat")||0),micStream=null;
+const toast=m=>window.__toast?window.__toast(m):console.log(m);
+const myName=()=>{try{return myDisplayName()}catch(e){return "Guest"}};
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-room]");
+ if(b){const row=b.closest(".room");room={id:b.dataset.room,name:row?row.querySelector("b").textContent:b.dataset.room};setTimeout(ensure,300);}
+ if(e.target.closest&&e.target.closest("#leaveRoomBtn")){room=null;leaveSeat();}},true);
+function ensure(){const rc=$("roomChat");if(!rc||$("azBar"))return;
+ const bar=document.createElement("div");bar.id="azBar";
+ bar.innerHTML='<div class="azH">⚡ Room Commands · 🎙️ Voice Seats · 🧠 Quiz · 🎁 Gifts · ⭐ Level</div>'
+ +'<div class="azChips">'+[".help",".quiz",".dice",".gift",".level",".coins",".members",".rules",".joke",".coinflip"].map(c=>'<button data-cmd="'+c+'">'+c+'</button>').join("")+'</div>'
+ +'<div id="voiceSeats"></div><div class="row"><button id="seatBtn">🎙️ Seat Join</button><button id="micSeatBtn">🔇 Mic Off</button><button id="azQuizBtn" class="primary">🧠 Room Quiz Start</button></div>'
+ +'<div id="azLevel"></div><div class="hint">Voice seat = room voice stage presence + afno mic test. Sathi sanga bolna member bata 📞 voice call garnus.</div>';
+ rc.insertBefore(bar,$("roomMsgs"));
+ bar.querySelectorAll("[data-cmd]").forEach(b=>b.onclick=()=>runCmd(b.dataset.cmd));
+ $("seatBtn").onclick=toggleSeat;$("micSeatBtn").onclick=toggleMic;$("azQuizBtn").onclick=()=>runCmd(".quiz");
+ renderSeats();renderLevel();}
+function renderLevel(){const el=$("azLevel");if(!el)return;let xp=0;try{xp=JSON.parse(localStorage.getItem("whatsnep-xp")||"{}").xp||0}catch(e){}
+ const lvl=Math.floor(Math.sqrt(xp/100))+1,next=100*lvl*lvl;
+ el.textContent="⭐ Level "+lvl+" · XP "+xp+" · Next level samma "+Math.max(0,next-xp)+" XP · 🪙 "+(window.__getCoins?window.__getCoins():0)+" coins";}
+setInterval(()=>{ensure();renderLevel()},3000);
+function memberNames(){const el=$("roomMembers");if(!el)return[];
+ return [...el.querySelectorAll("b")].map(x=>x.textContent.trim()).filter(Boolean).slice(0,8);}
+function renderSeats(){const el=$("voiceSeats");if(!el)return;const names=memberNames();
+ el.innerHTML=Array.from({length:8},(_,i)=>{const n=i+1===mySeat?myName():(names[i]||"Empty");
+  return '<div class="seat'+(i+1===mySeat?" me":"")+'"><b>'+(i+1===mySeat?(micStream?"🎙️":"🔇"):"🎧")+'</b>Seat '+(i+1)+'<br>'+esc(n)+'</div>'}).join("");
+ const b=$("seatBtn");if(b)b.textContent=mySeat?"🚪 Seat Leave ("+mySeat+")":"🎙️ Seat Join";}
+function toggleSeat(){mySeat=mySeat?0:(1+Math.floor(Math.random()*8));
+ localStorage.setItem("whatsnep-seat",mySeat);renderSeats();
+ post(mySeat?"🎙️ "+myName()+" voice seat "+mySeat+" ma basnu bhayo":"🎙️ "+myName()+" voice seat chhodnu bhayo","system");}
+function leaveSeat(){if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;}}
+async function toggleMic(){const b=$("micSeatBtn");
+ if(micStream){leaveSeat();b.textContent="🔇 Mic Off";renderSeats();return;}
+ if(!mySeat)toggleSeat();
+ try{micStream=await navigator.mediaDevices.getUserMedia({audio:true});b.textContent="🎙️ Mic On";toast("🎙️ Mic on — seat ma hunuhuncha");}
+ catch(e){toast("⚠️ Mic permission dinus");}
+ renderSeats();}
+async function post(text,kind){if(!room)return;
+ const mn=$("modNote");if(mn&&mn.style.display==="block"&&kind!=="system")return;
+ const u=(typeof currentUser!=="undefined")?currentUser:null;let db=null;try{db=firebase.firestore()}catch(e){}
+ if(u&&db){try{await db.collection("rooms").doc(room.id).collection("messages").add(
+  {text,name:myName(),uid:u.uid,peerId:(typeof normId==="function"?normId($("myId").value):""),role:window.__myRole||"member",kind:kind||"text",ts:Date.now()});return}catch(e){}}
+ const d=document.createElement("div");d.className="rmsg me "+(kind||"");
+ d.innerHTML="<small>"+esc(myName())+"</small>"+esc(text);$("roomMsgs").appendChild(d);$("roomMsgs").scrollTop=1e9;}
+const Q=[["Nepal ko rajdhani?",["Pokhara","Kathmandu","Dharan"],1],["Sagarmatha uchai?",["8848m","8849m","8000m"],1],
+["Nepal ko rashtriya phool?",["Gulab","Laligurans","Sayapatri"],1],["Buddha janmeko thau?",["Pokhara","Lumbini","Janakpur"],1],
+["Nepal ko sabai bhanda thulo jheel?",["Phewa","Rara","Begnas"],1],["Dashain kati din?",["7","10","15"],2]];
+function startQuiz(){const q=Q[Math.floor(Math.random()*Q.length)];quiz={q,until:Date.now()+30000};
+ post("🧠 ROOM QUIZ: "+q[0]+"  A) "+q[1][0]+"  B) "+q[1][1]+"  C) "+q[1][2]+" — answer A/B/C lekhnus, 30 sec!","quiz");
+ setTimeout(()=>{if(quiz&&Date.now()>=quiz.until){post("⏰ Quiz time sakiyo! Sahi answer: "+"ABC"[quiz.q[2]]+") "+quiz.q[1][quiz.q[2]],"quiz");quiz=null;}},30500);}
+function answerQuiz(t){if(!quiz)return false;const a=t.trim().toUpperCase();
+ if(!["A","B","C"].includes(a))return false;
+ if("ABC".indexOf(a)===quiz.q[2]){post("🎉 "+myName()+" le quiz jityo! +20 coins +15 XP","quiz");
+  if(window.__addCoins)window.__addCoins(20,"room quiz");if(window.__addXP)window.__addXP(15,"room quiz");quiz=null;}
+ else toast("❌ Galat answer, feri try garnus");return true;}
+function runCmd(raw){const t=raw.trim(),c=t.split(/\s+/)[0].toLowerCase(),arg=t.slice(c.length).trim();
+ if(!room){toast("🏠 Pahila room join garnus");return true;}
+ if(c===".help")post("⚡ Commands: .quiz .dice .gift .level .coins .members .seats .rules .joke .coinflip .who .time — Powered by neshanrai.blogspot.com","system");
+ else if(c===".quiz"||c===".qz"){if(arg==="off"){quiz=null;post("🧠 Quiz bandha bhayo","quiz");}else startQuiz();}
+ else if(c===".dice"){const d=1+Math.floor(Math.random()*6);post("🎲 "+myName()+" dice: "+d+(d>=5?" 🎉 +10 coins":""),"game");
+  if(d>=5&&window.__addCoins)window.__addCoins(10,"room dice");}
+ else if(c===".gift"){const g=$("giftBar")||$("giftsCard");if(g)g.scrollIntoView({behavior:"smooth"});toast("🎁 Room gift bar bata gift pathaunus");}
+ else if(c===".level"||c===".coins"){renderLevel();post("⭐ "+myName()+" — "+$("azLevel").textContent,"system");}
+ else if(c===".members")post("👥 Room members: "+(memberNames().join(", ")||"login gare list dekhinchha"),"system");
+ else if(c===".seats"||c===".seat")toggleSeat();
+ else if(c===".rules")post("📜 Room rules: respect garnus, spam/abuse nagarnus, personal info nadeu. Staff le mute/kick/ban garna sakchha.","system");
+ else if(c===".joke")post("😂 "+["Teacher: Homework khoi? Student: Sir, WiFi le khayo!","Doctor: Aaram garnus. Birami: Mobile charge chhaina, kasari?"][Math.floor(Math.random()*2)],"text");
+ else if(c===".coinflip")post("🪙 Coin flip: "+(Math.random()<.5?"Heads 👑":"Tails 🇳🇵"),"game");
+ else if(c===".who")post("👤 Ma "+myName()+" · Role: "+(window.__myRole||"member"),"system");
+ else if(c===".time")post("🕐 "+new Date().toLocaleString(),"system");
+ else if(c.startsWith(".")||c.startsWith("/")||c.startsWith("$")||c.startsWith("!")){toast("⚠️ Unknown command — .help lekhnus");}
+ else return false;
+ return true;}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#roomSendBtn")){
+ const v=$("roomInput").value.trim();if(v&&(runCmd(v)||answerQuiz(v))){e.stopPropagation();e.preventDefault();$("roomInput").value="";}}},true);
+document.addEventListener("keydown",e=>{if(e.target.id==="roomInput"&&e.key==="Enter"){
+ const v=e.target.value.trim();if(v&&(runCmd(v)||answerQuiz(v))){e.stopPropagation();e.preventDefault();e.target.value="";}}},true);
+})();
+</script>
 </body>
 </html>
