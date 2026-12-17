@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v1 (ADDITIVE ONLY)
+   NeshanRai Website Games — Firebase overlay v2 (ADDITIVE ONLY)
    - Game code / design / website old system: NO TOUCH.
    - Yo script le game page ma matra sano floating panel thapchha.
    - Aru page ma: kei dekhaudaina, Firebase pani load gardaina.
@@ -14,6 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
+  var NGF_VERSION = "v2";
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
   var GAME_WORDS = ["game","ludo","quiz","snake","chess","carrom","cricket",
@@ -69,8 +70,10 @@
   }
 
   /* ---------- 3. Floating panel UI (game mathi sano, banda garna milne) ---------- */
-  var css = "#ngf-root{position:fixed;left:10px;bottom:10px;z-index:2147483000;font-family:system-ui,Arial,sans-serif}"
-    + "#ngf-btn{background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;border:0;border-radius:999px;padding:10px 14px;font-weight:800;box-shadow:0 4px 16px rgba(0,0,0,.35);cursor:pointer;font-size:14px}"
+  var css = "#ngf-root{position:fixed!important;left:10px!important;bottom:10px!important;top:auto!important;right:auto!important;z-index:2147483647!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;overflow:visible!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;font-family:system-ui,Arial,sans-serif}"
+    + "#ngf-root[popover]{inset:auto auto 10px 10px!important}"
+    + "#ngf-root:not([popover]){display:block!important}"
+    + "#ngf-btn{display:inline-block!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:2147483647!important;background:linear-gradient(135deg,#f59e0b,#ef4444)!important;color:#fff!important;border:0;border-radius:999px;padding:10px 14px;font-weight:800;box-shadow:0 4px 16px rgba(0,0,0,.35);cursor:pointer;font-size:14px}"
     + "#ngf-panel{display:none;width:290px;max-width:88vw;max-height:72vh;overflow:auto;background:#0f172a;color:#f8fafc;border:2px solid #f59e0b;border-radius:16px;padding:12px;margin-bottom:8px;box-shadow:0 10px 30px rgba(0,0,0,.5)}"
     + "#ngf-panel h3{margin:2px 0 8px;font-size:16px;color:#fbbf24}"
     + ".ngf-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center;margin:8px 0}"
@@ -78,14 +81,15 @@
     + ".ngf-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}"
     + ".ngf-act{flex:1;border:0;border-radius:10px;padding:9px 6px;font-weight:700;cursor:pointer;font-size:13px}"
     + "#ngf-lb{font-size:13px;line-height:1.7}#ngf-lb .me{color:#fbbf24;font-weight:800}"
-    + "#ngf-toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#111827;color:#fff;border:1px solid #f59e0b;padding:9px 14px;border-radius:999px;z-index:2147483001;display:none;font-weight:700;font-size:14px;max-width:90vw;text-align:center}"
+    + "#ngf-toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#111827;color:#fff;border:1px solid #f59e0b;padding:9px 14px;border-radius:999px;z-index:2147483647!important;display:none;visibility:visible!important;opacity:1!important;pointer-events:none;font-weight:700;font-size:14px;max-width:90vw;text-align:center}"
     + "#ngf-name{width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #334155;background:#020617;color:#fff}";
-  var style = document.createElement("style"); style.textContent = css; document.head.appendChild(style);
+  var style = document.createElement("style"); style.id = "ngf-style"; style.textContent = css;
+  (document.head || document.documentElement).appendChild(style);
 
   var root = document.createElement("div"); root.id = "ngf-root";
   root.innerHTML =
     '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points</h3>'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v2</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
     + '<div class="ngf-grid">'
     + '<div class="ngf-cell"><b id="ngf-points">0</b><span>Points</span></div>'
@@ -105,15 +109,68 @@
     + '<h3 style="margin-top:10px">👑 Leaderboard (Top 10)</h3><div id="ngf-lb">Load hudai…</div>'
     + '<div style="font-size:11px;color:#94a3b8;margin-top:8px">Guest ID device ma baschha. Google login gare points account ma surakshit baschha. Email leaderboard ma dekhaudaina.</div>'
     + '</div>'
-    + '<button id="ngf-btn">🏆 <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>';
-  document.body.appendChild(root);
-  var toastEl = document.createElement("div"); toastEl.id = "ngf-toast"; document.body.appendChild(toastEl);
+    + '<button id="ngf-btn">🏆 v2 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>';
+  root.setAttribute("data-ngf-version", NGF_VERSION);
+  var toastEl = document.createElement("div"); toastEl.id = "ngf-toast"; root.appendChild(toastEl);
+
+  /* ---------- 3b. Visibility guard v2 ----------
+     - documentElement ma append (body ko transform/filter/overflow le
+       fixed panel lukauna sakdaina)
+     - Popover API (manual) = top layer: game ko <dialog> modal /
+       fullscreen mathi pani panel dekhinchha, tara game block hudaina
+     - Theme/game script le root hatae observer + interval le feri thapchha */
+  var popoverOk = ("showPopover" in HTMLElement.prototype);
+  if (popoverOk) { try { root.setAttribute("popover", "manual"); } catch (e) { popoverOk = false; } }
+  var lastTopAt = 0;
+  function showTop(force) {
+    if (!popoverOk || !root.isConnected) return;
+    var now = Date.now();
+    try {
+      var open = root.matches(":popover-open");
+      if (open && !force) return;
+      if (open && now - lastTopAt < 400) return; // flicker rokne
+      if (open) root.hidePopover();
+      root.showPopover();
+      lastTopAt = now;
+    } catch (e) { /* popover fail bhaye normal fixed nai baschha */ }
+  }
+  function ensureAttached() {
+    if (!style.isConnected) (document.head || document.documentElement).appendChild(style);
+    var target = document.documentElement;
+    var fs = document.fullscreenElement;
+    // Fullscreen element bhitra matra dekhinchha; canvas/video ma child
+    // render hudaina, tyaha popover top-layer le kaam garchha.
+    if (fs && fs !== root && !/^(CANVAS|VIDEO|IMG|IFRAME)$/.test(fs.tagName)) target = fs;
+    if (root.parentNode !== target) target.appendChild(root);
+    showTop(false);
+  }
+  ensureAttached();
+  try {
+    new MutationObserver(function (muts) {
+      var dialogOpened = false;
+      for (var i = 0; i < muts.length; i++) {
+        if (muts[i].type === "attributes" && muts[i].target.tagName === "DIALOG" && muts[i].target.open) dialogOpened = true;
+        var added = muts[i].addedNodes;
+        for (var j = 0; j < added.length; j++) {
+          var n = added[j];
+          if (n.nodeType === 1 && (n.tagName === "DIALOG" || (n.querySelector && n.querySelector("dialog[open]")))) dialogOpened = true;
+        }
+      }
+      if (!root.isConnected || !style.isConnected) ensureAttached();
+      else if (dialogOpened) showTop(true); // naya modal mathi feri top layer ma
+    }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["open"] });
+  } catch (e) {}
+  document.addEventListener("fullscreenchange", function () { ensureAttached(); showTop(true); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { ensureAttached(); } });
+  window.addEventListener("focus", ensureAttached);
+  setInterval(ensureAttached, 1500);
+  try { console.log("[NeshanGames] overlay " + NGF_VERSION + " visible, popover=" + popoverOk); } catch (e) {}
 
   function $(id) { return document.getElementById(id); }
   var toastTimer = null;
   function toast(msg) {
-    toastEl.textContent = msg; toastEl.style.display = "block";
-    clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.style.display = "none"; }, 3500);
+    toastEl.textContent = msg; toastEl.style.setProperty("display", "block", "important"); showTop(false);
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.style.setProperty("display", "none", "important"); }, 3500);
   }
   function render() {
     me.level = levelOf(me.xp); me.badges = badgesOf(me);
@@ -126,8 +183,14 @@
     $("ngf-daily").textContent = me.lastDaily === today ? "🎁 Daily liyisakyo ✅" : "🎁 Daily +50 🪙";
   }
   $("ngf-btn").onclick = function () {
-    var p = $("ngf-panel"); p.style.display = p.style.display === "block" ? "none" : "block";
-    if (p.style.display === "block") loadLeaderboard();
+    var p = $("ngf-panel");
+    var open = p.getAttribute("data-open") === "1";
+    p.setAttribute("data-open", open ? "0" : "1");
+    p.style.setProperty("display", open ? "none" : "block", "important");
+    p.style.setProperty("visibility", "visible", "important");
+    p.style.setProperty("opacity", "1", "important");
+    showTop(false);
+    if (!open) loadLeaderboard();
   };
   $("ngf-name").value = LS.get("name", "");
 
@@ -252,12 +315,22 @@
   var SCORE_RE = /(?:score|points?|ank)[:\s]*([0-9]{1,9})/i;
 
   function pageText() {
-    var parts = [];
-    for (var i = 0; i < document.body.children.length; i++) {
-      var el = document.body.children[i];
-      if (el.id === "ngf-root" || el.id === "ngf-toast") continue;
-      parts.push(el.innerText || "");
-      if (parts.join(" ").length > 20000) break;
+    if (!document.body) return "";
+    var parts = [], total = 0;
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        var el = node.parentElement;
+        while (el && el !== document.body) {
+          if (el.id === "ngf-root" || el.id === "ngf-toast" || el.tagName === "SCRIPT" || el.tagName === "STYLE")
+            return NodeFilter.FILTER_REJECT;
+          el = el.parentElement;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var node;
+    while ((node = walker.nextNode()) && total < 20000) {
+      parts.push(node.nodeValue); total += node.nodeValue.length;
     }
     return parts.join("\n");
   }
@@ -289,7 +362,7 @@
   }
   function scheduleScan() { clearTimeout(scanTimer); scanTimer = setTimeout(scan, 700); }
   try {
-    new MutationObserver(scheduleScan).observe(document.body, { childList: true, subtree: true, characterData: true });
+    new MutationObserver(scheduleScan).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   } catch (e) {}
   // Play count: game page ma pahilo click/key = 1 play (session ma 1 choti)
   function countPlay() {
@@ -370,15 +443,35 @@
         if (user.displayName && !LS.get("name", "")) { myName = user.displayName.slice(0, 40); }
         $("ngf-login").textContent = "✅ " + myName;
         fetchMe().then(function () {
-          var merged = false;
-          ["points","coins","wins","losses","plays","xp","bestScore"].forEach(function (k) {
-            if ((guestStats[k] || 0) > (me[k] || 0)) { me[k] = guestStats[k]; merged = true; }
+          // Cloud value bhanda guest thulo bhaye farak matra increment garne,
+          // rules delta cap bhitra chunk-chunk garera (absolute write le
+          // existing doc ma cap naghera permission-denied hunthyo).
+          var diff = {};
+          ["points","coins","wins","losses","plays","xp"].forEach(function (k) {
+            diff[k] = Math.max(0, (guestStats[k] || 0) - (me[k] || 0));
+            if ((guestStats[k] || 0) > (me[k] || 0)) me[k] = guestStats[k];
           });
+          if ((guestStats.bestScore || 0) > (me.bestScore || 0)) me.bestScore = guestStats.bestScore;
           render(); saveLocal();
-          if (merged) pushStats({ points: Math.min(me.points, 900), coins: Math.min(me.coins, 900),
-            wins: Math.min(me.wins, 1), losses: Math.min(me.losses, 1), plays: Math.min(me.plays, 1),
-            xp: Math.min(me.xp, 900), bestScore: me.bestScore }, true);
-          loadLeaderboard();
+          var chain = Promise.resolve(), first = true;
+          while (diff.points > 0 || diff.coins > 0 || diff.xp > 0 ||
+                 diff.wins > 0 || diff.losses > 0 || diff.plays > 0) {
+            (function (chunk, isFirst) {
+              chain = chain.then(function () {
+                if (isFirst) chunk.bestScore = me.bestScore;
+                return pushStats(chunk, false);
+              });
+            })({
+              points: Math.min(diff.points, 60), coins: Math.min(diff.coins, 60),
+              xp: Math.min(diff.xp, 60), wins: Math.min(diff.wins, 1),
+              losses: Math.min(diff.losses, 1), plays: Math.min(diff.plays, 1)
+            }, first);
+            first = false;
+            diff.points -= Math.min(diff.points, 60); diff.coins -= Math.min(diff.coins, 60);
+            diff.xp -= Math.min(diff.xp, 60); diff.wins -= Math.min(diff.wins, 1);
+            diff.losses -= Math.min(diff.losses, 1); diff.plays -= Math.min(diff.plays, 1);
+          }
+          chain.then(loadLeaderboard);
         });
       } else {
         if (user) $("ngf-login").textContent = "✅ " + myName;
