@@ -1,7 +1,7 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v3 (ADDITIVE ONLY)
+   NeshanRai Website Games — Firebase overlay v4 (ADDITIVE ONLY)
    - Game code / design / website old system: NO TOUCH.
-   - Trophy button sabai page ma sano; points game page ma matra.
+   - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
    - Score / win / lose text herera points, coins, wins, losses,
      plays, XP, level, badges Firebase (whatsnap-3e7e0) ma save.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v3";
+  var NGF_VERSION = "v4";
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
   var GAME_WORDS = ["game","ludo","quiz","snake","chess","carrom","cricket",
@@ -31,7 +31,7 @@
     }
     return false;
   }
-  var ON_GAME = isGamePage(); // v3: trophy sabai page ma, points game page ma matra
+  var ON_GAME = isGamePage(); // v4: trophy sabai page ma, points game page ma matra
 
   var gameName = (document.title || "Game").replace(/\s*[-|].*$/, "").trim().slice(0, 60) || "Game";
   var gameSlug = location.pathname.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "game";
@@ -69,30 +69,33 @@
     return b.slice(0, 20);
   }
 
-  /* ---------- 3. Floating panel UI (game mathi sano, banda garna milne) ---------- */
-  var css = "#ngf-root{position:fixed!important;left:10px!important;bottom:10px!important;top:auto!important;right:auto!important;z-index:2147483647!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;overflow:visible!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;font-family:system-ui,Arial,sans-serif}"
-    + "#ngf-root[popover]{inset:auto auto 10px 10px!important}"
-    + "#ngf-root:not([popover]){display:block!important}"
-    + "#ngf-btn{display:inline-block!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:2147483647!important;background:linear-gradient(135deg,#f59e0b,#ef4444)!important;color:#fff!important;border:0;border-radius:999px;padding:7px 10px;font-weight:800;box-shadow:0 4px 16px rgba(0,0,0,.35);cursor:pointer;font-size:12px;line-height:1.2}"
-    + "#ngf-panel{display:none;width:290px;max-width:88vw;max-height:72vh;overflow:auto;background:#0f172a;color:#f8fafc;border:2px solid #f59e0b;border-radius:16px;padding:12px;margin-bottom:8px;box-shadow:0 10px 30px rgba(0,0,0,.5)}"
+  /* ---------- 3. Inline section UI (page flow bhitra, popup hoina) ---------- */
+  var css = "#ngf-root{position:static!important;display:block!important;visibility:visible!important;opacity:1!important;clear:both!important;box-sizing:border-box!important;width:auto!important;max-width:1100px!important;margin:10px auto!important;padding:10px 12px!important;background:#0f172a!important;color:#f8fafc!important;border:2px solid #f59e0b!important;border-radius:16px!important;font-family:system-ui,Arial,sans-serif!important;overflow:visible!important}"
+    + "#ngf-bar{display:flex!important;flex-wrap:wrap!important;gap:8px!important;align-items:center!important}"
+    + "#ngf-btn{display:inline-block!important;background:linear-gradient(135deg,#f59e0b,#ef4444)!important;color:#fff!important;border:0;border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer;font-size:13px;line-height:1.2}"
+    + "#ngf-fm-btn{display:inline-block!important;background:linear-gradient(135deg,#2563eb,#7c3aed)!important;color:#fff!important;border:0;border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer;font-size:13px;line-height:1.2}"
+    + "#ngf-panel{display:none;width:auto;max-width:none;background:#111c33;color:#f8fafc;border:1px solid #334155;border-radius:14px;padding:12px;margin-top:10px}"
     + "#ngf-panel h3{margin:2px 0 8px;font-size:16px;color:#fbbf24}"
-    + ".ngf-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center;margin:8px 0}"
+    + ".ngf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px;text-align:center;margin:8px 0}"
     + ".ngf-cell{background:#1e293b;border-radius:10px;padding:7px 2px}.ngf-cell b{display:block;font-size:16px;color:#38bdf8}.ngf-cell span{font-size:11px;color:#cbd5e1}"
     + ".ngf-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}"
     + ".ngf-act{flex:1;border:0;border-radius:10px;padding:9px 6px;font-weight:700;cursor:pointer;font-size:13px}"
     + "#ngf-lb{font-size:13px;line-height:1.7}#ngf-lb .me{color:#fbbf24;font-weight:800}"
-    + "#ngf-toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#111827;color:#fff;border:1px solid #f59e0b;padding:9px 14px;border-radius:999px;z-index:2147483647!important;display:none;visibility:visible!important;opacity:1!important;pointer-events:none;font-weight:700;font-size:14px;max-width:90vw;text-align:center}"
+    + "#ngf-toast{position:static!important;display:none;background:#1e293b;color:#fde68a;border:1px solid #f59e0b;padding:8px 12px;border-radius:10px;margin-top:8px;font-weight:700;font-size:14px;text-align:center}"
     + "#ngf-name{width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #334155;background:#020617;color:#fff}"
-    + "#ngf-fm-btn{display:block!important;margin:0 0 6px!important;background:linear-gradient(135deg,#2563eb,#7c3aed)!important;color:#fff!important;border:0;border-radius:999px;padding:7px 10px;font-weight:800;box-shadow:0 4px 16px rgba(0,0,0,.35);cursor:pointer;font-size:12px;line-height:1.2}"
+    + "#ngf-fm-slot{display:none;margin-top:10px}"
+    + "#ngf-fm-slot #radioPlayer,#ngf-fm-slot .ngf-fm-moved{position:static!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;transform:none!important;width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;margin:0!important}"
     + ".ngf-fm-hidden{display:none!important}"
-    + "#ngf-fm-close{position:absolute!important;top:8px!important;right:8px!important;z-index:2147483647!important;background:#ef4444!important;color:#fff!important;border:0;border-radius:999px;width:32px;height:32px;font-weight:900;cursor:pointer;font-size:16px;line-height:1}";
+    + "#ngf-fm-close{display:inline-block!important;background:#ef4444!important;color:#fff!important;border:0;border-radius:999px;padding:7px 14px;font-weight:800;cursor:pointer;font-size:13px;margin-bottom:8px}";
   var style = document.createElement("style"); style.id = "ngf-style"; style.textContent = css;
   (document.head || document.documentElement).appendChild(style);
 
-  var root = document.createElement("div"); root.id = "ngf-root";
+  var root = document.createElement("section"); root.id = "ngf-root"; root.setAttribute("aria-label","Neshan Games Points ra FM");
   root.innerHTML =
-    '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v3</span></h3>'
+    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v4 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
+    + '<button id="ngf-fm-btn" type="button">📻 FM</button></div>'
+    + '<div id="ngf-panel">'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v4</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
     + (ON_GAME ? '' : '<div style="font-size:12px;color:#fbbf24;margin-top:4px">🎮 Points game page ma matra milchha hai</div>')
     + '<div class="ngf-grid">'
@@ -113,68 +116,42 @@
     + '<h3 style="margin-top:10px">👑 Leaderboard (Top 10)</h3><div id="ngf-lb">Load hudai…</div>'
     + '<div style="font-size:11px;color:#94a3b8;margin-top:8px">Guest ID device ma baschha. Google login gare points account ma surakshit baschha. Email leaderboard ma dekhaudaina.</div>'
     + '</div>'
-    + '<button id="ngf-fm-btn" type="button">📻 FM</button>'
-    + '<button id="ngf-btn">🏆 v3 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>';
+    + '<div id="ngf-fm-slot"><button id="ngf-fm-close" type="button">✕ FM banda</button><div id="ngf-fm-holder"></div></div>';
   root.setAttribute("data-ngf-version", NGF_VERSION);
   var toastEl = document.createElement("div"); toastEl.id = "ngf-toast"; root.appendChild(toastEl);
 
-  /* ---------- 3b. Visibility guard v2 ----------
-     - documentElement ma append (body ko transform/filter/overflow le
-       fixed panel lukauna sakdaina)
-     - Popover API (manual) = top layer: game ko <dialog> modal /
-       fullscreen mathi pani panel dekhinchha, tara game block hudaina
-     - Theme/game script le root hatae observer + interval le feri thapchha */
-  var popoverOk = ("showPopover" in HTMLElement.prototype);
-  if (popoverOk) { try { root.setAttribute("popover", "manual"); } catch (e) { popoverOk = false; } }
-  var lastTopAt = 0;
-  function showTop(force) {
-    if (!popoverOk || !root.isConnected) return;
-    var now = Date.now();
-    try {
-      var open = root.matches(":popover-open");
-      if (open && !force) return;
-      if (open && now - lastTopAt < 400) return; // flicker rokne
-      if (open) root.hidePopover();
-      root.showPopover();
-      lastTopAt = now;
-    } catch (e) { /* popover fail bhaye normal fixed nai baschha */ }
-  }
-  function ensureAttached() {
+  /* ---------- 3b. Inline insertion v4 (popup/floating HOOINA) ----------
+     Section page ko normal flow ma baschha: header pachhi, natra
+     main ko suru ma, natra footer agadi. Expand garda content tala
+     sarchha. Kunai fixed/popover/top-layer chhaina. */
+  function insertInline() {
     if (!style.isConnected) (document.head || document.documentElement).appendChild(style);
-    var target = document.documentElement;
-    var fs = document.fullscreenElement;
-    // Fullscreen element bhitra matra dekhinchha; canvas/video ma child
-    // render hudaina, tyaha popover top-layer le kaam garchha.
-    if (fs && fs !== root && !/^(CANVAS|VIDEO|IMG|IFRAME)$/.test(fs.tagName)) target = fs;
-    if (root.parentNode !== target) target.appendChild(root);
-    showTop(false);
+    if (root.isConnected) return;
+    var header = null, hSels = ["#header-wrapper", ".header-wrapper", "#header", "body > header", "header"];
+    for (var hi = 0; hi < hSels.length && !header; hi++) header = document.querySelector(hSels[hi]);
+    if (header && header.parentNode && !header.closest("dialog,#radioPlayer")) {
+      header.parentNode.insertBefore(root, header.nextSibling); return;
+    }
+    var main = document.querySelector("main, #main-wrapper, #main, #content-wrapper, #outer-wrapper");
+    if (main && !main.closest("dialog")) { main.insertBefore(root, main.firstChild); return; }
+    var footer = document.querySelector("footer, #footer-wrapper, #footer");
+    if (footer && footer.parentNode) { footer.parentNode.insertBefore(root, footer); return; }
+    if (document.body) document.body.insertBefore(root, document.body.firstChild);
   }
-  ensureAttached();
+  insertInline();
+  document.addEventListener("DOMContentLoaded", insertInline);
   try {
-    new MutationObserver(function (muts) {
-      var dialogOpened = false;
-      for (var i = 0; i < muts.length; i++) {
-        if (muts[i].type === "attributes" && muts[i].target.tagName === "DIALOG" && muts[i].target.open) dialogOpened = true;
-        var added = muts[i].addedNodes;
-        for (var j = 0; j < added.length; j++) {
-          var n = added[j];
-          if (n.nodeType === 1 && (n.tagName === "DIALOG" || (n.querySelector && n.querySelector("dialog[open]")))) dialogOpened = true;
-        }
-      }
-      if (!root.isConnected || !style.isConnected) ensureAttached();
-      else if (dialogOpened) showTop(true); // naya modal mathi feri top layer ma
-    }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["open"] });
+    new MutationObserver(function () {
+      if (!root.isConnected || !style.isConnected) insertInline();
+    }).observe(document.documentElement, { childList: true, subtree: true });
   } catch (e) {}
-  document.addEventListener("fullscreenchange", function () { ensureAttached(); showTop(true); });
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) { ensureAttached(); } });
-  window.addEventListener("focus", ensureAttached);
-  setInterval(ensureAttached, 1500);
-  try { console.log("[NeshanGames] overlay " + NGF_VERSION + " visible, popover=" + popoverOk); } catch (e) {}
+  setInterval(insertInline, 2000);
+  try { console.log("[NeshanGames] inline " + NGF_VERSION + " section page bhitra"); } catch (e) {}
 
   function $(id) { return document.getElementById(id); }
   var toastTimer = null;
   function toast(msg) {
-    toastEl.textContent = msg; toastEl.style.setProperty("display", "block", "important"); showTop(false);
+    toastEl.textContent = msg; toastEl.style.setProperty("display", "block", "important");
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.style.setProperty("display", "none", "important"); }, 3500);
   }
   function render() {
@@ -194,7 +171,6 @@
     p.style.setProperty("display", open ? "none" : "block", "important");
     p.style.setProperty("visibility", "visible", "important");
     p.style.setProperty("opacity", "1", "important");
-    showTop(false);
     if (!open) loadLeaderboard();
   };
   $("ngf-name").value = LS.get("name", "");
@@ -288,7 +264,7 @@
 
   /* ---------- 5. Award engine (cooldown + daily cap) ---------- */
   function award(type, score) {
-    if (!ON_GAME) return false; // v3: points/coins game page ma matra
+    if (!ON_GAME) return false; // v4: points/coins game page ma matra
     var now = Date.now();
     if (dayCount >= DAY_CAP) return false;
     if (now - lastAwardAt < 8000) return false; // 8 sec cooldown
@@ -444,7 +420,17 @@
      window.closeRadioPlayer, open: window.openRadioPlayer). Page khulne
      bittikai full open nahos: default collapsed, 📻 FM thiche matra
      khulchha. Site ko afnai FM menu bata khole pani respect garchha. */
-  var fmOpen = false, fmBox = null;
+  var fmOpen = false, fmBox = null, fmPlaceholder = null;
+  function rememberFmHome(box) {
+    if (fmPlaceholder || !box.parentNode || box.closest("#ngf-root")) return;
+    fmPlaceholder = document.createComment("ngf-fm-home");
+    box.parentNode.insertBefore(fmPlaceholder, box);
+  }
+  function restoreFmHome(box) {
+    if (fmPlaceholder && fmPlaceholder.parentNode && box.parentNode !== fmPlaceholder.parentNode) {
+      fmPlaceholder.parentNode.insertBefore(box, fmPlaceholder.nextSibling);
+    }
+  }
   function findFmBox() {
     if (fmBox && fmBox.isConnected) return fmBox;
     fmBox = document.getElementById("radioPlayer");
@@ -473,34 +459,38 @@
     return box && getComputedStyle(box).display !== "none" && box.offsetParent !== null;
   }
   function applyFm() {
-    var box = findFmBox(), btn = $("ngf-fm-btn");
+    var box = findFmBox(), btn = $("ngf-fm-btn"), slot = $("ngf-fm-slot"), holder = $("ngf-fm-holder");
     if (!box) { if (btn) btn.style.setProperty("display", "none", "important"); return; }
     if (btn) {
-      btn.style.setProperty("display", "block", "important");
+      btn.style.setProperty("display", "inline-block", "important");
       btn.textContent = fmOpen ? "✕ FM banda" : "📻 FM";
     }
     if (fmOpen) {
+      rememberFmHome(box);
+      if (holder && box.parentNode !== holder) holder.appendChild(box); // inline section bhitra sarne
+      box.classList.add("ngf-fm-moved");
       box.classList.remove("ngf-fm-hidden");
+      if (slot) slot.style.setProperty("display", "block", "important");
       if (!fmVisible(box)) {
         if (typeof window.openRadioPlayer === "function") { try { window.openRadioPlayer(); } catch (e) {} }
-        if (!fmVisible(box)) box.style.setProperty("display", "block", "important");
+        if (holder && box.parentNode !== holder) holder.appendChild(box);
+        box.classList.remove("ngf-fm-hidden");
+        box.style.setProperty("display", "block", "important");
       }
-      if (getComputedStyle(box).position === "static") box.style.position = "relative";
-      if (!box.querySelector("#ngf-fm-close") && !box.querySelector(".iptv-close")) {
-        var c = document.createElement("button");
-        c.id = "ngf-fm-close"; c.type = "button"; c.textContent = "✕";
-        c.setAttribute("aria-label", "FM banda garnus");
-        c.onclick = function (e) { e.preventDefault(); e.stopPropagation(); fmOpen = false; applyFm(); };
-        box.appendChild(c);
+      box.style.setProperty("position", "static", "important");
+    } else {
+      if (slot) slot.style.setProperty("display", "none", "important");
+      if (fmVisible(box) || box.style.display !== "none") {
+        if (typeof window.closeRadioPlayer === "function") { try { window.closeRadioPlayer(); } catch (e) {} }
       }
-    } else if (fmVisible(box) || box.style.display !== "none") {
-      if (typeof window.closeRadioPlayer === "function") { try { window.closeRadioPlayer(); } catch (e) {} }
       box.classList.remove("active");
       box.classList.add("ngf-fm-hidden");
       box.style.setProperty("display", "none", "important");
+      restoreFmHome(box); // banda garda purano thau ma farkaune
     }
   }
-  $("ngf-fm-btn").onclick = function () { fmOpen = !fmOpen; applyFm(); if (fmOpen) showTop(false); };
+  $("ngf-fm-btn").onclick = function () { fmOpen = !fmOpen; applyFm(); };
+  $("ngf-fm-close").onclick = function () { fmOpen = false; applyFm(); };
   // Site ko afnai FM menu / close button respect garne
   document.addEventListener("pointerdown", function (e) {
     var t = e.target;
