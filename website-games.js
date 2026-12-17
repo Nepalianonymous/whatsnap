@@ -1,8 +1,8 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v2 (ADDITIVE ONLY)
+   NeshanRai Website Games — Firebase overlay v3 (ADDITIVE ONLY)
    - Game code / design / website old system: NO TOUCH.
-   - Yo script le game page ma matra sano floating panel thapchha.
-   - Aru page ma: kei dekhaudaina, Firebase pani load gardaina.
+   - Trophy button sabai page ma sano; points game page ma matra.
+   - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
    - Score / win / lose text herera points, coins, wins, losses,
      plays, XP, level, badges Firebase (whatsnap-3e7e0) ma save.
    - Guest ID (device) + optional Google login.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v2";
+  var NGF_VERSION = "v3";
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
   var GAME_WORDS = ["game","ludo","quiz","snake","chess","carrom","cricket",
@@ -31,7 +31,7 @@
     }
     return false;
   }
-  if (!isGamePage()) return; // aru page: pura chup, no UI, no Firebase
+  var ON_GAME = isGamePage(); // v3: trophy sabai page ma, points game page ma matra
 
   var gameName = (document.title || "Game").replace(/\s*[-|].*$/, "").trim().slice(0, 60) || "Game";
   var gameSlug = location.pathname.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "game";
@@ -73,7 +73,7 @@
   var css = "#ngf-root{position:fixed!important;left:10px!important;bottom:10px!important;top:auto!important;right:auto!important;z-index:2147483647!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;overflow:visible!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;font-family:system-ui,Arial,sans-serif}"
     + "#ngf-root[popover]{inset:auto auto 10px 10px!important}"
     + "#ngf-root:not([popover]){display:block!important}"
-    + "#ngf-btn{display:inline-block!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:2147483647!important;background:linear-gradient(135deg,#f59e0b,#ef4444)!important;color:#fff!important;border:0;border-radius:999px;padding:10px 14px;font-weight:800;box-shadow:0 4px 16px rgba(0,0,0,.35);cursor:pointer;font-size:14px}"
+    + "#ngf-btn{display:inline-block!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:2147483647!important;background:linear-gradient(135deg,#f59e0b,#ef4444)!important;color:#fff!important;border:0;border-radius:999px;padding:7px 10px;font-weight:800;box-shadow:0 4px 16px rgba(0,0,0,.35);cursor:pointer;font-size:12px;line-height:1.2}"
     + "#ngf-panel{display:none;width:290px;max-width:88vw;max-height:72vh;overflow:auto;background:#0f172a;color:#f8fafc;border:2px solid #f59e0b;border-radius:16px;padding:12px;margin-bottom:8px;box-shadow:0 10px 30px rgba(0,0,0,.5)}"
     + "#ngf-panel h3{margin:2px 0 8px;font-size:16px;color:#fbbf24}"
     + ".ngf-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center;margin:8px 0}"
@@ -82,15 +82,19 @@
     + ".ngf-act{flex:1;border:0;border-radius:10px;padding:9px 6px;font-weight:700;cursor:pointer;font-size:13px}"
     + "#ngf-lb{font-size:13px;line-height:1.7}#ngf-lb .me{color:#fbbf24;font-weight:800}"
     + "#ngf-toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#111827;color:#fff;border:1px solid #f59e0b;padding:9px 14px;border-radius:999px;z-index:2147483647!important;display:none;visibility:visible!important;opacity:1!important;pointer-events:none;font-weight:700;font-size:14px;max-width:90vw;text-align:center}"
-    + "#ngf-name{width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #334155;background:#020617;color:#fff}";
+    + "#ngf-name{width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #334155;background:#020617;color:#fff}"
+    + "#ngf-fm-btn{display:block!important;margin:0 0 6px!important;background:linear-gradient(135deg,#2563eb,#7c3aed)!important;color:#fff!important;border:0;border-radius:999px;padding:7px 10px;font-weight:800;box-shadow:0 4px 16px rgba(0,0,0,.35);cursor:pointer;font-size:12px;line-height:1.2}"
+    + ".ngf-fm-hidden{display:none!important}"
+    + "#ngf-fm-close{position:absolute!important;top:8px!important;right:8px!important;z-index:2147483647!important;background:#ef4444!important;color:#fff!important;border:0;border-radius:999px;width:32px;height:32px;font-weight:900;cursor:pointer;font-size:16px;line-height:1}";
   var style = document.createElement("style"); style.id = "ngf-style"; style.textContent = css;
   (document.head || document.documentElement).appendChild(style);
 
   var root = document.createElement("div"); root.id = "ngf-root";
   root.innerHTML =
     '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v2</span></h3>'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v3</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
+    + (ON_GAME ? '' : '<div style="font-size:12px;color:#fbbf24;margin-top:4px">🎮 Points game page ma matra milchha hai</div>')
     + '<div class="ngf-grid">'
     + '<div class="ngf-cell"><b id="ngf-points">0</b><span>Points</span></div>'
     + '<div class="ngf-cell"><b id="ngf-coins">0</b><span>🪙 Coins</span></div>'
@@ -109,7 +113,8 @@
     + '<h3 style="margin-top:10px">👑 Leaderboard (Top 10)</h3><div id="ngf-lb">Load hudai…</div>'
     + '<div style="font-size:11px;color:#94a3b8;margin-top:8px">Guest ID device ma baschha. Google login gare points account ma surakshit baschha. Email leaderboard ma dekhaudaina.</div>'
     + '</div>'
-    + '<button id="ngf-btn">🏆 v2 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>';
+    + '<button id="ngf-fm-btn" type="button">📻 FM</button>'
+    + '<button id="ngf-btn">🏆 v3 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>';
   root.setAttribute("data-ngf-version", NGF_VERSION);
   var toastEl = document.createElement("div"); toastEl.id = "ngf-toast"; root.appendChild(toastEl);
 
@@ -283,6 +288,7 @@
 
   /* ---------- 5. Award engine (cooldown + daily cap) ---------- */
   function award(type, score) {
+    if (!ON_GAME) return false; // v3: points/coins game page ma matra
     var now = Date.now();
     if (dayCount >= DAY_CAP) return false;
     if (now - lastAwardAt < 8000) return false; // 8 sec cooldown
@@ -361,9 +367,9 @@
     }
   }
   function scheduleScan() { clearTimeout(scanTimer); scanTimer = setTimeout(scan, 700); }
-  try {
+  if (ON_GAME) { try {
     new MutationObserver(scheduleScan).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
-  } catch (e) {}
+  } catch (e) {} }
   // Play count: game page ma pahilo click/key = 1 play (session ma 1 choti)
   function countPlay() {
     if (playedCounted) return; playedCounted = true;
@@ -371,11 +377,14 @@
     document.removeEventListener("pointerdown", countPlay, true);
     document.removeEventListener("keydown", countPlay, true);
   }
-  document.addEventListener("pointerdown", countPlay, true);
-  document.addEventListener("keydown", countPlay, true);
+  if (ON_GAME) {
+    document.addEventListener("pointerdown", countPlay, true);
+    document.addEventListener("keydown", countPlay, true);
+  }
 
   /* ---------- 7. Manual buttons / daily / naam / login ---------- */
   function manual(type) {
+    if (!ON_GAME) { toast("🎮 Points game page ma matra milchha"); return; }
     var now = Date.now();
     if (now - lastManualAt < 60000) { toast("⏳ 1 minute parkhnus hai"); return; }
     lastManualAt = now; lastAwardAt = 0; // manual lai cooldown le narokos
@@ -385,6 +394,7 @@
   $("ngf-win").onclick = function () { manual("win"); };
   $("ngf-lose").onclick = function () { manual("lose"); };
   $("ngf-daily").onclick = function () {
+    if (!ON_GAME) { toast("🎮 Daily game page bata linus hai"); return; }
     if (me.lastDaily === today) { toast("🎁 Aja ko daily liyisakyo ✅"); return; }
     me.lastDaily = today; me.coins += 50; me.xp += 20; render(); saveLocal();
     pushStats({ coins: 50, xp: 20 }, false);
@@ -427,6 +437,81 @@
         box.innerHTML = html;
       }).catch(function () { box.textContent = "Leaderboard load bhayena, feri try garnus."; });
   }
+
+
+  /* ---------- 8b. VDJNESHAN FM collapse (additive, play/stations no touch) ----------
+     Live theme selector: #radioPlayer.iptv-container (close: .iptv-close /
+     window.closeRadioPlayer, open: window.openRadioPlayer). Page khulne
+     bittikai full open nahos: default collapsed, 📻 FM thiche matra
+     khulchha. Site ko afnai FM menu bata khole pani respect garchha. */
+  var fmOpen = false, fmBox = null;
+  function findFmBox() {
+    if (fmBox && fmBox.isConnected) return fmBox;
+    fmBox = document.getElementById("radioPlayer");
+    if (fmBox) return fmBox;
+    // Fallback: heading ko sano element bata mathi chadhne
+    if (!document.body) return null;
+    var els = document.body.querySelectorAll("h1,h2,h3,h4,div,span,p,section,aside,header");
+    var head = null;
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.closest && el.closest("#ngf-root")) continue;
+      var t = (el.textContent || "").replace(/\s+/g, " ").trim();
+      if (t.indexOf("VDJNESHAN FM RADIO") !== -1 && t.length < 90) { head = el; break; }
+    }
+    if (!head) return null;
+    var box = head;
+    for (var up = 0; up < 10 && box && box !== document.body; up++) {
+      var bt = (box.textContent || "");
+      if (bt.indexOf("Select a station") !== -1 && bt.length < 12000 &&
+          !/^(BODY|HTML|MAIN|ARTICLE)$/.test(box.tagName)) { fmBox = box; return fmBox; }
+      box = box.parentElement;
+    }
+    return null;
+  }
+  function fmVisible(box) {
+    return box && getComputedStyle(box).display !== "none" && box.offsetParent !== null;
+  }
+  function applyFm() {
+    var box = findFmBox(), btn = $("ngf-fm-btn");
+    if (!box) { if (btn) btn.style.setProperty("display", "none", "important"); return; }
+    if (btn) {
+      btn.style.setProperty("display", "block", "important");
+      btn.textContent = fmOpen ? "✕ FM banda" : "📻 FM";
+    }
+    if (fmOpen) {
+      box.classList.remove("ngf-fm-hidden");
+      if (!fmVisible(box)) {
+        if (typeof window.openRadioPlayer === "function") { try { window.openRadioPlayer(); } catch (e) {} }
+        if (!fmVisible(box)) box.style.setProperty("display", "block", "important");
+      }
+      if (getComputedStyle(box).position === "static") box.style.position = "relative";
+      if (!box.querySelector("#ngf-fm-close") && !box.querySelector(".iptv-close")) {
+        var c = document.createElement("button");
+        c.id = "ngf-fm-close"; c.type = "button"; c.textContent = "✕";
+        c.setAttribute("aria-label", "FM banda garnus");
+        c.onclick = function (e) { e.preventDefault(); e.stopPropagation(); fmOpen = false; applyFm(); };
+        box.appendChild(c);
+      }
+    } else if (fmVisible(box) || box.style.display !== "none") {
+      if (typeof window.closeRadioPlayer === "function") { try { window.closeRadioPlayer(); } catch (e) {} }
+      box.classList.remove("active");
+      box.classList.add("ngf-fm-hidden");
+      box.style.setProperty("display", "none", "important");
+    }
+  }
+  $("ngf-fm-btn").onclick = function () { fmOpen = !fmOpen; applyFm(); if (fmOpen) showTop(false); };
+  // Site ko afnai FM menu / close button respect garne
+  document.addEventListener("pointerdown", function (e) {
+    var t = e.target;
+    if (!t || (t.closest && t.closest("#ngf-root"))) return;
+    if (t.closest && t.closest("#radioPlayer .iptv-close")) { fmOpen = false; setTimeout(applyFm, 50); return; }
+    var hit = t.closest && t.closest("[onclick*='openRadioPlayer'],[data-vn-page='radio'],[data-vn-page='fm']");
+    var txt = ((t.textContent || "") + " " + (t.id || "") + " " + (t.className || "")).toLowerCase();
+    if (hit || /\b(fm radio|radio)\b/.test(txt.slice(0, 120))) { fmOpen = true; setTimeout(applyFm, 300); }
+  }, true);
+  applyFm();
+  setInterval(applyFm, 1500); // dhilo load / auto-open bhaye pani collapsed nai basos
 
   /* ---------- 9. Start ---------- */
   loadLocal(); render();
