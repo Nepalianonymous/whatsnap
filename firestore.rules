@@ -138,7 +138,7 @@ service cloud.firestore {
       allow read, write: if request.auth != null;
     }
     // ============================================================
-    // Website Games (neshanrai.blogspot.com) — additive overlay v1.
+    // Website Games (neshanrai.blogspot.com) — additive overlay v5.
     // Game/website code no touch; overlay le matra yaha lekhchha.
     // Guest (login nabhayeko) pani points save garna milcha, tara
     // delta cap chha: ek write ma points/coins/xp +60 bhanda badhi
@@ -151,7 +151,11 @@ service cloud.firestore {
     function ngfStatsValid(d) {
       return d.keys().hasOnly(['name','photo','points','coins','wins','losses',
               'plays','xp','level','bestScore','badges','lastGame','lastGameSlug',
-              'lastDaily','createdAt','updatedAt'])
+              'lastDaily','createdAt','updatedAt',
+              // v5: profile/records (email/role badge field allowed chhaina —
+              // owner/admin badge client le verified login/role bata matra dekhaunchha)
+              'avatar','perGame','recentMatches','currentStreak','bestStreak',
+              'lastPlayDate','migratedHash'])
         && d.get('name', '') is string && d.get('name', '').size() <= 40
         && d.get('photo', '') is string && d.get('photo', '').size() <= 500
         && ngfNum(d, 'points', 0, 10000000)
@@ -165,7 +169,14 @@ service cloud.firestore {
         && d.get('badges', []) is list && d.get('badges', []).size() <= 20
         && d.get('lastGame', '') is string && d.get('lastGame', '').size() <= 60
         && d.get('lastGameSlug', '') is string && d.get('lastGameSlug', '').size() <= 60
-        && d.get('lastDaily', '') is string && d.get('lastDaily', '').size() <= 10;
+        && d.get('lastDaily', '') is string && d.get('lastDaily', '').size() <= 10
+        && d.get('avatar', '') is string && d.get('avatar', '').size() <= 8
+        && d.get('perGame', {}) is map && d.get('perGame', {}).size() <= 30
+        && d.get('recentMatches', []) is list && d.get('recentMatches', []).size() <= 10
+        && ngfNum(d, 'currentStreak', 0, 100000)
+        && ngfNum(d, 'bestStreak', 0, 100000)
+        && d.get('lastPlayDate', '') is string && d.get('lastPlayDate', '').size() <= 10
+        && d.get('migratedHash', '') is string && d.get('migratedHash', '').size() <= 64;
     }
     function ngfDeltaOk() {
       let n = request.resource.data;
@@ -214,7 +225,7 @@ service cloud.firestore {
         && request.resource.data.game.size() <= 60
         && request.resource.data.gameSlug is string
         && request.resource.data.gameSlug.size() <= 60
-        && request.resource.data.type in ['win','lose','score','play','daily']
+        && request.resource.data.type in ['win','lose','score','play','daily','migrate','entry','reaction']
         && request.resource.data.points is number
         && request.resource.data.points >= 0 && request.resource.data.points <= 60
         && request.resource.data.coins is number
