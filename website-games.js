@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v5 (ADDITIVE ONLY)
+   NeshanRai Website Games — Firebase overlay v6 (ADDITIVE ONLY)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v5";
+  var NGF_VERSION = "v6";
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
   var GAME_WORDS = ["game","ludo","quiz","snake","chess","carrom","cricket",
@@ -730,11 +730,11 @@
   function loadLeaderboard() {
     var box = $("ngf-lb");
     if (!cloudOk) { box.textContent = "Internet/Firebase load bhayena — points device ma save chha."; return; }
-    db.collection("websiteGameStats").orderBy("points", "desc").limit(10).get()
+    db.collection("websiteGameStats").limit(50).get()
       .then(function (snap) {
         if (snap.empty) { box.textContent = "Ajhai kohi chhaina — pahilo tapai bannus! 👑"; return; }
         var html = "", rank = 0;
-        snap.forEach(function (doc) {
+        var ngfDocs=[]; snap.forEach(function(d){ngfDocs.push(d);}); ngfDocs.sort(function(a,b){return (+b.data().points||+b.data().wins||0)-(+a.data().points||+a.data().wins||0);}); ngfDocs.slice(0,10).forEach(function (doc) {
           rank++; var d = doc.data();
           var medal = rank === 1 ? "👑" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : rank + ".";
           html += '<div class="' + (doc.id === playerId ? "me" : "") + '">' + medal + " "
