@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v9 (ADDITIVE ONLY)
+   NeshanRai Website Games — Firebase overlay v10 (ADDITIVE ONLY)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v9";
+  var NGF_VERSION = "v10";
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
   var GAME_WORDS = ["game","ludo","quiz","snake","chess","carrom","cricket",
@@ -154,6 +154,17 @@
     return t.length >= 8 && t.length <= 160 && /top\s*10/i.test(t) && /wins|no record/i.test(t); }
   function ngf8IsBonusText(t) { t = String(t || "").replace(/\s+/g, " ").trim();
     return t.length >= 4 && t.length <= 60 && /bonus\s*\+\s*20|bonus in\b/i.test(t); }
+  // v10 Bonus pill text: balance shared x75coins; counting/cooldown state
+  function ngf10BonusText(balance, leftSec, counting) {
+    var b = Math.max(0, Math.floor(+balance || 0));
+    if (counting > 0) return "🪙 " + b + " · Bonus in " + counting + "s";
+    if (leftSec > 0) return "🪙 " + b + " · Bonus in "
+      + Math.floor(leftSec / 60) + ":" + ("0" + (leftSec % 60)).slice(-2);
+    return "🪙 " + b + " · Bonus +20";
+  }
+  function ngf10PillNeedsMove(pillParent, pillNext, anchorParent, anchor) {
+    return pillParent !== anchorParent || pillNext !== anchor;
+  }
   // Card anchor pachhi chhaina bhane matra move (observer loop nahos)
   function ngf8NeedsMove(cardParent, cardPrev, anchorParent, anchor) {
     return cardParent !== anchorParent || cardPrev !== anchor;
@@ -212,18 +223,21 @@
     + ".ngf-dialog-card{display:block!important;visibility:visible!important;opacity:1!important;background:#1e293b!important;border:1px solid #f59e0b!important;border-radius:12px!important;padding:8px 10px!important;margin:8px auto!important;max-width:96%!important;box-sizing:border-box!important;font-size:14px!important;font-weight:800!important;color:#fde68a!important;text-align:center!important;line-height:1.5!important}"
     + ".ngf-dialog-card .ngf-rc-recent{display:block;font-size:12px;font-weight:600;color:#cbd5e1}"
     + "#ngf-root.ngf-dialog-open #ngf-record-card{display:none!important}"
+    + ".ngf-bonus-pill{display:block!important;visibility:visible!important;opacity:1!important;margin:6px auto!important;text-align:center!important;max-width:96%!important;box-sizing:border-box!important}"
+    + ".ngf-bonus-pill button{background:#ffb300!important;color:#111!important;border:0!important;border-radius:999px!important;padding:6px 14px!important;font-weight:800!important;font-size:13px!important;min-height:36px!important;cursor:pointer!important;line-height:1.2!important}"
+    + ".ngf-bonus-pill button:disabled{opacity:.75!important;cursor:default!important}"
     + "#ngf-fm-close{display:inline-block!important;background:#ef4444!important;color:#fff!important;border:0;border-radius:999px;padding:7px 14px;font-weight:800;cursor:pointer;font-size:13px;margin-bottom:8px}";
   var style = document.createElement("style"); style.id = "ngf-style"; style.textContent = css;
   (document.head || document.documentElement).appendChild(style);
 
   var root = document.createElement("section"); root.id = "ngf-root"; root.setAttribute("aria-label","Neshan Games Points ra FM");
   root.innerHTML =
-    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v9 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
+    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v10 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
     + '<button id="ngf-fm-btn" type="button">📻 FM</button></div>'
     + '<div id="ngf-record-card" role="status">🏆 0 wins · 🎮 0 plays · 🪙 0 · ⭐ 0 pts · 🔥 0<span class="ngf-rc-recent"></span></div>' 
     + '<div id="ngf-entry" role="status"></div>'
     + '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v9</span></h3>'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v10</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
     + (ON_GAME ? '' : '<div style="font-size:12px;color:#fbbf24;margin-top:4px">🎮 Game kholnus — record dialog bhitra dekhinchha</div>')
     + '<div class="ngf-grid">'
@@ -347,7 +361,7 @@
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
       if (el.children && el.children.length > 4) continue; // leaf-jasto matra, scan halka
-      if (el.closest && el.closest("#ngf-root,.ngf-dialog-card")) continue;
+      if (el.closest && el.closest("#ngf-root,.ngf-dialog-card,.ngf-bonus-pill")) continue;
       var t = ngfElText(el);
       if (ngf8IsWinsText(t)) { if (t.length <= bestWinsLen && ngfVisibleEl(el)) { bestWins = el; bestWinsLen = t.length; } }
       else if (ngf8IsBonusText(t)) { if (t.length <= bestBonusLen && ngfVisibleEl(el)) { bestBonus = el; bestBonusLen = t.length; } }
@@ -369,6 +383,92 @@
     if (found) ngfAnchorCache = ngfLineContainer(found);
     return ngfAnchorCache;
   }
+  /* ---------- 3d. v10: Bonus Coins pill yahi code bhitra ----------
+     Theme V75 pill dialog ma persist bhaena; aba pill hamro afno node,
+     wins anchor ko thik agadi (emoji row -> pill -> wins), record card
+     wins pachhi ustai. Storage theme sanga shared: x75coins plain
+     number, x75until cooldown epoch, sessionStorage x75p<title> le
+     +10 once/game/session. Theme pill dekhiye hamro pill basdaina
+     (dedupe; +10/timer theme kai huncha, double hudaina). */
+  var ngfBonusPill = document.createElement("div");
+  ngfBonusPill.id = "ngf-bonus-pill"; ngfBonusPill.className = "ngf-bonus-pill";
+  var ngfBonusBtn = document.createElement("button");
+  ngfBonusBtn.type = "button"; ngfBonusBtn.id = "ngf-bonus-btn";
+  ngfBonusPill.appendChild(ngfBonusBtn);
+  var ngfBonusCounting = 0, ngfBonusTimer = null, ngfBonusLastText = "", ngfBonusGrantedFor = "";
+  function ngfBonusBalance() {
+    try { return Math.max(0, Math.floor(+localStorage.getItem("x75coins") || 0)); }
+    catch (e) { return 0; }
+  }
+  function ngfBonusAdd(n) {
+    try { localStorage.setItem("x75coins", String(ngfBonusBalance() + n)); } catch (e) {}
+  }
+  function ngfBonusLeftSec() {
+    try { return Math.max(0, Math.ceil(((+localStorage.getItem("x75until") || 0) - Date.now()) / 1000)); }
+    catch (e) { return 0; }
+  }
+  function ngfBonusRefresh() { // text/disabled change bhaye matra DOM chhune
+    var left = ngfBonusLeftSec();
+    var txt = ngf10BonusText(ngfBonusBalance(), left, ngfBonusCounting);
+    if (txt !== ngfBonusLastText) { ngfBonusLastText = txt; ngfBonusBtn.textContent = txt; }
+    var dis = ngfBonusCounting > 0 || left > 0;
+    if (ngfBonusBtn.disabled !== dis) ngfBonusBtn.disabled = dis;
+  }
+  ngfBonusBtn.onclick = function () {
+    if (ngfBonusCounting > 0 || ngfBonusLeftSec() > 0) return;
+    ngfBonusCounting = 15; ngfBonusRefresh();
+    clearInterval(ngfBonusTimer);
+    ngfBonusTimer = setInterval(function () {
+      ngfBonusCounting--;
+      if (ngfBonusCounting <= 0) {
+        clearInterval(ngfBonusTimer); ngfBonusTimer = null; ngfBonusCounting = 0;
+        ngfBonusAdd(20);
+        try { localStorage.setItem("x75until", String(Date.now() + 600000)); } catch (e) {}
+      }
+      ngfBonusRefresh();
+    }, 1000);
+  };
+  function ngfThemePillVisible() {
+    var els = document.querySelectorAll("#x75bar,#g9bonus,#g9bonus2,#vdjRecExtra");
+    for (var i = 0; i < els.length; i++)
+      if (els[i] !== ngfBonusPill && ngfVisibleEl(els[i])
+          && ngf8IsBonusText(ngfElText(els[i]))) return true;
+    return false;
+  }
+  function ngfBonusGrantSession(anchor) { // +10 once/game/session, theme key nai
+    var title = "";
+    var up = anchor;
+    for (var u = 0; u < 10 && up && up !== document.body && !title; u++) {
+      var hd = (up.querySelector && ngfElText(up).length < 30000) ? up.querySelector("h2,h3") : null;
+      if (hd) title = ngfElText(hd).slice(0, 60);
+      up = up.parentElement;
+    }
+    title = title || gameName || "game";
+    if (ngfBonusGrantedFor === title) return;
+    ngfBonusGrantedFor = title;
+    try {
+      if (!sessionStorage.getItem("x75p" + title)) {
+        sessionStorage.setItem("x75p" + title, "1"); ngfBonusAdd(10);
+      }
+    } catch (e) {}
+  }
+  function ngfSyncBonusPill(anchor) {
+    // Theme pill chha wa anchor nai theme pill ho bhane hamro pill nahalne
+    if (ngfThemePillVisible() || ngf8IsBonusText(ngfElText(anchor))) {
+      if (ngfBonusPill.isConnected) ngfBonusPill.remove();
+      return;
+    }
+    var dupes = document.querySelectorAll(".ngf-bonus-pill,#ngf-bonus-pill");
+    for (var i = 0; i < dupes.length; i++) if (dupes[i] !== ngfBonusPill) dupes[i].remove();
+    ngfBonusGrantSession(anchor);
+    if (ngf10PillNeedsMove(ngfBonusPill.parentNode, ngfBonusPill.nextElementSibling,
+                           anchor.parentNode, anchor)) {
+      ngfWriting = true;
+      anchor.parentNode.insertBefore(ngfBonusPill, anchor); // emoji -> pill -> wins
+      setTimeout(function () { ngfWriting = false; }, 0);
+    }
+    ngfBonusRefresh();
+  }
   function syncDialogPlacement() {
     if (document.hidden) return; // v9: hidden tab ma scan chhaina
     // v9 cheap no-op: card thik thau ma chha + anchor jiwit chha bhane
@@ -376,7 +476,11 @@
     // Yahi 1s/observer full-scan + remove/reinsert le blink gartheyo.
     if (ngfDialogOpen && ngfDialogCard.isConnected && ngfAnchorCache
         && ngfAnchorCache.isConnected
-        && ngfDialogCard.previousElementSibling === ngfAnchorCache) {
+        && ngfDialogCard.previousElementSibling === ngfAnchorCache
+        && (ngfBonusPill.nextElementSibling === ngfAnchorCache
+            || ngf8IsBonusText(ngfElText(ngfAnchorCache)))) {
+      if (ngfBonusPill.isConnected && ngfThemePillVisible()) ngfBonusPill.remove();
+      else ngfBonusRefresh(); // balance/cooldown text change bhaye matra
       var h0 = ngfRecordHTML();
       if (h0 !== ngfLastCardHtml) { ngfLastCardHtml = h0; ngfDialogCard.innerHTML = h0; }
       return;
@@ -391,6 +495,8 @@
       }
       ngfAnchorMissSince = 0;
       if (ngfDialogCard.isConnected) ngfDialogCard.remove();
+      if (ngfBonusPill.isConnected) ngfBonusPill.remove();
+      ngfBonusGrantedFor = "";
       if (root.classList.contains("ngf-dialog-open")) root.classList.remove("ngf-dialog-open");
       ngfDialogOpen = false; ngfInDialog = null; ngfLastCardHtml = "";
       return;
@@ -408,6 +514,7 @@
       anchor.parentNode.insertBefore(ngfDialogCard, anchor.nextSibling);
       setTimeout(function () { ngfWriting = false; }, 0);
     }
+    ngfSyncBonusPill(anchor);
     var html = ngfRecordHTML();
     if (html !== ngfLastCardHtml) { ngfLastCardHtml = html; ngfDialogCard.innerHTML = html; }
     if (firstOpen) { render(); startMigrationRescan(); }
@@ -419,11 +526,13 @@
       if (ngfWriting || document.hidden) return;
       if (ngfDialogOpen && ngfDialogCard.isConnected && ngfAnchorCache
           && ngfAnchorCache.isConnected
-          && ngfDialogCard.previousElementSibling === ngfAnchorCache) return;
+          && ngfDialogCard.previousElementSibling === ngfAnchorCache
+          && (ngfBonusPill.nextElementSibling === ngfAnchorCache
+              || ngf8IsBonusText(ngfElText(ngfAnchorCache)))) return;
       var relevant = false;
       for (var i = 0; i < muts.length; i++) {
         var t = muts[i].target;
-        if (t === ngfDialogCard || ngfDialogCard.contains(t) || root.contains(t)) continue;
+        if (t === ngfDialogCard || ngfDialogCard.contains(t) || ngfBonusPill.contains(t) || root.contains(t)) continue;
         relevant = true; break;
       }
       if (!relevant || ngfSyncTimer) return;
