@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v8 (ADDITIVE ONLY)
+   NeshanRai Website Games — Firebase overlay v9 (ADDITIVE ONLY)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v8";
+  var NGF_VERSION = "v9";
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
   var GAME_WORDS = ["game","ludo","quiz","snake","chess","carrom","cricket",
@@ -197,7 +197,7 @@
     + "#ngf-fm-slot{display:none;margin-top:10px}"
     + "#ngf-fm-slot #radioPlayer,#ngf-fm-slot .ngf-fm-moved{position:static!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;transform:none!important;width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;margin:0!important}"
     + ".ngf-fm-hidden{display:none!important}"
-    + "#ngf-entry{display:none;text-align:center;font-weight:900;font-size:17px;padding:12px;margin-top:10px;border-radius:14px;color:#111;background:linear-gradient(90deg,#f59e0b,#fde68a,#ef4444,#f59e0b);background-size:200% 100%;animation:ngfShine 2.2s linear infinite}"
+    + "#ngf-entry{display:none;text-align:center;font-weight:900;font-size:17px;padding:12px;margin-top:10px;border-radius:14px;color:#111;background:linear-gradient(90deg,#f59e0b,#fde68a,#ef4444,#f59e0b);background-size:200% 100%;animation:ngfShine 2.2s linear 2}"
     + "@keyframes ngfShine{to{background-position:200% 0}}"
     + ".ngf-ava{font-size:20px;background:#1e293b;border:2px solid transparent;border-radius:10px;padding:4px 7px;cursor:pointer}.ngf-ava.on{border-color:#f59e0b}"
     + ".ngf-emo{font-size:20px;background:none;border:0;cursor:pointer;padding:3px 5px;transition:transform .15s}.ngf-emo:active{transform:scale(1.5)}"
@@ -218,12 +218,12 @@
 
   var root = document.createElement("section"); root.id = "ngf-root"; root.setAttribute("aria-label","Neshan Games Points ra FM");
   root.innerHTML =
-    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v8 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
+    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v9 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
     + '<button id="ngf-fm-btn" type="button">📻 FM</button></div>'
     + '<div id="ngf-record-card" role="status">🏆 0 wins · 🎮 0 plays · 🪙 0 · ⭐ 0 pts · 🔥 0<span class="ngf-rc-recent"></span></div>' 
     + '<div id="ngf-entry" role="status"></div>'
     + '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v8</span></h3>'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v9</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
     + (ON_GAME ? '' : '<div style="font-size:12px;color:#fbbf24;margin-top:4px">🎮 Game kholnus — record dialog bhitra dekhinchha</div>')
     + '<div class="ngf-grid">'
@@ -273,12 +273,14 @@
   }
   insertInline();
   document.addEventListener("DOMContentLoaded", insertInline);
-  try {
-    new MutationObserver(function () {
-      if (!root.isConnected || !style.isConnected) insertInline();
+  try { // v9: interval chhaina; root/style haraye matra, afno mutation ignore
+    new MutationObserver(function (muts) {
+      if (root.isConnected && style.isConnected) return;
+      for (var i = 0; i < muts.length; i++)
+        if (muts[i].target === root || root.contains(muts[i].target)) return;
+      insertInline();
     }).observe(document.documentElement, { childList: true, subtree: true });
   } catch (e) {}
-  setInterval(insertInline, 2000);
   try { console.log("[NeshanGames] inline " + NGF_VERSION + " section page bhitra"); } catch (e) {}
 
 
@@ -299,6 +301,7 @@
      card lukchha. Root homepage mai baschha (purano system no touch,
      marked pill spot emoji->pill->wins chhudaina). */
   var ngfInDialog = null, ngfDialogOpen = false, ngfAnchorCache = null;
+  var ngfLastCardHtml = "", ngfAnchorMissSince = 0, ngfWriting = false; // v9 anti-blink cache
   function inGame() { return ON_GAME || ngfDialogOpen; }
   var ngfDialogCard = document.createElement("div");
   ngfDialogCard.id = "ngf-dialog-card";
@@ -367,35 +370,69 @@
     return ngfAnchorCache;
   }
   function syncDialogPlacement() {
-    // Dedupe: afno card bahek aru .ngf-dialog-card/#ngf-dialog-card hataune
-    var dupes = document.querySelectorAll(".ngf-dialog-card,#ngf-dialog-card");
-    for (var i = 0; i < dupes.length; i++) if (dupes[i] !== ngfDialogCard) dupes[i].remove();
-    var anchor = ngfFindAnchor();
-    if (!anchor || !anchor.parentNode || anchor.closest("#ngf-root")) {
-      if (ngfDialogCard.isConnected) ngfDialogCard.remove();
-      root.classList.remove("ngf-dialog-open");
-      ngfDialogOpen = false; ngfInDialog = null;
+    if (document.hidden) return; // v9: hidden tab ma scan chhaina
+    // v9 cheap no-op: card thik thau ma chha + anchor jiwit chha bhane
+    // DOM lai chhudai nachhune (querySelectorAll/getComputedStyle pani hoina).
+    // Yahi 1s/observer full-scan + remove/reinsert le blink gartheyo.
+    if (ngfDialogOpen && ngfDialogCard.isConnected && ngfAnchorCache
+        && ngfAnchorCache.isConnected
+        && ngfDialogCard.previousElementSibling === ngfAnchorCache) {
+      var h0 = ngfRecordHTML();
+      if (h0 !== ngfLastCardHtml) { ngfLastCardHtml = h0; ngfDialogCard.innerHTML = h0; }
       return;
     }
+    var anchor = ngfFindAnchor();
+    if (!anchor || !anchor.parentNode || anchor.closest("#ngf-root")) {
+      // Hysteresis: game re-render ko ekchin anchor haraye card turuntai
+      // nahataune (remove->reinsert = blink/layout shift). 3s samma parkhne.
+      if (ngfDialogOpen && ngfDialogCard.isConnected) {
+        if (!ngfAnchorMissSince) ngfAnchorMissSince = Date.now();
+        if (Date.now() - ngfAnchorMissSince < 3000) return;
+      }
+      ngfAnchorMissSince = 0;
+      if (ngfDialogCard.isConnected) ngfDialogCard.remove();
+      if (root.classList.contains("ngf-dialog-open")) root.classList.remove("ngf-dialog-open");
+      ngfDialogOpen = false; ngfInDialog = null; ngfLastCardHtml = "";
+      return;
+    }
+    ngfAnchorMissSince = 0;
+    // Dedupe full-scan anchor bheteko bela matra (harek second hoina)
+    var dupes = document.querySelectorAll(".ngf-dialog-card,#ngf-dialog-card");
+    for (var i = 0; i < dupes.length; i++) if (dupes[i] !== ngfDialogCard) dupes[i].remove();
     var firstOpen = !ngfDialogOpen;
     ngfDialogOpen = true; ngfInDialog = anchor.parentNode;
-    root.classList.add("ngf-dialog-open"); // homepage duplicate card lukchha
+    if (!root.classList.contains("ngf-dialog-open")) root.classList.add("ngf-dialog-open");
     if (ngf8NeedsMove(ngfDialogCard.parentNode, ngfDialogCard.previousElementSibling,
-                      anchor.parentNode, anchor))
+                      anchor.parentNode, anchor)) {
+      ngfWriting = true;
       anchor.parentNode.insertBefore(ngfDialogCard, anchor.nextSibling);
-    var html = ngfRecordHTML(); // stats live update, change bhaye matra write
-    if (ngfDialogCard.innerHTML !== html) ngfDialogCard.innerHTML = html;
+      setTimeout(function () { ngfWriting = false; }, 0);
+    }
+    var html = ngfRecordHTML();
+    if (html !== ngfLastCardHtml) { ngfLastCardHtml = html; ngfDialogCard.innerHTML = html; }
     if (firstOpen) { render(); startMigrationRescan(); }
   }
-  setInterval(syncDialogPlacement, 1000); // 1s persistent check
+  setInterval(syncDialogPlacement, 1000); // cheap no-op check matra
   var ngfSyncTimer = null;
-  try { // dialog re-render/open turuntai samatne, throttled (loop nahos: idempotent)
-    new MutationObserver(function () {
-      if (ngfSyncTimer) return;
-      ngfSyncTimer = setTimeout(function () { ngfSyncTimer = null; syncDialogPlacement(); }, 200);
+  try { // v9: afno write ignore; card thik bhaye observer le kei gardaina
+    new MutationObserver(function (muts) {
+      if (ngfWriting || document.hidden) return;
+      if (ngfDialogOpen && ngfDialogCard.isConnected && ngfAnchorCache
+          && ngfAnchorCache.isConnected
+          && ngfDialogCard.previousElementSibling === ngfAnchorCache) return;
+      var relevant = false;
+      for (var i = 0; i < muts.length; i++) {
+        var t = muts[i].target;
+        if (t === ngfDialogCard || ngfDialogCard.contains(t) || root.contains(t)) continue;
+        relevant = true; break;
+      }
+      if (!relevant || ngfSyncTimer) return;
+      ngfSyncTimer = setTimeout(function () { ngfSyncTimer = null; syncDialogPlacement(); }, 500);
     }).observe(document.documentElement, { childList: true, subtree: true });
   } catch (e) {}
-  document.addEventListener("pointerdown", function () { setTimeout(syncDialogPlacement, 400); }, true);
+  document.addEventListener("pointerdown", function () {
+    if (!ngfDialogOpen) setTimeout(syncDialogPlacement, 400); // khuleko bela tap ma scan hoina
+  }, true);
   syncDialogPlacement();
 
   function $(id) { return document.getElementById(id); }
@@ -404,23 +441,32 @@
     toastEl.textContent = msg; toastEl.style.setProperty("display", "block", "important");
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.style.setProperty("display", "none", "important"); }, 3500);
   }
+  var ngfLastRenderSig = "";
+  function ngfSetText(id, v) { var el = $(id); v = String(v);
+    if (el && el.textContent !== v) el.textContent = v; }
   function render() {
     me.level = levelOf(me.xp); me.badges = badgesOf(me);
-    $("ngf-points").textContent = me.points; $("ngf-coins").textContent = me.coins;
-    $("ngf-level").textContent = me.level; $("ngf-wins").textContent = me.wins;
-    $("ngf-losses").textContent = me.losses; $("ngf-plays").textContent = me.plays;
-    $("ngf-btn-points").textContent = me.points; $("ngf-btn-coins").textContent = me.coins;
-    $("ngf-streak").textContent = me.currentStreak || 0;
+    var sig = JSON.stringify([me.points, me.coins, me.level, me.wins, me.losses,
+      me.plays, me.currentStreak || 0, me.avatar, myName, myRole, me.lastDaily,
+      me.badges, me.perGame, me.recentMatches]);
+    if (sig === ngfLastRenderSig) return; // v9: ustai stats = DOM nachhune
+    ngfLastRenderSig = sig;
+    ngfSetText("ngf-points", me.points); ngfSetText("ngf-coins", me.coins);
+    ngfSetText("ngf-level", me.level); ngfSetText("ngf-wins", me.wins);
+    ngfSetText("ngf-losses", me.losses); ngfSetText("ngf-plays", me.plays);
+    ngfSetText("ngf-btn-points", me.points); ngfSetText("ngf-btn-coins", me.coins);
+    ngfSetText("ngf-streak", me.currentStreak || 0);
     var rcHtml = ngfRecordHTML();
     var rc = $("ngf-record-card");
     if (rc && rc.innerHTML !== rcHtml) rc.innerHTML = rcHtml;
-    if (ngfDialogCard.isConnected && ngfDialogCard.innerHTML !== rcHtml)
-      ngfDialogCard.innerHTML = rcHtml; // dialog card stats live
+    if (ngfDialogCard.isConnected && ngfLastCardHtml !== rcHtml) {
+      ngfLastCardHtml = rcHtml; ngfDialogCard.innerHTML = rcHtml;
+    }
     var roleBadge = myRole === "owner" ? " 👑 OWNER" : myRole ? " 🛡️ " + myRole.toUpperCase() : "";
-    $("ngf-who").textContent = (me.avatar || "🎮") + " " + myName + roleBadge + " · " + gameName;
+    ngfSetText("ngf-who", (me.avatar || "🎮") + " " + myName + roleBadge + " · " + gameName);
     renderRecords();
-    $("ngf-badges").textContent = me.badges.length ? me.badges.join("  ") : "Badge ajhai chhaina — khelnus, jitnus! 🎮";
-    $("ngf-daily").textContent = me.lastDaily === today ? "🎁 Daily liyisakyo ✅" : "🎁 Daily +50 🪙";
+    ngfSetText("ngf-badges", me.badges.length ? me.badges.join("  ") : "Badge ajhai chhaina — khelnus, jitnus! 🎮");
+    ngfSetText("ngf-daily", me.lastDaily === today ? "🎁 Daily liyisakyo ✅" : "🎁 Daily +50 🪙");
   }
 
   function esc5(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -428,19 +474,22 @@
   function renderRecords() {
     var pg = $("ngf-pergame"), rc = $("ngf-recent"); if (!pg || !rc) return;
     var keys = Object.keys(me.perGame || {}).slice(0, 15);
-    pg.innerHTML = keys.length ? keys.map(function (k) { var g = me.perGame[k] || {};
+    var pgHtml = keys.length ? keys.map(function (k) { var g = me.perGame[k] || {};
       return "🎮 <b>" + esc5(g.name || k) + "</b> · 🏆 " + (+g.wins || 0) + " · 😢 " + (+g.losses || 0)
         + " · ▶️ " + (+g.plays || 0) + " · ⭐ " + (+g.points || 0) + " · 🪙 " + (+g.coins || 0); }).join("<br>")
       : "Ajhai record chhaina — game khelnus 😘";
+    if (pg.innerHTML !== pgHtml) pg.innerHTML = pgHtml;
     var rm = (me.recentMatches || []).slice(0, 10);
-    rc.innerHTML = rm.length ? rm.map(function (m) {
+    var rc2Html = rm.length ? rm.map(function (m) {
       return (m.type === "win" ? "🏆" : m.type === "lose" ? "😢" : "🎮") + " " + esc5(m.game || "Game")
         + " · " + esc5(m.type || "") + " · +" + (+m.points || 0) + " pts · +" + (+m.coins || 0) + " 🪙"
         + (m.at ? " · " + esc5(String(m.at).slice(0, 10)) : ""); }).join("<br>")
       : "Recent match ajhai chhaina";
+    if (rc.innerHTML !== rc2Html) rc.innerHTML = rc2Html;
   }
   function burst(emoji) {
     var box = $("ngf-burst"); if (!box) return;
+    try { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) {}
     for (var i = 0; i < 8; i++) { var sp = document.createElement("span"); sp.className = "ngf-fly";
       sp.textContent = emoji; sp.style.left = (8 + Math.random() * 84) + "%";
       sp.style.animationDelay = (i * 0.07) + "s"; box.appendChild(sp);
@@ -659,7 +708,7 @@
   }
   var scanTimer = null;
   function scan() {
-    if (!inGame()) return;
+    if (!inGame() || document.hidden) return; // v9: hidden/dialog banda = scan hoina
     var text = pageText();
     // v5: game ko afnai wins/Top10 line = purano record (migration source)
     var wl = ngf5ParseWinsLine(text);
@@ -687,9 +736,19 @@
       if (!seenFingerprints[fp2]) { seenFingerprints[fp2] = 1; award("lose", score || 0); }
     }
   }
-  function scheduleScan() { clearTimeout(scanTimer); scanTimer = setTimeout(scan, 700); }
-  try { // v7: dialog game (homepage) ko wins line pani scan hos
-    new MutationObserver(scheduleScan).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  var ngfLastScanAt = 0;
+  function scheduleScan(muts) { // v9: max 1 scan/2.5s; game timer text le loop nagaros
+    if (document.hidden || !inGame() || scanTimer) return;
+    if (muts) { var rel = false;
+      for (var i = 0; i < muts.length; i++) { var t = muts[i].target;
+        if (t === ngfDialogCard || ngfDialogCard.contains(t) || root.contains(t)) continue;
+        rel = true; break; }
+      if (!rel) return; }
+    var wait = Math.max(700, 2500 - (Date.now() - ngfLastScanAt));
+    scanTimer = setTimeout(function () { scanTimer = null; ngfLastScanAt = Date.now(); scan(); }, wait);
+  }
+  try { // characterData chhaina: countdown/timer text change le scan trigger nagarne
+    new MutationObserver(scheduleScan).observe(document.documentElement, { childList: true, subtree: true });
   } catch (e) {}
   // Play count: game page ma pahilo click/key = 1 play (session ma 1 choti)
   function countPlay(e) {
@@ -745,9 +804,12 @@
       // (Hash early-return hataiyo: cloud zero/reset bhaye purano record
       //  feri aauchha, tara bhaisakeko record double hudaina.)
       var delta = ngf5MigrationDelta(old, me);
-      me.migratedHash = old.hash; LS.set("migratedHash", old.hash);
+      var ngfHashChanged = me.migratedHash !== old.hash;
+      me.migratedHash = old.hash; if (ngfHashChanged) LS.set("migratedHash", old.hash);
       if (delta.bestScore > me.bestScore) me.bestScore = delta.bestScore;
-      if (delta.total <= 0) { saveLocal(); if (cloudOk) pushStats({}, false); migrating = false; return; }
+      if (delta.total <= 0) { // v9: kei naya chhaina bhane write/push nagarne (blink/loop rokne)
+        if (ngfHashChanged) saveLocal();
+        migrating = false; return; }
       me.points += delta.points; me.coins += delta.coins; me.wins += delta.wins;
       me.losses += delta.losses; me.plays += delta.plays; me.xp += delta.xp;
       var pg = me.perGame[gameSlug] || { name: gameName, wins: 0, losses: 0, plays: 0, points: 0, coins: 0 };
@@ -764,14 +826,15 @@
   // v7 rescan: wins line/local record dhilo ready huncha — 2s ma 30s samma,
   // dialog khulda feri. Delta dedupe le double hudaina.
   var migRescanTimer = null, migRescanUntil = 0;
-  function startMigrationRescan() {
-    migRescanUntil = Date.now() + 30000;
+  function startMigrationRescan() { // v9: 0s/4s/12s matra, hidden/dialog banda bhaye skip
     if (migRescanTimer) return;
     maybeMigrate();
+    var tries = 0;
     migRescanTimer = setInterval(function () {
-      maybeMigrate();
-      if (Date.now() > migRescanUntil) { clearInterval(migRescanTimer); migRescanTimer = null; }
-    }, 2000);
+      tries++;
+      if (!document.hidden && inGame()) maybeMigrate();
+      if (tries >= 3) { clearInterval(migRescanTimer); migRescanTimer = null; }
+    }, 4000);
   }
   // Owner email plain code ma chhaina — SHA-256 hash matra compare (rules isOwner sanga milne)
   var OWNER_EMAIL_HASH = "ed8d11e9d5cd8d83e150d3eb632c3af610a1c0229c6b28fccb11ba340e322041";
@@ -868,7 +931,7 @@
             + esc(d.avatar || "🎮") + " " + esc(d.name || "Player") + " — <b>" + (+d.points || 0) + "</b> pts · 🪙 " + (+d.coins || 0)
             + " · 🏆 " + (+d.wins || 0) + " · Lv." + (+d.level || 1) + "</div>";
         });
-        box.innerHTML = html;
+        if (box.innerHTML !== html) box.innerHTML = html;
       }).catch(function () { box.textContent = "Leaderboard load bhayena, feri try garnus."; });
   }
 
@@ -878,7 +941,7 @@
      window.closeRadioPlayer, open: window.openRadioPlayer). Page khulne
      bittikai full open nahos: default collapsed, 📻 FM thiche matra
      khulchha. Site ko afnai FM menu bata khole pani respect garchha. */
-  var fmOpen = false, fmBox = null, fmPlaceholder = null;
+  var fmOpen = false, fmBox = null, fmPlaceholder = null, ngfFmApplied = ""; // v9
   function rememberFmHome(box) {
     if (fmPlaceholder || !box.parentNode || box.closest("#ngf-root")) return;
     fmPlaceholder = document.createComment("ngf-fm-home");
@@ -917,7 +980,13 @@
     return box && getComputedStyle(box).display !== "none" && box.offsetParent !== null;
   }
   function applyFm() {
+    if (document.hidden) return; // v9
     var box = findFmBox(), btn = $("ngf-fm-btn"), slot = $("ngf-fm-slot"), holder = $("ngf-fm-holder");
+    // v9: state ustai + box lukeko/khuleko thik bhaye DOM nachhune
+    var fmState = (fmOpen ? "open" : "closed") + "|" + (box ? (fmVisible(box) ? "vis" : "hid") : "none")
+      + "|" + (box && holder && box.parentNode === holder ? "in" : "out");
+    if (fmState === ngfFmApplied && box) return;
+    ngfFmApplied = fmState;
     if (!box) { if (btn) btn.style.setProperty("display", "none", "important"); return; }
     if (btn) {
       btn.style.setProperty("display", "inline-block", "important");
@@ -947,8 +1016,8 @@
       restoreFmHome(box); // banda garda purano thau ma farkaune
     }
   }
-  $("ngf-fm-btn").onclick = function () { fmOpen = !fmOpen; applyFm(); };
-  $("ngf-fm-close").onclick = function () { fmOpen = false; applyFm(); };
+  $("ngf-fm-btn").onclick = function () { fmOpen = !fmOpen; ngfFmApplied = ""; applyFm(); };
+  $("ngf-fm-close").onclick = function () { fmOpen = false; ngfFmApplied = ""; applyFm(); };
   // Site ko afnai FM menu / close button respect garne
   document.addEventListener("pointerdown", function (e) {
     var t = e.target;
@@ -959,7 +1028,7 @@
     if (hit || /\b(fm radio|radio)\b/.test(txt.slice(0, 120))) { fmOpen = true; setTimeout(applyFm, 300); }
   }, true);
   applyFm();
-  setInterval(applyFm, 1500); // dhilo load / auto-open bhaye pani collapsed nai basos
+  setInterval(applyFm, 3000); // v9: state-change matra apply huncha // dhilo load / auto-open bhaye pani collapsed nai basos
 
   /* ---------- 9. Start ---------- */
   loadLocal(); render(); checkRoleEntry(null); startMigrationRescan();
