@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v7 (ADDITIVE ONLY)
+   NeshanRai Website Games — Firebase overlay v8 (ADDITIVE ONLY)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v7";
+  var NGF_VERSION = "v8";
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
   var GAME_WORDS = ["game","ludo","quiz","snake","chess","carrom","cricket",
@@ -149,6 +149,15 @@
     d.total = d.points + d.coins + d.wins + d.losses + d.plays + d.xp;
     return d;
   }
+  // v8 anchor text matchers: wins/Top10 line wa Bonus pill (dialog card anchor)
+  function ngf8IsWinsText(t) { t = String(t || "").replace(/\s+/g, " ").trim();
+    return t.length >= 8 && t.length <= 160 && /top\s*10/i.test(t) && /wins|no record/i.test(t); }
+  function ngf8IsBonusText(t) { t = String(t || "").replace(/\s+/g, " ").trim();
+    return t.length >= 4 && t.length <= 60 && /bonus\s*\+\s*20|bonus in\b/i.test(t); }
+  // Card anchor pachhi chhaina bhane matra move (observer loop nahos)
+  function ngf8NeedsMove(cardParent, cardPrev, anchorParent, anchor) {
+    return cardParent !== anchorParent || cardPrev !== anchor;
+  }
   /*NGF5-PURE-END*/
 
   var me = { points: 0, coins: 0, wins: 0, losses: 0, plays: 0, xp: 0, level: 1, bestScore: 0, lastDaily: "", badges: [],
@@ -200,18 +209,21 @@
     + ".ngf-mini{font-size:12.5px;line-height:1.75;color:#e2e8f0}"
     + "#ngf-record-card{display:block!important;visibility:visible!important;opacity:1!important;background:#1e293b!important;border:1px solid #f59e0b!important;border-radius:12px!important;padding:8px 10px!important;margin-top:8px!important;font-size:14px!important;font-weight:800!important;color:#fde68a!important;text-align:center!important;line-height:1.5!important}"
     + "#ngf-record-card .ngf-rc-recent{display:block;font-size:12px;font-weight:600;color:#cbd5e1}"
+    + ".ngf-dialog-card{display:block!important;visibility:visible!important;opacity:1!important;background:#1e293b!important;border:1px solid #f59e0b!important;border-radius:12px!important;padding:8px 10px!important;margin:8px auto!important;max-width:96%!important;box-sizing:border-box!important;font-size:14px!important;font-weight:800!important;color:#fde68a!important;text-align:center!important;line-height:1.5!important}"
+    + ".ngf-dialog-card .ngf-rc-recent{display:block;font-size:12px;font-weight:600;color:#cbd5e1}"
+    + "#ngf-root.ngf-dialog-open #ngf-record-card{display:none!important}"
     + "#ngf-fm-close{display:inline-block!important;background:#ef4444!important;color:#fff!important;border:0;border-radius:999px;padding:7px 14px;font-weight:800;cursor:pointer;font-size:13px;margin-bottom:8px}";
   var style = document.createElement("style"); style.id = "ngf-style"; style.textContent = css;
   (document.head || document.documentElement).appendChild(style);
 
   var root = document.createElement("section"); root.id = "ngf-root"; root.setAttribute("aria-label","Neshan Games Points ra FM");
   root.innerHTML =
-    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v7 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
+    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v8 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
     + '<button id="ngf-fm-btn" type="button">📻 FM</button></div>'
     + '<div id="ngf-record-card" role="status">🏆 0 wins · 🎮 0 plays · 🪙 0 · ⭐ 0 pts · 🔥 0<span class="ngf-rc-recent"></span></div>' 
     + '<div id="ngf-entry" role="status"></div>'
     + '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v7</span></h3>'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v8</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
     + (ON_GAME ? '' : '<div style="font-size:12px;color:#fbbf24;margin-top:4px">🎮 Game kholnus — record dialog bhitra dekhinchha</div>')
     + '<div class="ngf-grid">'
@@ -270,87 +282,121 @@
   try { console.log("[NeshanGames] inline " + NGF_VERSION + " section page bhitra"); } catch (e) {}
 
 
-  /* ---------- 3c. v5: SABAI system game dialog BHITRA ----------
-     Dfn: all system inside the games themselves, purano nabigari.
-     Game dialog khulepachi pura ngf section dialog bhitra sarchha
-     (wins/Top10 line pachhi — marked pill spot emoji->pill->wins
-     chhudaina, board fit/controls mathi overlay hoina, dialog scroll
-     ma baschha). Dialog banda bhaye purano page thau ma farkinchha.
-     Dialog nabhayeko game page ma page-inline fallback baschha. */
-  var ngfHomeMark = null, ngfInDialog = null;
-  function inGame() { return ON_GAME || !!ngfInDialog; } // homepage dialog game pani game ho
-  function findGameDialog() {
-    var sels = ["dialog[open]", "[role='dialog']", ".game-dialog", ".game-modal",
-                "#gameDialog", "#gameModal", ".vdj-game-dialog", "[class*='game-dialog']"];
-    for (var i = 0; i < sels.length; i++) {
-      var els = document.querySelectorAll(sels[i]);
-      for (var j = 0; j < els.length; j++) {
-        var el = els[j];
-        if (el === root || el.contains(root) && ngfInDialog === el) return el;
-        if (el.closest && el.closest("#ngf-root")) continue;
-        var t = (el.textContent || "");
-        if (t.length < 30) continue;
-        if (/top\s*10|join voice|tap a token/i.test(t) && // v7: reader/TV dialog ma nasaros
-            (el.offsetParent !== null || el.tagName === "DIALOG")) return el;
-      }
-    }
-    // Fallback: wins/Top10 line bata mathi dialog-jasto container khojne
-    var all = document.querySelectorAll("div,section");
-    for (var k = 0; k < all.length; k++) {
-      var e2 = all[k], tx = (e2.textContent || "").replace(/\s+/g, " ");
-      if (tx.length < 200 && /you:\s*[0-9—-]+\s*wins?.*top\s*10/i.test(tx) && !e2.closest("#ngf-root")) {
-        var up = e2;
-        for (var u = 0; u < 8 && up.parentElement && up.parentElement !== document.body; u++) {
-          up = up.parentElement;
-          var ut = (up.textContent || "");
-          if (/join voice|tap a token/i.test(ut) && ut.length < 8000) return up;
-        }
-      }
-    }
-    return null;
+  /* ---------- 3c. v8: dedicated record card game dialog BHITRA ----------
+     v7 fail diagnosis: findGameDialog() selector (dialog[open]/role/
+     game-dialog class) real Ludo container sanga milena; mile pani
+     offsetParent!==null check le position:fixed overlay lai reject
+     garchha (fixed ko offsetParent null huncha); fallback wins-line
+     bata 8 ancestor matra + text<8000 + join-voice condition pani
+     deep/lamo dialog DOM ma fail bhayo. Tesaile pura root kahile
+     sardainathyo — card homepage pill region mai, dialog pachhadi.
+     v8: dialog container khojdai khojdaina. Wins/Top10 line (natra
+     Bonus pill) anchor ho; dedicated card tesko thik pachhi insert
+     huncha — anchor dialog bhitra bhayekole card pani bhitrai parchha.
+     Persistent: MutationObserver (throttled) + 1s check; game le
+     dialog re-render gare card feri anchor pachhi sarchha. Dedupe:
+     euta matra .ngf-dialog-card. Dialog khulda homepage duplicate
+     card lukchha. Root homepage mai baschha (purano system no touch,
+     marked pill spot emoji->pill->wins chhudaina). */
+  var ngfInDialog = null, ngfDialogOpen = false, ngfAnchorCache = null;
+  function inGame() { return ON_GAME || ngfDialogOpen; }
+  var ngfDialogCard = document.createElement("div");
+  ngfDialogCard.id = "ngf-dialog-card";
+  ngfDialogCard.className = "ngf-dialog-card";
+  ngfDialogCard.setAttribute("role", "status");
+  function ngfRecordHTML() {
+    var last = (me.recentMatches || [])[0];
+    var entry = myRole === "owner" ? "👑🔥 OWNER DJ NESHAN 😘<br>"
+      : myRole ? "🛡️🔥 " + myRole.toUpperCase() + " " + esc5(myName) + " 😘<br>"
+      : /^djneshan$/i.test(String(myName).trim()) ? "👑🔥 DJ NESHAN 😘<br>" : "";
+    return entry + "🏆 " + me.wins + " wins · 🎮 " + me.plays + " plays · 🪙 " + me.coins
+      + " · ⭐ " + me.points + " pts · 🔥 " + (me.currentStreak || 0) + " streak"
+      + '<span class="ngf-rc-recent">' + (last
+        ? "Recent: " + (last.type === "win" ? "🏆" : last.type === "lose" ? "😢" : "🎮") + " "
+          + esc5(last.game || "Game") + " · " + esc5(last.type || "")
+        : "Record: game khelnus, purano record auto add huncha 😘") + "</span>";
   }
-  function winsLineEl(dialog) {
-    var els = dialog.querySelectorAll("div,span,p,section");
-    var best = null;
+  function ngfVisibleEl(el) { // fixed overlay pani: offsetParent hoina, rect+style
+    if (!el || !el.getBoundingClientRect) return false;
+    var r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return false;
+    try { var cs = getComputedStyle(el);
+      return cs.display !== "none" && cs.visibility !== "hidden" && cs.opacity !== "0";
+    } catch (e) { return true; }
+  }
+  function ngfElText(el) { return (el.textContent || "").replace(/\s+/g, " ").trim(); }
+  function ngfLineContainer(el) { // inline span bhaye eutai line ko block container samma
+    var t = ngfElText(el), up = el;
+    while (up.parentElement && up.parentElement !== document.body
+        && ngfElText(up.parentElement).length <= t.length + 20
+        && !up.parentElement.closest("#ngf-root")) up = up.parentElement;
+    return up;
+  }
+  function ngfFindAnchor() {
+    // Cache: anchor ajhai connected+visible+match bhaye scan garnu pardaina
+    if (ngfAnchorCache && ngfAnchorCache.isConnected && ngfVisibleEl(ngfAnchorCache)
+        && (ngfDialogCard.previousElementSibling === ngfAnchorCache // Top10 expand bhaye pani nasaros
+            || ngf8IsWinsText(ngfElText(ngfAnchorCache)) || ngf8IsBonusText(ngfElText(ngfAnchorCache))))
+      return ngfAnchorCache;
+    ngfAnchorCache = null;
+    var els = document.querySelectorAll("div,span,p,section,li,button,a");
+    var bestWins = null, bestWinsLen = 1e9, bestBonus = null, bestBonusLen = 1e9;
     for (var i = 0; i < els.length; i++) {
-      var t = (els[i].textContent || "").replace(/\s+/g, " ").trim();
-      if (t.length < 160 && /top\s*10/i.test(t) && /wins|no record/i.test(t) &&
-          !els[i].closest("#ngf-root")) best = els[i]; // sabaibhanda bhitri/pachhillo
+      var el = els[i];
+      if (el.children && el.children.length > 4) continue; // leaf-jasto matra, scan halka
+      if (el.closest && el.closest("#ngf-root,.ngf-dialog-card")) continue;
+      var t = ngfElText(el);
+      if (ngf8IsWinsText(t)) { if (t.length <= bestWinsLen && ngfVisibleEl(el)) { bestWins = el; bestWinsLen = t.length; } }
+      else if (ngf8IsBonusText(t)) { if (t.length <= bestBonusLen && ngfVisibleEl(el)) { bestBonus = el; bestBonusLen = t.length; } }
     }
-    return best;
+    // Guard: homepage ko Top10 text ma nasaros — wins anchor ko najik
+    // dialog marker (join voice/tap token/bonus pill) wa fixed overlay
+    // ancestor hunu parchha. Bonus pill afai dialog bhitra matra huncha.
+    function inDialogCtx(el) {
+      var up = el;
+      for (var u = 0; u < 12 && up && up !== document.body; u++) {
+        try { if (getComputedStyle(up).position === "fixed") return true; } catch (e) {}
+        var ut = ngfElText(up);
+        if (ut.length < 30000 && /join voice|tap a token|bonus\s*\+\s*20|bonus in\b/i.test(ut)) return true;
+        up = up.parentElement;
+      }
+      return false;
+    }
+    var found = (bestWins && inDialogCtx(bestWins)) ? bestWins : bestBonus;
+    if (found) ngfAnchorCache = ngfLineContainer(found);
+    return ngfAnchorCache;
   }
   function syncDialogPlacement() {
-    var dialog = findGameDialog(); // v7: homepage bata khuleko game dialog pani
-    if (dialog && dialog !== root && !dialog.closest("#ngf-root")) {
-      if (ngfInDialog === dialog && root.isConnected && dialog.contains(root)) return;
-      if (!ngfHomeMark && root.parentNode) {
-        ngfHomeMark = document.createComment("ngf-home");
-        root.parentNode.insertBefore(ngfHomeMark, root);
-      }
-      var wl = winsLineEl(dialog);
-      if (wl && wl.parentNode && wl.parentNode !== root) wl.parentNode.insertBefore(root, wl.nextSibling);
-      else dialog.appendChild(root);
-      root.classList.add("ngf-in-dialog");
-      var firstEntry = ngfInDialog !== dialog;
-      ngfInDialog = dialog;
-      render(); loadLeaderboard();
-      startMigrationRescan(); // dialog khulda purano record feri scan (wins line ready bhayepachi)
-      if (firstEntry) { // owner/admin entry dialog bhitrai feri dekhaune
-        entryShownFor = "";
-        if (myRole === "owner") showEntry("👑🔥 OWNER DJ NESHAN entry! 😘🎉💎", true);
-        else if (myRole) showEntry("🛡️🔥 " + myRole.toUpperCase() + " " + myName + " entry! 😘🎉", true);
-        else if (/^djneshan$/i.test(myName.trim())) showEntry("👑🔥 DJ NESHAN entry! 😘🎉", false);
-      }
-    } else if (ngfInDialog) {
-      ngfInDialog = null;
-      root.classList.remove("ngf-in-dialog");
-      if (ngfHomeMark && ngfHomeMark.parentNode)
-        ngfHomeMark.parentNode.insertBefore(root, ngfHomeMark.nextSibling);
-      else insertInline();
+    // Dedupe: afno card bahek aru .ngf-dialog-card/#ngf-dialog-card hataune
+    var dupes = document.querySelectorAll(".ngf-dialog-card,#ngf-dialog-card");
+    for (var i = 0; i < dupes.length; i++) if (dupes[i] !== ngfDialogCard) dupes[i].remove();
+    var anchor = ngfFindAnchor();
+    if (!anchor || !anchor.parentNode || anchor.closest("#ngf-root")) {
+      if (ngfDialogCard.isConnected) ngfDialogCard.remove();
+      root.classList.remove("ngf-dialog-open");
+      ngfDialogOpen = false; ngfInDialog = null;
+      return;
     }
+    var firstOpen = !ngfDialogOpen;
+    ngfDialogOpen = true; ngfInDialog = anchor.parentNode;
+    root.classList.add("ngf-dialog-open"); // homepage duplicate card lukchha
+    if (ngf8NeedsMove(ngfDialogCard.parentNode, ngfDialogCard.previousElementSibling,
+                      anchor.parentNode, anchor))
+      anchor.parentNode.insertBefore(ngfDialogCard, anchor.nextSibling);
+    var html = ngfRecordHTML(); // stats live update, change bhaye matra write
+    if (ngfDialogCard.innerHTML !== html) ngfDialogCard.innerHTML = html;
+    if (firstOpen) { render(); startMigrationRescan(); }
   }
-  setInterval(syncDialogPlacement, 1000); // halka check, layout thrash chhaina
+  setInterval(syncDialogPlacement, 1000); // 1s persistent check
+  var ngfSyncTimer = null;
+  try { // dialog re-render/open turuntai samatne, throttled (loop nahos: idempotent)
+    new MutationObserver(function () {
+      if (ngfSyncTimer) return;
+      ngfSyncTimer = setTimeout(function () { ngfSyncTimer = null; syncDialogPlacement(); }, 200);
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  } catch (e) {}
   document.addEventListener("pointerdown", function () { setTimeout(syncDialogPlacement, 400); }, true);
+  syncDialogPlacement();
 
   function $(id) { return document.getElementById(id); }
   var toastTimer = null;
@@ -365,14 +411,11 @@
     $("ngf-losses").textContent = me.losses; $("ngf-plays").textContent = me.plays;
     $("ngf-btn-points").textContent = me.points; $("ngf-btn-coins").textContent = me.coins;
     $("ngf-streak").textContent = me.currentStreak || 0;
+    var rcHtml = ngfRecordHTML();
     var rc = $("ngf-record-card");
-    if (rc) { var last = (me.recentMatches || [])[0];
-      rc.innerHTML = "🏆 " + me.wins + " wins · 🎮 " + me.plays + " plays · 🪙 " + me.coins
-        + " · ⭐ " + me.points + " pts · 🔥 " + (me.currentStreak || 0) + " streak"
-        + '<span class="ngf-rc-recent">' + (last
-          ? "Recent: " + (last.type === "win" ? "🏆" : last.type === "lose" ? "😢" : "🎮") + " "
-            + esc5(last.game || "Game") + " · " + esc5(last.type || "")
-          : "Record: game khelnus, purano record auto add huncha 😘") + "</span>"; }
+    if (rc && rc.innerHTML !== rcHtml) rc.innerHTML = rcHtml;
+    if (ngfDialogCard.isConnected && ngfDialogCard.innerHTML !== rcHtml)
+      ngfDialogCard.innerHTML = rcHtml; // dialog card stats live
     var roleBadge = myRole === "owner" ? " 👑 OWNER" : myRole ? " 🛡️ " + myRole.toUpperCase() : "";
     $("ngf-who").textContent = (me.avatar || "🎮") + " " + myName + roleBadge + " · " + gameName;
     renderRecords();
@@ -651,7 +694,7 @@
   // Play count: game page ma pahilo click/key = 1 play (session ma 1 choti)
   function countPlay(e) {
     if (playedCounted || !inGame()) return;
-    if (!ON_GAME && !(e && e.target && e.target.closest && ngfInDialog && ngfInDialog.contains(e.target))) return;
+    if (!ON_GAME && !ngfDialogOpen) return; // v8: dialog khuleko bela matra
     playedCounted = true;
     award("play", 0);
     document.removeEventListener("pointerdown", countPlay, true);
