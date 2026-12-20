@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v12 (ADDITIVE ONLY)
+   NeshanRai Website Games — Firebase overlay v13 (ADDITIVE ONLY)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v12";
+  var NGF_VERSION = "v13";
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
   var GAME_WORDS = ["game","ludo","quiz","snake","chess","carrom","cricket",
@@ -294,6 +294,106 @@
     + '<polygon class="ngf12-shine" points="150,40 230,40 120,210 40,210" fill="#ffffff" opacity=".14"/>'
     + '</svg>';
   }
+
+  // v13 pure helpers: HD garage / nitro / HUD / timer / challenge / HD sound
+  var NGF13_CARS = [
+    { id: "bolt", name: "BOLT GT", tag: "⚡ Balanced" },
+    { id: "komet", name: "KOMET X", tag: "☄️ Top Speed" },
+    { id: "viper", name: "VIPER R", tag: "🐍 Drift" },
+    { id: "falcon", name: "FALCON S", tag: "🦅 Grip" }
+  ];
+  var NGF13_COLORS = [
+    { id: "red", name: "🔴 Red", stops: ["#7f1d1d", "#ef4444", "#f97316", "#fbbf24"] },
+    { id: "blue", name: "🔵 Blue", stops: ["#172554", "#2563eb", "#38bdf8", "#bae6fd"] },
+    { id: "green", name: "🟢 Green", stops: ["#052e16", "#16a34a", "#4ade80", "#bbf7d0"] },
+    { id: "purple", name: "🟣 Purple", stops: ["#3b0764", "#9333ea", "#e879f9", "#fbcfe8"] },
+    { id: "gold", name: "🟡 Gold", stops: ["#713f12", "#ca8a04", "#f59e0b", "#fde68a"] },
+    { id: "black", name: "⚫ Stealth", stops: ["#020617", "#1f2937", "#475569", "#cbd5e1"] }
+  ];
+  function ngf13Car(id) { for (var i = 0; i < NGF13_CARS.length; i++)
+    if (NGF13_CARS[i].id === id) return NGF13_CARS[i]; return NGF13_CARS[0]; }
+  function ngf13Color(id) { for (var i = 0; i < NGF13_COLORS.length; i++)
+    if (NGF13_COLORS[i].id === id) return NGF13_COLORS[i]; return NGF13_COLORS[0]; }
+  function ngf13CarSvg(carId, colorId) { // v12 HD vector + model/color variant
+    var car = ngf13Car(carId), col = ngf13Color(colorId), svg = ngf12CarSvg();
+    var old = ["#7f1d1d", "#ef4444", "#f97316", "#fbbf24"];
+    // body gradient stops matra (wheel/badge amber ustai rahanchha)
+    svg = svg.replace('<stop offset="0" stop-color="#7f1d1d"/><stop offset=".35" stop-color="#ef4444"/>'
+      + '<stop offset=".72" stop-color="#f97316"/><stop offset="1" stop-color="#fbbf24"/>',
+      '<stop offset="0" stop-color="' + col.stops[0] + '"/><stop offset=".35" stop-color="' + col.stops[1]
+      + '"/><stop offset=".72" stop-color="' + col.stops[2] + '"/><stop offset="1" stop-color="' + col.stops[3] + '"/>');
+    svg = svg.replace(">DJ NESHAN</text>", ">" + car.name + "</text>");
+    var extra = "";
+    if (car.id === "komet") extra = '<circle cx="320" cy="128" r="86" fill="none" stroke="#22d3ee" stroke-width="3" opacity=".55"/>'
+      + '<path d="M96 92 L560 84" stroke="#22d3ee" stroke-width="4" stroke-linecap="round" opacity=".8"/>';
+    else if (car.id === "viper") extra = '<path d="M250 66 L286 66 L250 172 L214 172 Z" fill="#ffffff" opacity=".75"/>'
+      + '<path d="M302 66 L330 66 L294 172 L266 172 Z" fill="#111827" opacity=".8"/>';
+    else if (car.id === "falcon") extra = '<path d="M40 52 L210 34 L224 50 L62 72 Z" fill="#111827" stroke="#38bdf8" stroke-width="3"/>'
+      + '<path d="M470 96 L586 116 L574 132 L462 116 Z" fill="#111827" opacity=".85"/>';
+    else extra = '<path d="M150 104 L520 96" stroke="#fde68a" stroke-width="4" stroke-linecap="round" opacity=".85"/>';
+    return svg.replace('<polygon class="ngf12-shine"', extra + '<polygon class="ngf12-shine"');
+  }
+  function ngf13NitroStep(level, on, dtSec) { // drain 34/s, regen 13/s, clamp 0..100
+    var v = Math.min(100, Math.max(0, +level || 0));
+    v += (on ? -34 : 13) * Math.max(0, +dtSec || 0);
+    return Math.round(Math.min(100, Math.max(0, v)) * 10) / 10;
+  }
+  function ngf13SpeedKmh(speed01, nitroOn, parsedKmh) {
+    var p = +parsedKmh || 0;
+    if (p > 0 && p <= 400) return Math.round(p); // game ko afnai speed text pahila
+    var v = Math.min(1, Math.max(0, +speed01 || 0));
+    return Math.round(v * 218 + (nitroOn ? 32 * v : 0));
+  }
+  function ngf13ParseKmh(t) {
+    var m = String(t || "").match(/(\d{1,3})\s*(?:km\/h|kmh|kph)\b/i);
+    return m ? parseInt(m[1], 10) : 0;
+  }
+  function ngf13FmtTime(ms) {
+    ms = Math.max(0, Math.floor(+ms || 0));
+    var m = Math.floor(ms / 60000), sec = Math.floor(ms % 60000 / 1000), cs = Math.floor(ms % 1000 / 10);
+    return m + ":" + ("0" + sec).slice(-2) + "." + ("0" + cs).slice(-2);
+  }
+  function ngf13BestLap(bestMs, lapMs) { // 0 = ajhai chhaina
+    lapMs = Math.floor(+lapMs || 0); bestMs = Math.floor(+bestMs || 0);
+    if (lapMs <= 0) return bestMs;
+    return (!bestMs || lapMs < bestMs) ? lapMs : bestMs;
+  }
+  var NGF13_CHALLENGES = [
+    { id: "nitro5", text: "🔥 Nitro 5 choti use garnus", goal: 5, key: "nitroUses" },
+    { id: "speed180", text: "🚀 180 km/h pugne", goal: 180, key: "topKmh" },
+    { id: "lap2", text: "⏱ 2 lap record garnus", goal: 2, key: "laps" },
+    { id: "nitro10", text: "💨 Nitro 10 choti use garnus", goal: 10, key: "nitroUses" },
+    { id: "speed220", text: "🏎 220 km/h pugne", goal: 220, key: "topKmh" }
+  ];
+  function ngf13ChallengeFor(dateStr) { // deterministic daily
+    var h = 0, t = String(dateStr || "");
+    for (var i = 0; i < t.length; i++) h = ((h << 5) - h + t.charCodeAt(i)) >>> 0;
+    return NGF13_CHALLENGES[h % NGF13_CHALLENGES.length];
+  }
+  function ngf13WeatherNext(mode, rain) { // day -> night -> day, rain separate toggle
+    return { mode: mode === "night" ? "day" : "night", rain: !!rain };
+  }
+  function ngf13EngineFreq(speed01, accel, nitroOn) { // 55..310 Hz, nitro pitch mathi
+    return ngf11EngineFreq(speed01, accel) + (nitroOn ? 55 : 0);
+  }
+  function ngf13GearFor(speed01) { // 1..6
+    var v = Math.min(1, Math.max(0, +speed01 || 0));
+    return 1 + Math.min(5, Math.floor(v * 6));
+  }
+  function ngf13PanFor(dir) { // steer stereo pan -0.65..0.65
+    return Math.max(-0.65, Math.min(0.65, (+dir || 0) * 0.65));
+  }
+  function ngf13Particles(n) { // deterministic drift/speed particles, cap 40
+    n = Math.min(40, Math.max(0, Math.floor(+n || 0)));
+    var out = [];
+    for (var i = 0; i < n; i++) out.push({ x: (i * 41 + 7) % 100, y: 55 + (i * 17) % 42,
+      d: ((i * 11) % 50) / 100, size: 4 + (i % 5) * 3 });
+    return out;
+  }
+  function ngf13IsFinishText(t) {
+    return /finish|you\s*(won|win)\b|victory|champion|race\s*complete/i.test(String(t || ""))
+      && !/top\s*10/i.test(String(t || ""));
+  }
   /*NGF5-PURE-END*/
 
   var me = { points: 0, coins: 0, wins: 0, losses: 0, plays: 0, xp: 0, level: 1, bestScore: 0, lastDaily: "", badges: [],
@@ -357,12 +457,12 @@
 
   var root = document.createElement("section"); root.id = "ngf-root"; root.setAttribute("aria-label","Neshan Games Points ra FM");
   root.innerHTML =
-    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v12 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
+    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v13 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
     + '<button id="ngf-fm-btn" type="button">📻 FM</button></div>'
     + '<div id="ngf-record-card" role="status">🏆 0 wins · 🎮 0 plays · 🪙 0 · ⭐ 0 pts · 🔥 0<span class="ngf-rc-recent"></span></div>' 
     + '<div id="ngf-entry" role="status"></div>'
     + '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v12</span></h3>'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v13</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
     + (ON_GAME ? '' : '<div style="font-size:12px;color:#fbbf24;margin-top:4px">🎮 Game kholnus — record dialog bhitra dekhinchha</div>')
     + '<div class="ngf-grid">'
@@ -710,6 +810,7 @@
 
   /* WebAudio HD engine: saw+square detune + wind noise, gesture pachhi matra */
   var ngfAC = null, ngfEng = null, ngfRaceSpeed = 0, ngfRaceAccel = false, ngfCrashAt = 0;
+  var ngf13NitroOn = false; // v13 nitro state (engine pitch ko lagi)
   function ngfRaceAudio() {
     if (ngfRaceMuted) return null;
     try {
@@ -729,7 +830,7 @@
   }
   function ngfRaceEngineUpdate() {
     if (!ngfEng || !ngfAC) return;
-    var t = ngfAC.currentTime, fr = ngf11EngineFreq(ngfRaceSpeed, ngfRaceAccel);
+    var t = ngfAC.currentTime, fr = ngf13EngineFreq(ngfRaceSpeed, ngfRaceAccel, ngf13NitroOn);
     ngfEng.o1.frequency.setTargetAtTime(fr, t, 0.08);
     ngfEng.o2.frequency.setTargetAtTime(fr / 2, t, 0.08);
     ngfEng.f.frequency.setTargetAtTime(500 + ngfRaceSpeed * 2200, t, 0.1);
@@ -1171,6 +1272,449 @@
   }
   setInterval(ngfSyncV12, 1000);
   ngfSyncV12();
+
+
+
+  /* ---------- 3g. v13: Racing REAL-HD advanced + HD sound ----------
+     Additive matra: HD garage (selectable SVG car/color, localStorage),
+     nitro meter+boost (Shift/button), speedometer HUD, lap/session
+     timer+best (local), drift/speed particles, day/night+rain overlay,
+     crash camera-shake, daily challenge card. Sound: layered engine
+     (sub+growl+turbo whistle), gear shifts, nitro whoosh, drift
+     screech, crash thud, countdown beeps, win fanfare, stereo pan
+     steering, convolver-lite reverb. Mute shared ngf_race_muted,
+     gesture pachhi matra. Canvas game logic/art/controls NO TOUCH;
+     overlay pointer-events:none, explicit button matra pointer auto.
+     Anti-blink: 1s sync, rect/text change bhaye matra DOM, dedupe,
+     3s hysteresis, hidden-tab pause, reduced-motion respect.
+     Satya limit: in-canvas car art ustai (garage/HUD/sound naya HD). */
+  var ngf13Style = document.createElement("style"); ngf13Style.id = "ngf13-style";
+  ngf13Style.textContent =
+    ".ngf13-panel{display:block!important;max-width:min(640px,96%)!important;margin:8px auto!important;"
+    + "background:linear-gradient(180deg,#0f172a,#111c33)!important;color:#f8fafc!important;"
+    + "border:1px solid #f59e0b!important;border-radius:16px!important;padding:10px!important;"
+    + "font-family:system-ui,Arial,sans-serif!important;box-sizing:border-box!important;"
+    + "box-shadow:0 10px 28px rgba(2,6,23,.5),0 0 18px rgba(56,189,248,.25)!important}"
+    + ".ngf13-title{font-weight:900!important;font-size:15px!important;color:#fde68a!important;text-align:center!important;margin:2px 0 8px!important}"
+    + ".ngf13-row{display:flex!important;flex-wrap:wrap!important;gap:6px!important;justify-content:center!important;margin:6px 0!important}"
+    + ".ngf13-btn{pointer-events:auto!important;background:#1e293b!important;color:#e2e8f0!important;"
+    + "border:1px solid #475569!important;border-radius:999px!important;padding:7px 12px!important;"
+    + "font-weight:800!important;font-size:13px!important;min-height:40px!important;cursor:pointer!important}"
+    + ".ngf13-btn.on{background:linear-gradient(90deg,#f59e0b,#ef4444)!important;color:#fff!important;border-color:#fde68a!important}"
+    + ".ngf13-nitro-btn{background:linear-gradient(90deg,#0284c7,#e879f9)!important;color:#fff!important;"
+    + "border-color:#bae6fd!important;padding:10px 22px!important;font-size:15px!important;touch-action:none!important}"
+    + ".ngf13-meter{height:14px!important;background:#020617!important;border:1px solid #38bdf8!important;"
+    + "border-radius:999px!important;overflow:hidden!important;margin:6px 2px!important}"
+    + ".ngf13-meter-fill{height:100%!important;width:100%;border-radius:999px!important;"
+    + "background:linear-gradient(90deg,#0284c7,#22d3ee,#e879f9,#fde68a)!important}"
+    + ".ngf13-stats{text-align:center!important;font-size:13px!important;font-weight:700!important;color:#cbd5e1!important;line-height:1.7!important}"
+    + ".ngf13-challenge{text-align:center!important;font-size:13px!important;font-weight:800!important;color:#fde68a!important;"
+    + "background:#1e293b!important;border:1px dashed #f59e0b!important;border-radius:12px!important;padding:7px!important;margin-top:8px!important}"
+    + ".ngf13-hud{position:absolute;pointer-events:none!important;z-index:7!important;display:flex!important;"
+    + "justify-content:space-between!important;align-items:flex-start!important;padding:8px!important;box-sizing:border-box!important}"
+    + ".ngf13-speedo{background:rgba(2,6,23,.72)!important;color:#fff!important;border:2px solid #f59e0b!important;"
+    + "border-radius:50%!important;width:92px!important;height:92px!important;display:flex!important;flex-direction:column!important;"
+    + "align-items:center!important;justify-content:center!important;font-family:system-ui,Arial,sans-serif!important;"
+    + "box-shadow:0 0 18px rgba(245,158,11,.55)!important}"
+    + ".ngf13-speedo b{font-size:30px!important;line-height:1!important;color:#fde68a!important}"
+    + ".ngf13-speedo span{font-size:10px!important;font-weight:800!important;color:#bae6fd!important}"
+    + ".ngf13-hud-time{background:rgba(2,6,23,.72)!important;color:#fde68a!important;border:1px solid #38bdf8!important;"
+    + "border-radius:12px!important;padding:6px 10px!important;font-weight:900!important;font-size:13px!important;"
+    + "font-family:system-ui,Arial,sans-serif!important;text-align:right!important;line-height:1.5!important}"
+    + ".ngf13-weather{position:absolute;pointer-events:none!important;z-index:6!important;border-radius:12px!important;overflow:hidden!important}"
+    + ".ngf13-night{background:linear-gradient(180deg,rgba(2,6,40,.55),rgba(2,6,23,.25) 55%,rgba(0,0,0,.45)),"
+    + "radial-gradient(ellipse at 50% 88%,rgba(254,240,138,.4),rgba(254,240,138,0) 55%)!important}"
+    + ".ngf13-rain{background-image:repeating-linear-gradient(105deg,rgba(186,230,253,.0) 0 10px,"
+    + "rgba(186,230,253,.45) 10px 11px,rgba(186,230,253,0) 11px 22px)!important;"
+    + "background-size:120px 120px!important;animation:ngf13Rain .45s linear infinite!important}"
+    + "@keyframes ngf13Rain{to{background-position:-60px 120px}}"
+    + ".ngf13-particles{position:absolute;pointer-events:none!important;z-index:6!important;overflow:hidden!important;border-radius:12px!important}"
+    + ".ngf13-particles span{position:absolute!important;border-radius:50%!important;background:radial-gradient(circle,rgba(255,255,255,.85),rgba(255,255,255,0) 70%)!important;opacity:0!important}"
+    + ".ngf13-particles.active span{animation:ngf13Drift .8s ease-out infinite!important}"
+    + "@keyframes ngf13Drift{0%{opacity:0;transform:translate(0,0) scale(.6)}35%{opacity:.85}"
+    + "100%{opacity:0;transform:translate(-70px,-26px) scale(1.9)}}"
+    + ".ngf13-shake{animation:ngf13Shake .45s ease-in-out!important}"
+    + "@keyframes ngf13Shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-6px,3px)}"
+    + "40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(4px,2px)}}"
+    + "@media (max-width:560px){.ngf13-speedo{width:72px!important;height:72px!important}"
+    + ".ngf13-speedo b{font-size:23px!important}.ngf13-hud-time{font-size:11px!important}}"
+    + "@media (prefers-reduced-motion:reduce){.ngf13-rain,.ngf13-particles.active span,.ngf13-shake{animation:none!important}}";
+  (document.head || document.documentElement).appendChild(ngf13Style);
+
+  /* state (localStorage persist) */
+  function ngf13LsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
+  function ngf13LsSet(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+  var ngf13CarId = ngf13Car(ngf13LsGet("ngf13_car", "bolt")).id;
+  var ngf13ColorId = ngf13Color(ngf13LsGet("ngf13_color", "red")).id;
+  var ngf13Mode = ngf13LsGet("ngf13_mode", "day") === "night" ? "night" : "day";
+  var ngf13Rain = ngf13LsGet("ngf13_rain", "0") === "1";
+  var ngf13Nitro = 100, ngf13Gesture = false, ngf13SteerDir = 0, ngf13SteerAt = 0;
+  var ngf13SessionStart = 0, ngf13LapStart = 0, ngf13LastLap = 0;
+  var ngf13Best = parseInt(ngf13LsGet("ngf13_best_lap_ms", "0"), 10) || 0;
+  var ngf13Today = new Date().toISOString().slice(0, 10);
+  var ngf13Challenge = ngf13ChallengeFor(ngf13Today);
+  var ngf13Prog = { nitroUses: 0, topKmh: 0, laps: 0 };
+  try { var _p = JSON.parse(ngf13LsGet("ngf13_prog_" + ngf13Today, "{}"));
+    ngf13Prog.nitroUses = +_p.nitroUses || 0; ngf13Prog.topKmh = +_p.topKmh || 0;
+    ngf13Prog.laps = +_p.laps || 0; } catch (e) {}
+  function ngf13SaveProg() { ngf13LsSet("ngf13_prog_" + ngf13Today, JSON.stringify(ngf13Prog)); }
+
+  /* DOM: panel (explicit buttons) + HUD/weather/particles overlays */
+  var ngf13Panel = document.createElement("div");
+  ngf13Panel.id = "ngf13-panel"; ngf13Panel.className = "ngf13-panel";
+  ngf13Panel.innerHTML = '<div class="ngf13-title">🏎 HD GARAGE · REAL HD</div>'
+    + '<div class="ngf13-row" id="ngf13-cars"></div>'
+    + '<div class="ngf13-row" id="ngf13-colors"></div>'
+    + '<div class="ngf13-meter" aria-label="Nitro meter"><div class="ngf13-meter-fill" id="ngf13-nitro-fill"></div></div>'
+    + '<div class="ngf13-row">'
+    + '<button type="button" class="ngf13-btn ngf13-nitro-btn" id="ngf13-nitro-btn">🔥 NITRO (Shift)</button>'
+    + '<button type="button" class="ngf13-btn" id="ngf13-count-btn">🏁 Countdown</button>'
+    + '<button type="button" class="ngf13-btn" id="ngf13-lap-btn">⏱ Lap</button>'
+    + '<button type="button" class="ngf13-btn" id="ngf13-mode-btn"></button>'
+    + '<button type="button" class="ngf13-btn" id="ngf13-rain-btn"></button></div>'
+    + '<div class="ngf13-stats" id="ngf13-stats"></div>'
+    + '<div class="ngf13-challenge" id="ngf13-challenge"></div>';
+  var ngf13Hud = document.createElement("div");
+  ngf13Hud.id = "ngf13-hud"; ngf13Hud.className = "ngf13-hud"; ngf13Hud.setAttribute("aria-hidden", "true");
+  ngf13Hud.innerHTML = '<div class="ngf13-speedo"><b id="ngf13-kmh">0</b><span>km/h</span>'
+    + '<span id="ngf13-gear">GEAR 1</span></div>'
+    + '<div class="ngf13-hud-time"><div id="ngf13-time">⏱ 0:00.00</div><div id="ngf13-best"></div></div>';
+  var ngf13Weather = document.createElement("div");
+  ngf13Weather.id = "ngf13-weather"; ngf13Weather.className = "ngf13-weather";
+  ngf13Weather.setAttribute("aria-hidden", "true");
+  var ngf13Parts = document.createElement("div");
+  ngf13Parts.id = "ngf13-particles"; ngf13Parts.className = "ngf13-particles";
+  ngf13Parts.setAttribute("aria-hidden", "true");
+  ngf13Particles(24).forEach(function (pc) {
+    var sp = document.createElement("span");
+    sp.style.left = pc.x + "%"; sp.style.top = pc.y + "%";
+    sp.style.width = pc.size + "px"; sp.style.height = pc.size + "px";
+    sp.style.animationDelay = pc.d + "s"; ngf13Parts.appendChild(sp);
+  });
+
+  /* --- HD sound: layered engine + reverb + pan (gesture, mute shared) --- */
+  var ngf13AudioNodes = null, ngf13Gear = 1, ngf13LastScreech = 0, ngf13WinPresent = false;
+  function ngf13Impulse(ac) { // convolver-lite reverb impulse
+    var len = Math.floor(ac.sampleRate * 0.35), buf = ac.createBuffer(2, len, ac.sampleRate);
+    for (var ch = 0; ch < 2; ch++) { var d = buf.getChannelData(ch);
+      for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+    return buf;
+  }
+  function ngf13EnsureAudio() {
+    if (!ngf13Gesture || ngfRaceMuted) return null;
+    var ac = ngfRaceAudio(); if (!ac) return null; // v11 engine pani start
+    if (ngf13AudioNodes) return ac;
+    try {
+      var master = ac.createGain(); master.gain.value = 0.9;
+      var pan = ac.createStereoPanner ? ac.createStereoPanner() : null;
+      var conv = ac.createConvolver(); conv.buffer = ngf13Impulse(ac);
+      var wet = ac.createGain(); wet.gain.value = 0.14;
+      var dry = ac.createGain(); dry.gain.value = 0.86;
+      master.connect(dry); dry.connect(ac.destination);
+      master.connect(conv); conv.connect(wet); wet.connect(ac.destination);
+      var input = master;
+      if (pan) { pan.connect(master); input = pan; }
+      // sub + growl + turbo whistle layers
+      var sub = ac.createOscillator(); sub.type = "sine";
+      var subG = ac.createGain(); subG.gain.value = 0;
+      var growl = ac.createOscillator(); growl.type = "sawtooth";
+      var growlF = ac.createBiquadFilter(); growlF.type = "bandpass"; growlF.frequency.value = 420; growlF.Q.value = 2.2;
+      var growlG = ac.createGain(); growlG.gain.value = 0;
+      var turbo = ac.createOscillator(); turbo.type = "sine";
+      var turboG = ac.createGain(); turboG.gain.value = 0;
+      sub.connect(subG); subG.connect(input);
+      growl.connect(growlF); growlF.connect(growlG); growlG.connect(input);
+      turbo.connect(turboG); turboG.connect(input);
+      sub.start(); growl.start(); turbo.start();
+      ngf13AudioNodes = { master: master, pan: pan, sub: sub, subG: subG,
+        growl: growl, growlF: growlF, growlG: growlG, turbo: turbo, turboG: turboG };
+    } catch (e) { ngf13AudioNodes = null; }
+    return ac;
+  }
+  function ngf13Tone(freq, dur, vol, type, delay) {
+    var ac = ngf13EnsureAudio(); if (!ac) return;
+    try {
+      var o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + (delay || 0);
+      o.type = type || "sine"; o.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(ngf13AudioNodes ? ngf13AudioNodes.master : ac.destination);
+      o.start(t0); o.stop(t0 + dur + 0.05);
+    } catch (e) {}
+  }
+  function ngf13Whoosh() { // nitro whoosh: noise highpass sweep mathi
+    var ac = ngf13EnsureAudio(); if (!ac) return;
+    try {
+      var len = Math.floor(ac.sampleRate * 0.7), buf = ac.createBuffer(1, len, ac.sampleRate);
+      var d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / len);
+      var src = ac.createBufferSource(); src.buffer = buf;
+      var f = ac.createBiquadFilter(); f.type = "highpass";
+      f.frequency.setValueAtTime(500, ac.currentTime);
+      f.frequency.exponentialRampToValueAtTime(5200, ac.currentTime + 0.55);
+      var g = ac.createGain(); g.gain.value = 0.22;
+      src.connect(f); f.connect(g);
+      g.connect(ngf13AudioNodes ? ngf13AudioNodes.master : ac.destination); src.start();
+    } catch (e) {}
+  }
+  function ngf13Screech() { // drift screech, throttled
+    if (Date.now() - ngf13LastScreech < 900) return; ngf13LastScreech = Date.now();
+    ngfRaceNoise(0.4, 2900, 0.1); ngf13Tone(1450, 0.32, 0.035, "sawtooth", 0);
+  }
+  function ngf13CrashThud() { // low sine drop + v11 noise thud
+    try { var ac = ngf13EnsureAudio(); if (!ac) return;
+      var o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime;
+      o.type = "sine"; o.frequency.setValueAtTime(120, t0);
+      o.frequency.exponentialRampToValueAtTime(38, t0 + 0.45);
+      g.gain.setValueAtTime(0.5, t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.5);
+      o.connect(g); g.connect(ngf13AudioNodes ? ngf13AudioNodes.master : ac.destination);
+      o.start(t0); o.stop(t0 + 0.55);
+    } catch (e) {}
+  }
+  function ngf13Countdown() { // 3-2-1 beeps + GO, timer reset
+    ngf13Gesture = true; ngf13EnsureAudio();
+    [440, 440, 440].forEach(function (f, i) { ngf13Tone(f, 0.22, 0.18, "square", i * 0.65); });
+    ngf13Tone(880, 0.55, 0.22, "square", 1.95);
+    setTimeout(function () {
+      ngf13SessionStart = Date.now(); ngf13LapStart = Date.now(); ngf13LastLap = 0;
+    }, 1950);
+  }
+  function ngf13Fanfare() { // win fanfare (gesture + mute shared)
+    if (!ngf13Gesture || ngfRaceMuted) return;
+    ngf12SoundNotes("win").forEach(function (nt) { ngf13Tone(nt[0], nt[2], 0.16, "triangle", nt[1]); });
+    ngf13Tone(1319, 0.6, 0.12, "triangle", 0.9);
+  }
+  function ngf13AudioTick() { // layered engine follow + gear shift + pan
+    var n = ngf13AudioNodes; if (!n || !ngfAC) return;
+    var t = ngfAC.currentTime;
+    var fr = ngf13EngineFreq(ngfRaceSpeed, ngfRaceAccel, ngf13NitroOn);
+    var on = !ngfRaceMuted && !!ngfRaceCanvas;
+    n.sub.frequency.setTargetAtTime(fr / 2, t, 0.08);
+    n.subG.gain.setTargetAtTime(on ? 0.05 + ngfRaceSpeed * 0.05 : 0, t, 0.12);
+    n.growl.frequency.setTargetAtTime(fr * 1.5, t, 0.06);
+    n.growlF.frequency.setTargetAtTime(320 + ngfRaceSpeed * 1400, t, 0.1);
+    n.growlG.gain.setTargetAtTime(on ? 0.018 + ngfRaceSpeed * 0.035 : 0, t, 0.12);
+    n.turbo.frequency.setTargetAtTime(1800 + ngfRaceSpeed * 3400 + (ngf13NitroOn ? 1600 : 0), t, 0.09);
+    n.turboG.gain.setTargetAtTime(on ? 0.004 + ngfRaceSpeed * 0.012 + (ngf13NitroOn ? 0.02 : 0) : 0, t, 0.12);
+    if (n.pan) { var dir = (Date.now() - ngf13SteerAt < 700) ? ngf13SteerDir : 0;
+      n.pan.pan.setTargetAtTime(ngf13PanFor(dir), t, 0.08); }
+    var gear = ngf13GearFor(ngfRaceSpeed);
+    if (gear !== ngf13Gear) { // gear shift clunk + blip
+      var upShift = gear > ngf13Gear; ngf13Gear = gear;
+      if (on && ngfRaceSpeed > 0.08) { ngfRaceNoise(0.09, 700, 0.14, "bandpass");
+        ngf13Tone(upShift ? 660 : 440, 0.1, 0.05, "square", 0); }
+    }
+  }
+
+  /* --- garage render (selection change ma matra DOM) --- */
+  function ngf13RenderGarage() {
+    var car = ngf13Car(ngf13CarId), col = ngf13Color(ngf13ColorId);
+    ngfHdCar.innerHTML = ngf13CarSvg(car.id, col.id)
+      + '<span class="ngf-hd-car-badge">🏎 ' + car.name + " · " + car.tag + "</span>";
+    var carsBox = ngf13Panel.querySelector("#ngf13-cars");
+    carsBox.innerHTML = "";
+    NGF13_CARS.forEach(function (c) {
+      var b = document.createElement("button"); b.type = "button";
+      b.className = "ngf13-btn" + (c.id === ngf13CarId ? " on" : "");
+      b.textContent = "🏎 " + c.name; b.setAttribute("aria-pressed", c.id === ngf13CarId ? "true" : "false");
+      b.onclick = function () { ngf13Gesture = true; ngf13CarId = c.id;
+        ngf13LsSet("ngf13_car", c.id); ngf13RenderGarage(); ngf13Tone(720, 0.12, 0.08, "triangle", 0); };
+      carsBox.appendChild(b);
+    });
+    var colBox = ngf13Panel.querySelector("#ngf13-colors");
+    colBox.innerHTML = "";
+    NGF13_COLORS.forEach(function (c) {
+      var b = document.createElement("button"); b.type = "button";
+      b.className = "ngf13-btn" + (c.id === ngf13ColorId ? " on" : "");
+      b.textContent = c.name; b.setAttribute("aria-pressed", c.id === ngf13ColorId ? "true" : "false");
+      b.onclick = function () { ngf13Gesture = true; ngf13ColorId = c.id;
+        ngf13LsSet("ngf13_color", c.id); ngf13RenderGarage(); ngf13Tone(840, 0.12, 0.08, "triangle", 0); };
+      colBox.appendChild(b);
+    });
+    ngf13RenderToggles();
+  }
+  function ngf13RenderToggles() {
+    var mb = ngf13Panel.querySelector("#ngf13-mode-btn");
+    var mt = ngf13Mode === "night" ? "☀️ Day" : "🌙 Night";
+    if (mb.textContent !== mt) mb.textContent = mt;
+    mb.classList.toggle("on", ngf13Mode === "night");
+    var rb = ngf13Panel.querySelector("#ngf13-rain-btn");
+    var rt = ngf13Rain ? "🌧 Rain Off" : "🌧 Rain On";
+    if (rb.textContent !== rt) rb.textContent = rt;
+    rb.classList.toggle("on", ngf13Rain);
+    var cls = "ngf13-weather" + (ngf13Mode === "night" ? " ngf13-night" : "")
+      + (ngf13Rain ? " ngf13-rain" : "");
+    if (ngf13Weather.className !== cls) ngf13Weather.className = cls;
+    ngf13Weather.style.display = (ngf13Mode === "night" || ngf13Rain) ? "block" : "none";
+  }
+  ngf13RenderGarage();
+  ngf13Panel.querySelector("#ngf13-mode-btn").onclick = function () {
+    ngf13Gesture = true;
+    var nx = ngf13WeatherNext(ngf13Mode, ngf13Rain); ngf13Mode = nx.mode;
+    ngf13LsSet("ngf13_mode", ngf13Mode); ngf13RenderToggles();
+  };
+  ngf13Panel.querySelector("#ngf13-rain-btn").onclick = function () {
+    ngf13Gesture = true; ngf13Rain = !ngf13Rain;
+    ngf13LsSet("ngf13_rain", ngf13Rain ? "1" : "0"); ngf13RenderToggles();
+  };
+  ngf13Panel.querySelector("#ngf13-count-btn").onclick = ngf13Countdown;
+  ngf13Panel.querySelector("#ngf13-lap-btn").onclick = function () {
+    ngf13Gesture = true;
+    if (!ngf13LapStart) { ngf13SessionStart = Date.now(); ngf13LapStart = Date.now(); return; }
+    var lap = Date.now() - ngf13LapStart;
+    if (lap < 3000) return; // galti double-tap
+    ngf13LastLap = lap; ngf13LapStart = Date.now();
+    ngf13Best = ngf13BestLap(ngf13Best, lap);
+    ngf13LsSet("ngf13_best_lap_ms", ngf13Best);
+    ngf13Prog.laps++; ngf13SaveProg(); ngf13Tone(1047, 0.18, 0.12, "triangle", 0);
+  };
+
+  /* --- nitro input: Shift key + hold button --- */
+  function ngf13NitroSet(on) {
+    if (on && !ngf13NitroOn) {
+      if (ngf13Nitro < 8) return; // khali meter ma boost chhaina
+      ngf13Gesture = true; ngf13EnsureAudio(); ngf13Whoosh();
+      ngf13Prog.nitroUses++; ngf13SaveProg();
+      if (!ngf13SessionStart) { ngf13SessionStart = Date.now(); ngf13LapStart = Date.now(); }
+    }
+    ngf13NitroOn = !!on && ngf13Nitro > 0;
+    ngfRaceEngineUpdate();
+  }
+  var ngf13NitroBtn = ngf13Panel.querySelector("#ngf13-nitro-btn");
+  ngf13NitroBtn.addEventListener("pointerdown", function (e) { e.preventDefault(); ngf13NitroSet(true); });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) {
+    ngf13NitroBtn.addEventListener(ev, function () { ngf13NitroSet(false); });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!ngfRaceCanvas) return;
+    ngf13Gesture = true;
+    if (e.key === "Shift" && !e.repeat) ngf13NitroSet(true);
+    var k = String(e.key || "").toLowerCase();
+    if (k === "arrowleft" || k === "a") { ngf13SteerDir = -1; ngf13SteerAt = Date.now();
+      if (ngfRaceSpeed > 0.45) { ngf13Screech(); ngf13DriftFx(); } }
+    if (k === "arrowright" || k === "d") { ngf13SteerDir = 1; ngf13SteerAt = Date.now();
+      if (ngfRaceSpeed > 0.45) { ngf13Screech(); ngf13DriftFx(); } }
+    if ((k === "arrowup" || k === "w") && !ngf13SessionStart) {
+      ngf13SessionStart = Date.now(); ngf13LapStart = Date.now(); }
+  }, true);
+  document.addEventListener("keyup", function (e) {
+    if (e.key === "Shift") ngf13NitroSet(false);
+  }, true);
+  document.addEventListener("pointerdown", function (e) {
+    if (!ngfRaceCanvas) return;
+    ngf13Gesture = true; ngf13EnsureAudio();
+    var txt = ((e.target && e.target.textContent) || "").trim().toLowerCase().slice(0, 40);
+    if (/◀|⬅|left/.test(txt)) { ngf13SteerDir = -1; ngf13SteerAt = Date.now();
+      if (ngfRaceSpeed > 0.45) { ngf13Screech(); ngf13DriftFx(); } }
+    if (/▶|➡|right/.test(txt)) { ngf13SteerDir = 1; ngf13SteerAt = Date.now();
+      if (ngfRaceSpeed > 0.45) { ngf13Screech(); ngf13DriftFx(); } }
+  }, true);
+  var ngf13DriftTimer = null;
+  function ngf13DriftFx() {
+    if (!ngf13Parts.classList.contains("active")) ngf13Parts.classList.add("active");
+    clearTimeout(ngf13DriftTimer);
+    ngf13DriftTimer = setTimeout(function () {
+      if (!ngf13NitroOn) ngf13Parts.classList.remove("active");
+    }, 900);
+  }
+
+  /* --- HUD tick 100ms: text/style change bhaye matra DOM --- */
+  var ngf13LastHud = {}, ngf13ParsedKmh = 0;
+  function ngf13SetText(id, v) {
+    if (ngf13LastHud[id] === v) return; ngf13LastHud[id] = v;
+    var el = ngf13Hud.querySelector("#" + id) || ngf13Panel.querySelector("#" + id);
+    if (el) el.textContent = v;
+  }
+  setInterval(function () {
+    if (document.hidden || !ngfRaceCanvas) return;
+    ngf13Nitro = ngf13NitroStep(ngf13Nitro, ngf13NitroOn, 0.1);
+    if (ngf13NitroOn && ngf13Nitro <= 0) ngf13NitroSet(false);
+    if (ngf13NitroOn) { ngfRaceSpeed = Math.min(1, ngfRaceSpeed + 0.05); ngf13DriftFx(); }
+    var kmh = ngf13SpeedKmh(ngfRaceSpeed, ngf13NitroOn, ngf13ParsedKmh);
+    if (kmh > ngf13Prog.topKmh) { ngf13Prog.topKmh = kmh; ngf13SaveProg(); }
+    ngf13SetText("ngf13-kmh", String(kmh));
+    ngf13SetText("ngf13-gear", "GEAR " + ngf13GearFor(ngfRaceSpeed) + (ngf13NitroOn ? " 🔥" : ""));
+    var elapsed = ngf13SessionStart ? Date.now() - ngf13SessionStart : 0;
+    ngf13SetText("ngf13-time", "⏱ " + ngf13FmtTime(elapsed));
+    ngf13SetText("ngf13-best", "🏆 Best " + (ngf13Best ? ngf13FmtTime(ngf13Best) : "—"));
+    var fill = ngf13Panel.querySelector("#ngf13-nitro-fill");
+    var w = Math.round(ngf13Nitro) + "%";
+    if (fill && fill.style.width !== w) fill.style.width = w;
+    var prog = ngf13Prog[ngf13Challenge.key] || 0;
+    var done = prog >= ngf13Challenge.goal;
+    ngf13SetText("ngf13-stats", "🏎 " + ngf13Car(ngf13CarId).name + " · 🔥 Nitro "
+      + Math.round(ngf13Nitro) + "% · ⏱ Lap " + (ngf13LastLap ? ngf13FmtTime(ngf13LastLap) : "—")
+      + " · 🏆 Best " + (ngf13Best ? ngf13FmtTime(ngf13Best) : "—")
+      + (ngfRaceMuted ? " · 🔇 Muted" : " · 🔊 HD Sound"));
+    ngf13SetText("ngf13-challenge", "🎯 Daily Challenge: " + ngf13Challenge.text
+      + " — " + Math.min(prog, ngf13Challenge.goal) + "/" + ngf13Challenge.goal
+      + (done ? " ✅ Done!" : ""));
+    ngf13AudioTick();
+  }, 100);
+
+  /* --- sync 1s: placement/dedupe/hysteresis/crash/win scan --- */
+  var ngf13MissSince = 0, ngf13RectKey = "", ngf13CrashPresent = false;
+  function ngf13Place(el, parent, r, pr) {
+    if (el.parentNode !== parent) parent.appendChild(el);
+    el.style.left = (r.left - pr.left + parent.scrollLeft) + "px";
+    el.style.top = (r.top - pr.top + parent.scrollTop) + "px";
+    el.style.width = r.width + "px"; el.style.height = r.height + "px";
+  }
+  function ngfSyncV13() {
+    if (document.hidden) return;
+    var c = (ngfRaceCanvas && ngfRaceCanvas.isConnected && ngfVisibleEl(ngfRaceCanvas))
+      ? ngfRaceCanvas : ngfFindRaceCanvas();
+    if (!c || !c.parentNode) { // 3s hysteresis
+      if (ngf13Panel.isConnected || ngf13Hud.isConnected) {
+        if (!ngf13MissSince) ngf13MissSince = Date.now();
+        if (Date.now() - ngf13MissSince < 3000) return;
+        [ngf13Panel, ngf13Hud, ngf13Weather, ngf13Parts].forEach(function (el) {
+          if (el.isConnected) el.remove(); });
+      }
+      ngf13MissSince = 0; ngf13RectKey = ""; ngf13ParsedKmh = 0;
+      ngf13CrashPresent = false; ngf13WinPresent = false;
+      if (ngf13NitroOn) ngf13NitroSet(false);
+      return;
+    }
+    ngf13MissSince = 0;
+    var dupes = document.querySelectorAll(".ngf13-panel,.ngf13-hud,.ngf13-weather,.ngf13-particles");
+    for (var i = 0; i < dupes.length; i++)
+      if ([ngf13Panel, ngf13Hud, ngf13Weather, ngf13Parts].indexOf(dupes[i]) === -1) dupes[i].remove();
+    // panel race-bar pachhi inline (garage/HUD controls, pop-up hoina)
+    var anchor = (ngfRaceBar.isConnected && ngfRaceBar.parentNode === c.parentNode) ? ngfRaceBar : c;
+    if (ngf13Panel.parentNode !== c.parentNode || ngf13Panel.previousElementSibling !== anchor)
+      c.parentNode.insertBefore(ngf13Panel, anchor.nextSibling);
+    var parent = c.parentNode, r = c.getBoundingClientRect(), pr = parent.getBoundingClientRect();
+    try { if (getComputedStyle(parent).position === "static") parent.style.position = "relative"; } catch (e) {}
+    var key = [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)].join(",");
+    if (key !== ngf13RectKey || !ngf13Hud.isConnected) { // rect change ma matra
+      ngf13RectKey = key;
+      ngf13Place(ngf13Weather, parent, r, pr);
+      ngf13Place(ngf13Parts, parent, r, pr);
+      ngf13Place(ngf13Hud, parent, r, pr);
+    }
+    // game text: real speed + crash shake/thud + finish fanfare (transition)
+    var up = c, txt = "";
+    for (var u = 0; u < 6 && up && up !== document.body; u++) {
+      txt = ngfElText(up); if (txt.length > 40 && txt.length < 4000) break;
+      up = up.parentElement;
+    }
+    ngf13ParsedKmh = ngf13ParseKmh(txt);
+    var crash = ngf11IsCrashText(txt);
+    if (crash && !ngf13CrashPresent) {
+      ngf13CrashThud();
+      if (!c.classList.contains("ngf13-shake")) { c.classList.add("ngf13-shake");
+        setTimeout(function () { c.classList.remove("ngf13-shake"); }, 500); }
+    }
+    ngf13CrashPresent = crash;
+    var fin = ngf13IsFinishText(txt);
+    if (fin && !ngf13WinPresent) ngf13Fanfare();
+    ngf13WinPresent = fin;
+  }
+  setInterval(ngfSyncV13, 1000);
+  ngfSyncV13();
 
 
   function $(id) { return document.getElementById(id); }
