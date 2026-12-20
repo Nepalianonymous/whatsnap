@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v11 (ADDITIVE ONLY)
+   NeshanRai Website Games — Firebase overlay v12 (ADDITIVE ONLY)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v11";
+  var NGF_VERSION = "v12";
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
   var GAME_WORDS = ["game","ludo","quiz","snake","chess","carrom","cricket",
@@ -172,7 +172,7 @@
 
   // v11 racing HD pure helpers
   function ngf11IsRacingText(t) { t = String(t || "").toLowerCase();
-    return /car\s*rac|racing|race\s*car|🏎/.test(t); }
+    return /car\s*rac|racing|race\s*car|turbo\s*rac|🏎/.test(t); }
   function ngf11HdScale(dpr, cssW, backingW) { // cap 2, backing already HD bhaye 1
     dpr = Math.min(2, Math.max(1, +dpr || 1));
     if (!cssW || !backingW) return dpr;
@@ -185,6 +185,115 @@
     if (k === "arrowleft" || k === "a" || k === "arrowright" || k === "d") return "steer";
     return ""; }
   function ngf11IsCrashText(t) { return /crash|game\s*over|you\s*(lost|died)|wreck/i.test(String(t || "")); }
+
+  // v12 pure helpers: HD car SVG + Ludo event/sound/confetti (node-testable)
+  function ngf12IsLudoText(t) { return /\bludo\b/i.test(String(t || "")); }
+  function ngf12LudoEvent(t) { // leaf text matra; wins/Top10 line win HOOINA
+    t = String(t || "").replace(/\s+/g, " ").trim();
+    if (!t || t.length > 200 || /top\s*10/i.test(t)) return "";
+    if (/you\s*(won|win)\b|winner|victory|congratulations|champion/i.test(t)) return "win";
+    if (/captur|killed|sent\s*(back\s*)?home|knocked\s*out|\bcut\b.*token|token.*\bcut\b/i.test(t)) return "capture";
+    if (/rolled|dice.*\b[1-6]\b|⚀|⚁|⚂|⚃|⚄|⚅/i.test(t)) return "dice";
+    if (/moved|move\s*\d|steps?\s*(forward|ahead)/i.test(t)) return "move";
+    return "";
+  }
+  function ngf12DiceFace(t) { t = String(t || "");
+    var faces = "⚀⚁⚂⚃⚄⚅";
+    for (var i = 0; i < 6; i++) if (t.indexOf(faces[i]) !== -1) return i + 1;
+    var m = t.match(/(?:rolled|dice|got)\D{0,12}([1-6])\b/i);
+    return m ? parseInt(m[1], 10) : 0;
+  }
+  function ngf12SoundNotes(kind) { // [freqHz, delaySec, durSec]
+    if (kind === "dice") return [[180,0,.07],[140,.09,.07],[220,.18,.09]];
+    if (kind === "move") return [[520,0,.09],[780,.09,.12]];
+    if (kind === "capture") return [[880,0,.1],[587,.1,.12],[392,.22,.2]];
+    if (kind === "win") return [[523,0,.16],[659,.15,.16],[784,.3,.16],[1047,.45,.4]];
+    return [];
+  }
+  function ngf12ConfettiPieces(n) { // deterministic, cap 80, Math.random chhaina
+    n = Math.min(80, Math.max(0, Math.floor(+n || 0)));
+    var cols = ["#f59e0b","#ef4444","#22c55e","#38bdf8","#a78bfa","#fde68a"], out = [];
+    for (var i = 0; i < n; i++) out.push({ x: (i * 37 + 11) % 100,
+      d: ((i * 13) % 60) / 100, rot: (i * 47) % 360,
+      color: cols[i % cols.length], size: 6 + (i % 4) * 2 });
+    return out;
+  }
+  function ngf12CarSvg() { // crisp vector HD sports car (DPR ma pani sharp)
+    return '<svg viewBox="0 0 640 230" role="img" aria-label="DJ Neshan Turbo HD sports car"'
+    + ' preserveAspectRatio="xMidYMid meet" shape-rendering="geometricPrecision">'
+    + '<defs>'
+    + '<linearGradient id="ngf12Body" x1="0" y1="0" x2="1" y2="1">'
+    + '<stop offset="0" stop-color="#7f1d1d"/><stop offset=".35" stop-color="#ef4444"/>'
+    + '<stop offset=".72" stop-color="#f97316"/><stop offset="1" stop-color="#fbbf24"/></linearGradient>'
+    + '<linearGradient id="ngf12Glass" x1="0" y1="0" x2="0" y2="1">'
+    + '<stop offset="0" stop-color="#bae6fd"/><stop offset=".45" stop-color="#0284c7"/>'
+    + '<stop offset="1" stop-color="#082f49"/></linearGradient>'
+    + '<linearGradient id="ngf12Chrome" x1="0" y1="0" x2="1" y2="1">'
+    + '<stop offset="0" stop-color="#f8fafc"/><stop offset=".5" stop-color="#94a3b8"/>'
+    + '<stop offset="1" stop-color="#e2e8f0"/></linearGradient>'
+    + '<radialGradient id="ngf12Glow" cx=".5" cy=".5" r=".5">'
+    + '<stop offset="0" stop-color="#22d3ee" stop-opacity=".85"/>'
+    + '<stop offset=".55" stop-color="#e879f9" stop-opacity=".45"/>'
+    + '<stop offset="1" stop-color="#e879f9" stop-opacity="0"/></radialGradient>'
+    + '<linearGradient id="ngf12Road" x1="0" y1="0" x2="0" y2="1">'
+    + '<stop offset="0" stop-color="#1e3a8a"/><stop offset="1" stop-color="#020617"/></linearGradient>'
+    + '</defs>'
+    + '<rect x="0" y="0" width="640" height="230" rx="18" fill="url(#ngf12Road)"/>'
+    + '<g class="ngf12-speed" stroke-linecap="round">'
+    + '<line x1="18" y1="52" x2="150" y2="52" stroke="#38bdf8" stroke-width="4" opacity=".7"/>'
+    + '<line x1="8" y1="86" x2="118" y2="86" stroke="#fde68a" stroke-width="3" opacity=".65"/>'
+    + '<line x1="28" y1="122" x2="128" y2="122" stroke="#e879f9" stroke-width="3" opacity=".55"/>'
+    + '<line x1="470" y1="42" x2="612" y2="42" stroke="#38bdf8" stroke-width="3" opacity=".5"/></g>'
+    + '<rect x="0" y="196" width="640" height="34" fill="#0f172a"/>'
+    + '<line x1="0" y1="212" x2="640" y2="212" stroke="#fbbf24" stroke-width="4" stroke-dasharray="42 26" opacity=".85"/>'
+    + '<ellipse cx="320" cy="194" rx="262" ry="20" fill="url(#ngf12Glow)"/>'
+    // spoiler
+    + '<path d="M58 66 L158 54 L166 68 L70 82 Z" fill="#111827" stroke="#f59e0b" stroke-width="2"/>'
+    + '<path d="M118 72 L132 72 L140 112 L124 112 Z" fill="#1f2937"/>'
+    // exhaust flame
+    + '<path d="M74 164 L28 172 L70 180 L44 186 L82 182 Z" fill="#38bdf8" opacity=".85"/>'
+    + '<path d="M76 168 L48 173 L74 178 Z" fill="#fde68a"/>'
+    // body
+    + '<path d="M78 158 C70 132 92 118 140 110 L205 104 C245 72 292 58 348 60'
+    + ' C410 62 452 84 492 104 C535 110 566 124 572 142 C576 158 562 168 532 170'
+    + ' L492 172 A52 52 0 0 0 388 172 L238 172 A52 52 0 0 0 134 172 L104 170'
+    + ' C86 169 80 166 78 158 Z" fill="url(#ngf12Body)" stroke="#450a0a" stroke-width="2"/>'
+    // canopy glass + reflection
+    + '<path d="M228 102 C262 74 300 66 342 68 C386 70 420 84 452 102 Z" fill="url(#ngf12Glass)" stroke="#e0f2fe" stroke-width="2"/>'
+    + '<path d="M258 98 C286 78 316 72 344 74 L322 98 Z" fill="#ffffff" opacity=".38"/>'
+    + '<line x1="348" y1="68" x2="356" y2="102" stroke="#082f49" stroke-width="5"/>'
+    // highlights / sculpt / door / skirt / intake
+    + '<path d="M96 132 C180 112 300 106 470 112 C520 116 552 128 566 142" fill="none" stroke="#ffffff" stroke-width="3" opacity=".55"/>'
+    + '<path d="M150 146 C260 132 420 132 540 150" fill="none" stroke="#7f1d1d" stroke-width="3" opacity=".6"/>'
+    + '<path d="M292 108 L286 164 M398 108 L404 164" stroke="#7f1d1d" stroke-width="2" opacity=".55"/>'
+    + '<rect x="352" y="116" width="34" height="7" rx="3.5" fill="#111827"/>'
+    + '<path d="M238 164 L388 164 L380 176 L246 176 Z" fill="#111827"/>'
+    + '<path d="M150 122 L196 116 L188 140 L146 140 Z" fill="#111827" opacity=".8"/>'
+    // lights
+    + '<path d="M516 124 L562 138 L528 146 L504 134 Z" fill="#fef08a" stroke="#f59e0b" stroke-width="2"/>'
+    + '<path d="M84 128 L126 120 L122 136 L86 140 Z" fill="#fda4af" stroke="#e11d48" stroke-width="2"/>'
+    + '<path d="M500 160 L566 158 L556 172 L496 172 Z" fill="#111827"/>'
+    + '<text x="252" y="146" font-family="Arial,sans-serif" font-size="25" font-weight="900"'
+    + ' font-style="italic" letter-spacing="1" fill="#ffffff" stroke="#7f1d1d" stroke-width=".7">DJ NESHAN</text>'
+    // wheels (spin group)
+    + '<g class="ngf12-wheel"><circle cx="186" cy="172" r="43" fill="#020617" stroke="#334155" stroke-width="4"/>'
+    + '<circle cx="186" cy="172" r="27" fill="none" stroke="url(#ngf12Chrome)" stroke-width="7"/>'
+    + '<g stroke="#e2e8f0" stroke-width="5" stroke-linecap="round">'
+    + '<line x1="186" y1="172" x2="186" y2="148"/><line x1="186" y1="172" x2="209" y2="180"/>'
+    + '<line x1="186" y1="172" x2="163" y2="180"/><line x1="186" y1="172" x2="200" y2="153"/>'
+    + '<line x1="186" y1="172" x2="172" y2="153"/></g>'
+    + '<circle cx="186" cy="172" r="9" fill="#f59e0b" stroke="#fff7ed" stroke-width="2"/></g>'
+    + '<g class="ngf12-wheel"><circle cx="440" cy="172" r="43" fill="#020617" stroke="#334155" stroke-width="4"/>'
+    + '<circle cx="440" cy="172" r="27" fill="none" stroke="url(#ngf12Chrome)" stroke-width="7"/>'
+    + '<g stroke="#e2e8f0" stroke-width="5" stroke-linecap="round">'
+    + '<line x1="440" y1="172" x2="440" y2="148"/><line x1="440" y1="172" x2="463" y2="180"/>'
+    + '<line x1="440" y1="172" x2="417" y2="180"/><line x1="440" y1="172" x2="454" y2="153"/>'
+    + '<line x1="440" y1="172" x2="426" y2="153"/></g>'
+    + '<circle cx="440" cy="172" r="9" fill="#f59e0b" stroke="#fff7ed" stroke-width="2"/></g>'
+    // shine sweep
+    + '<polygon class="ngf12-shine" points="150,40 230,40 120,210 40,210" fill="#ffffff" opacity=".14"/>'
+    + '</svg>';
+  }
   /*NGF5-PURE-END*/
 
   var me = { points: 0, coins: 0, wins: 0, losses: 0, plays: 0, xp: 0, level: 1, bestScore: 0, lastDaily: "", badges: [],
@@ -248,12 +357,12 @@
 
   var root = document.createElement("section"); root.id = "ngf-root"; root.setAttribute("aria-label","Neshan Games Points ra FM");
   root.innerHTML =
-    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v11 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
+    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v12 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
     + '<button id="ngf-fm-btn" type="button">📻 FM</button></div>'
     + '<div id="ngf-record-card" role="status">🏆 0 wins · 🎮 0 plays · 🪙 0 · ⭐ 0 pts · 🔥 0<span class="ngf-rc-recent"></span></div>' 
     + '<div id="ngf-entry" role="status"></div>'
     + '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v11</span></h3>'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v12</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
     + (ON_GAME ? '' : '<div style="font-size:12px;color:#fbbf24;margin-top:4px">🎮 Game kholnus — record dialog bhitra dekhinchha</div>')
     + '<div class="ngf-grid">'
@@ -755,6 +864,313 @@
   }
   setInterval(ngfSyncRaceHd, 1000);
   ngfSyncRaceHd();
+
+
+  /* ---------- 3f. v12: REAL HD car showcase + Ludo babal polish ----------
+     Additive matra. Racing: crisp SVG HD sports car (vector = DPR sharp,
+     gradients/wheels/spoiler/neon underglow/reflection) canvas mathi
+     showcase/badge, pointer-events:none, speed-lines/shine animation.
+     Canvas ko afnai art/logic/controls NO TOUCH (satya limit README).
+     Ludo: board/token/dice CSS glow/shadow (transform chhaina — game ko
+     token position bigridaina), dice/move/capture/win WebAudio (gesture
+     pachhi matra, mute racing sanga shared ngf_race_muted), win confetti
+     ekchoti, turn pulse. No pop-up. Anti-blink: 1s check, class/text
+     change bhaye matra DOM, 3s hysteresis, dedupe, hidden-tab pause. */
+  var ngf12Style = document.createElement("style"); ngf12Style.id = "ngf12-style";
+  ngf12Style.textContent =
+    ".ngf-hd-car{position:relative!important;display:block!important;width:min(540px,96%)!important;"
+    + "margin:6px auto!important;border-radius:16px!important;overflow:hidden!important;line-height:0!important;"
+    + "pointer-events:none!important;box-shadow:0 10px 28px rgba(2,6,23,.55),0 0 0 1px rgba(245,158,11,.55),0 0 24px rgba(56,189,248,.35)!important;"
+    + "background:linear-gradient(180deg,#1e3a8a,#020617)!important}"
+    + ".ngf-hd-car svg{width:100%!important;height:auto!important;display:block!important}"
+    + ".ngf-hd-car-badge{position:absolute!important;top:8px!important;left:8px!important;line-height:1.2!important;"
+    + "background:linear-gradient(90deg,#f59e0b,#ef4444)!important;color:#fff!important;font-weight:900!important;"
+    + "font-size:12px!important;padding:4px 10px!important;border-radius:999px!important;letter-spacing:.4px!important;"
+    + "box-shadow:0 2px 10px rgba(0,0,0,.45)!important}"
+    + ".ngf12-wheel{transform-box:fill-box;transform-origin:center;animation:ngf12Spin 1.1s linear infinite}"
+    + "@keyframes ngf12Spin{to{transform:rotate(360deg)}}"
+    + ".ngf12-speed{animation:ngf12Speed .7s ease-in-out infinite alternate}"
+    + "@keyframes ngf12Speed{from{opacity:.45}to{opacity:1}}"
+    + ".ngf12-shine{animation:ngf12Shine 2.8s ease-in-out infinite}"
+    + "@keyframes ngf12Shine{0%,55%{transform:translateX(-160px)}85%,100%{transform:translateX(560px)}}"
+    // Ludo polish: filter/shadow matra, transform HOOINA (position safe)
+    + ".ngf-ludo-board{border-radius:14px!important;box-shadow:0 8px 26px rgba(2,6,23,.5),0 0 0 2px rgba(245,158,11,.6),0 0 22px rgba(245,158,11,.35)!important;"
+    + "filter:saturate(1.18) contrast(1.08) brightness(1.03)!important;max-width:100%!important}"
+    + ".ngf-ludo-token{filter:drop-shadow(0 3px 4px rgba(0,0,0,.55)) saturate(1.3) brightness(1.08)!important;"
+    + "box-shadow:0 0 0 2px rgba(255,255,255,.75),0 4px 10px rgba(0,0,0,.45)!important;border-radius:50%!important}"
+    + ".ngf-ludo-pop{filter:drop-shadow(0 0 10px rgba(251,191,36,.95)) saturate(1.6) brightness(1.25)!important;"
+    + "box-shadow:0 0 0 3px #fbbf24,0 0 18px rgba(251,191,36,.9)!important}"
+    + ".ngf-ludo-dice{border-radius:12px!important;box-shadow:0 6px 18px rgba(2,6,23,.5),0 0 0 2px rgba(56,189,248,.65),0 0 16px rgba(56,189,248,.4)!important;"
+    + "filter:saturate(1.2) brightness(1.06)!important}"
+    + ".ngf-ludo-rolling{animation:ngf12Dice .55s ease-in-out!important}"
+    + "@keyframes ngf12Dice{0%,100%{filter:brightness(1)}30%{filter:brightness(1.5) saturate(1.6)}"
+    + "60%{filter:brightness(.85) saturate(1.4)}}"
+    + ".ngf-ludo-turn{animation:ngf12Turn 1.2s ease-in-out infinite!important;border-radius:999px!important}"
+    + "@keyframes ngf12Turn{0%,100%{box-shadow:0 0 0 2px rgba(34,197,94,.9),0 0 6px rgba(34,197,94,.5)}"
+    + "50%{box-shadow:0 0 0 3px rgba(34,197,94,1),0 0 20px rgba(34,197,94,.95)}}"
+    + ".ngf-ludo-bar{display:block!important;text-align:center!important;margin:6px auto!important;max-width:96%!important}"
+    + ".ngf-ludo-bar button{background:#111827!important;color:#fde68a!important;border:1px solid #f59e0b!important;"
+    + "border-radius:999px!important;padding:6px 14px!important;font-weight:800!important;font-size:13px!important;"
+    + "min-height:36px!important;cursor:pointer!important}"
+    + ".ngf-ludo-confetti{position:absolute!important;inset:0!important;overflow:hidden!important;"
+    + "pointer-events:none!important;z-index:6!important}"
+    + ".ngf-ludo-confetti span{position:absolute!important;top:-14px!important;border-radius:2px!important;"
+    + "animation:ngf12Fall 2.6s ease-in forwards!important}"
+    + "@keyframes ngf12Fall{to{transform:translateY(460px) rotate(720deg);opacity:0}}"
+    + "@media (prefers-reduced-motion:reduce){.ngf12-wheel,.ngf12-speed,.ngf12-shine,"
+    + ".ngf-ludo-turn,.ngf-ludo-rolling,.ngf-ludo-confetti span{animation:none!important}}";
+  (document.head || document.documentElement).appendChild(ngf12Style);
+
+  /* --- Racing HD car showcase (canvas agadi, controls nachhune) --- */
+  var ngfHdCar = document.createElement("div");
+  ngfHdCar.id = "ngf-hd-car"; ngfHdCar.className = "ngf-hd-car";
+  ngfHdCar.setAttribute("aria-hidden", "true");
+  ngfHdCar.innerHTML = ngf12CarSvg()
+    + '<span class="ngf-hd-car-badge">🏎 REAL HD · TURBO</span>';
+  var ngf12RaceMissSince = 0;
+  function ngfSyncHdCar() {
+    var c = (ngfRaceCanvas && ngfRaceCanvas.isConnected && ngfVisibleEl(ngfRaceCanvas))
+      ? ngfRaceCanvas : ngfFindRaceCanvas();
+    if (!c || !c.parentNode) { // 3s hysteresis (re-render blink nahos)
+      if (ngfHdCar.isConnected) {
+        if (!ngf12RaceMissSince) ngf12RaceMissSince = Date.now();
+        if (Date.now() - ngf12RaceMissSince < 3000) return;
+        ngfHdCar.remove();
+      }
+      ngf12RaceMissSince = 0; return;
+    }
+    ngf12RaceMissSince = 0;
+    if (ngfHdCar.isConnected && ngfHdCar.nextElementSibling === c) return; // cheap no-op
+    var dupes = document.querySelectorAll(".ngf-hd-car,#ngf-hd-car");
+    for (var i = 0; i < dupes.length; i++) if (dupes[i] !== ngfHdCar) dupes[i].remove();
+    c.parentNode.insertBefore(ngfHdCar, c); // garage/header showcase
+  }
+
+  /* --- Ludo --- */
+  var ngfLudoBox = null, ngfLudoMissSince = 0, ngfLudoGesture = false;
+  var ngfLudoSig = "", ngfLudoWinPresent = false, ngfLudoCapPresent = false;
+  var ngfLudoLastAt = {}, ngfLudoDiceFace = 0;
+  var ngfLudoBar = document.createElement("div");
+  ngfLudoBar.id = "ngf-ludo-bar"; ngfLudoBar.className = "ngf-ludo-bar";
+  var ngfLudoMuteBtn = document.createElement("button");
+  ngfLudoMuteBtn.type = "button"; ngfLudoMuteBtn.id = "ngf-ludo-mute";
+  ngfLudoBar.appendChild(ngfLudoMuteBtn);
+  function ngfLudoMuteLabel() {
+    var t = ngfRaceMuted ? "🔇 Ludo Sound Off" : "🔊 Ludo Sound On";
+    if (ngfLudoMuteBtn.textContent !== t) ngfLudoMuteBtn.textContent = t;
+  }
+  ngfLudoMuteLabel();
+  ngfLudoMuteBtn.onclick = function () { // mute racing sanga shared
+    ngfRaceMuted = !ngfRaceMuted;
+    try { localStorage.setItem("ngf_race_muted", ngfRaceMuted ? "1" : "0"); } catch (e) {}
+    ngfLudoMuteLabel(); ngfRaceMuteLabel();
+    if (ngfRaceMuted) ngfRaceEngineUpdate();
+  };
+  function ngf12AddClass(el, cls) {
+    if (el && el.classList && !el.classList.contains(cls)) el.classList.add(cls);
+  }
+  function ngf12Audio() { // gesture pachhi matra caller le bolauchha
+    if (ngfRaceMuted) return null;
+    try {
+      if (!ngfAC) ngfAC = new (window.AudioContext || window.webkitAudioContext)();
+      if (ngfAC.state === "suspended") ngfAC.resume();
+      return ngfAC;
+    } catch (e) { return null; }
+  }
+  function ngf12Play(kind) {
+    if (!ngfLudoGesture || ngfRaceMuted) return;
+    var now = Date.now(), cool = kind === "win" ? 10000 : 1200;
+    if (ngfLudoLastAt[kind] && now - ngfLudoLastAt[kind] < cool) return;
+    var ac = ngf12Audio(); if (!ac) return;
+    ngfLudoLastAt[kind] = now;
+    try {
+      ngf12SoundNotes(kind).forEach(function (nt) {
+        var o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + nt[1];
+        o.type = kind === "dice" ? "square" : "triangle"; o.frequency.value = nt[0];
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(kind === "win" ? 0.16 : 0.11, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + nt[2]);
+        o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + nt[2] + 0.05);
+      });
+      if (kind === "dice" || kind === "capture") { // click/thud noise
+        var len = Math.floor(ac.sampleRate * 0.12), buf = ac.createBuffer(1, len, ac.sampleRate);
+        var d = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        var src = ac.createBufferSource(); src.buffer = buf;
+        var f = ac.createBiquadFilter(); f.type = kind === "dice" ? "highpass" : "lowpass";
+        f.frequency.value = kind === "dice" ? 1800 : 220;
+        var g2 = ac.createGain(); g2.gain.value = 0.14;
+        src.connect(f); f.connect(g2); g2.connect(ac.destination); src.start();
+      }
+    } catch (e) {}
+  }
+  function ngfLudoConfetti(box) { // win ma ekchoti, dedupe, pointer nachhune
+    if (!box || box.querySelector(".ngf-ludo-confetti")) return;
+    try { if (getComputedStyle(box).position === "static") box.style.position = "relative"; } catch (e) {}
+    var c = document.createElement("div");
+    c.className = "ngf-ludo-confetti"; c.setAttribute("aria-hidden", "true");
+    ngf12ConfettiPieces(48).forEach(function (pc) {
+      var sp = document.createElement("span");
+      sp.style.left = pc.x + "%"; sp.style.width = pc.size + "px";
+      sp.style.height = (pc.size + 5) + "px"; sp.style.background = pc.color;
+      sp.style.animationDelay = pc.d + "s"; sp.style.transform = "rotate(" + pc.rot + "deg)";
+      c.appendChild(sp);
+    });
+    box.appendChild(c);
+    setTimeout(function () { if (c.isConnected) c.remove(); }, 3400);
+  }
+  function ngfFindLudoBox() {
+    if (ngfLudoBox && ngfLudoBox.isConnected && ngfVisibleEl(ngfLudoBox)) return ngfLudoBox;
+    ngfLudoBox = null;
+    var els = document.querySelectorAll("h1,h2,h3,h4,button,div,span"), head = null;
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.closest && el.closest("#ngf-root,.ngf-dialog-card,.ngf-bonus-pill,.ngf-hd-car")) continue;
+      var t = ngfElText(el);
+      if (t.length >= 4 && t.length <= 90 && ngf12IsLudoText(t) && ngfVisibleEl(el)) { head = el; break; }
+    }
+    if (!head) return null;
+    // dialog container: ludo + game marker (tap token/roll/turn/top10)
+    // + board/dice/token bhayeko sabaibhanda sano ancestor; homepage
+    // games-list ko Ludo card ma lagdaina (marker/board chhaina).
+    var up = head;
+    for (var u = 0; u < 12 && up && up !== document.body; u++) {
+      up = up.parentElement; if (!up || up === document.body) break;
+      var txt = ngfElText(up);
+      if (txt.length > 30000) break;
+      var hasPlay = up.querySelector && up.querySelector(
+        'canvas,[class*="board"],[class*="dice"],[class*="token"],[class*="pawn"]');
+      if (hasPlay && txt.length >= 60
+          && /tap a token|roll|dice|your turn|top\s*10|bonus\s*\+/i.test(txt)) {
+        ngfLudoBox = up; return up;
+      }
+    }
+    return null;
+  }
+  function ngfPolishLudo(box) {
+    var diceEl = null, boardEl = null, i, els;
+    els = box.querySelectorAll('canvas,[class*="board"],[id*="board"],[class*="Board"],table');
+    var bestArea = 0;
+    for (i = 0; i < els.length; i++) {
+      if (els[i].closest && els[i].closest("#ngf-root,.ngf-dialog-card,.ngf-bonus-pill")) continue;
+      if (!ngfVisibleEl(els[i])) continue;
+      var r = els[i].getBoundingClientRect();
+      if (r.width * r.height > bestArea) { bestArea = r.width * r.height; boardEl = els[i]; }
+    }
+    if (boardEl) ngf12AddClass(boardEl, "ngf-ludo-board");
+    els = box.querySelectorAll('[class*="token"],[id*="token"],[class*="Token"],[class*="pawn"],[class*="piece"]');
+    for (i = 0; i < els.length && i < 40; i++)
+      if (ngfVisibleEl(els[i])) ngf12AddClass(els[i], "ngf-ludo-token");
+    els = box.querySelectorAll('[class*="dice"],[id*="dice"],[class*="Dice"],button');
+    var diceCount = 0;
+    for (i = 0; i < els.length && diceCount < 8; i++) {
+      var t = ngfElText(els[i]).slice(0, 60);
+      var isDice = /dice/i.test(els[i].className + " " + els[i].id) || /roll|dice|🎲/.test(t.toLowerCase());
+      if (isDice && ngfVisibleEl(els[i])
+          && !(els[i].closest && els[i].closest("#ngf-root,.ngf-dialog-card,.ngf-bonus-pill,.ngf-ludo-bar"))) {
+        ngf12AddClass(els[i], "ngf-ludo-dice"); diceCount++;
+        if (!diceEl) diceEl = els[i];
+      }
+    }
+    // turn indicator pulse; purano turn element bata class hataune
+    els = box.querySelectorAll("div,span,p,button");
+    var turnCount = 0;
+    for (i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.children && el.children.length > 3) continue;
+      if (el.closest && el.closest("#ngf-root,.ngf-dialog-card,.ngf-bonus-pill,.ngf-ludo-bar")) continue;
+      var tt = ngfElText(el);
+      var isTurn = tt.length >= 4 && tt.length <= 90
+        && /your turn|turn\s*:|playing now|waiting for/i.test(tt);
+      if (isTurn && turnCount < 4 && ngfVisibleEl(el)) { ngf12AddClass(el, "ngf-ludo-turn"); turnCount++; }
+      else if (el.classList && el.classList.contains("ngf-ludo-turn")) el.classList.remove("ngf-ludo-turn");
+    }
+    // mute bar inline (dice/board pachhi), dedupe, no pop-up
+    var anchor = diceEl || boardEl;
+    if (anchor && anchor.parentNode) {
+      var dupes = document.querySelectorAll(".ngf-ludo-bar,#ngf-ludo-bar");
+      for (i = 0; i < dupes.length; i++) if (dupes[i] !== ngfLudoBar) dupes[i].remove();
+      if (ngfLudoBar.parentNode !== anchor.parentNode
+          || ngfLudoBar.previousElementSibling !== anchor)
+        anchor.parentNode.insertBefore(ngfLudoBar, anchor.nextSibling);
+    }
+    ngfLudoMuteLabel();
+    return boardEl;
+  }
+  function ngfScanLudoEvents(box) { // leaf text event, transition matra
+    var els = box.querySelectorAll("div,span,p,h1,h2,h3,h4,button");
+    var win = false, cap = false, face = 0;
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.children && el.children.length > 3) continue;
+      if (el.closest && el.closest("#ngf-root,.ngf-dialog-card,.ngf-bonus-pill,.ngf-ludo-bar")) continue;
+      var t = ngfElText(el);
+      if (t.length < 4 || t.length > 200) continue;
+      var ev = ngf12LudoEvent(t);
+      if (ev === "win") win = true;
+      else if (ev === "capture") cap = true;
+      if (!face) face = ngf12DiceFace(t);
+    }
+    if (win && !ngfLudoWinPresent) { ngf12Play("win"); ngfLudoConfetti(box); }
+    if (cap && !ngfLudoCapPresent) {
+      ngf12Play("capture");
+      var toks = box.querySelectorAll(".ngf-ludo-token");
+      for (var j = 0; j < toks.length; j++) ngf12AddClass(toks[j], "ngf-ludo-pop");
+      setTimeout(function () {
+        var ts = box.querySelectorAll(".ngf-ludo-pop");
+        for (var k = 0; k < ts.length; k++) ts[k].classList.remove("ngf-ludo-pop");
+      }, 700);
+    }
+    if (face && ngfLudoDiceFace && face !== ngfLudoDiceFace) ngf12Play("move");
+    if (face) ngfLudoDiceFace = face;
+    ngfLudoWinPresent = win; ngfLudoCapPresent = cap;
+  }
+  function ngfSyncLudo() {
+    var box = ngfFindLudoBox();
+    if (!box) { // 3s hysteresis
+      if (ngfLudoBar.isConnected) {
+        if (!ngfLudoMissSince) ngfLudoMissSince = Date.now();
+        if (Date.now() - ngfLudoMissSince < 3000) return;
+        ngfLudoBar.remove();
+      }
+      ngfLudoMissSince = 0; ngfLudoSig = ""; ngfLudoWinPresent = false;
+      ngfLudoCapPresent = false; ngfLudoDiceFace = 0; return;
+    }
+    ngfLudoMissSince = 0;
+    var sig = ngf5Hash(ngfElText(box).slice(0, 8000));
+    // cheap no-op: text ustai + polish markers chha bhane DOM nachhune
+    if (sig === ngfLudoSig && ngfLudoBar.isConnected
+        && box.querySelector(".ngf-ludo-board,.ngf-ludo-dice,.ngf-ludo-token")) return;
+    ngfLudoSig = sig;
+    ngfPolishLudo(box);
+    ngfScanLudoEvents(box);
+  }
+  document.addEventListener("pointerdown", function (e) {
+    if (!ngfLudoBox || !ngfLudoBox.isConnected || !ngfLudoBox.contains(e.target)) return;
+    ngfLudoGesture = true; // gesture pachhi matra sound
+    var t = e.target;
+    if (t.closest && t.closest(".ngf-ludo-bar")) return;
+    var diceEl = t.closest && t.closest('.ngf-ludo-dice,[class*="dice"],[id*="dice"]');
+    var txt = ((t && t.textContent) || "").trim().toLowerCase().slice(0, 60);
+    if (diceEl || /roll|dice|🎲/.test(txt)) {
+      ngf12Play("dice");
+      if (diceEl) { ngf12AddClass(diceEl, "ngf-ludo-rolling");
+        setTimeout(function () { diceEl.classList.remove("ngf-ludo-rolling"); }, 600); }
+      return;
+    }
+    var tok = t.closest && t.closest('.ngf-ludo-token,[class*="token"],[class*="pawn"],[class*="piece"]');
+    if (tok) { ngf12Play("move"); ngf12AddClass(tok, "ngf-ludo-pop");
+      setTimeout(function () { tok.classList.remove("ngf-ludo-pop"); }, 700); }
+  }, true);
+  document.addEventListener("keydown", function () {
+    if (ngfLudoBox && ngfLudoBox.isConnected) ngfLudoGesture = true;
+  }, true);
+  function ngfSyncV12() {
+    if (document.hidden) return;
+    ngfSyncHdCar(); ngfSyncLudo();
+  }
+  setInterval(ngfSyncV12, 1000);
+  ngfSyncV12();
 
 
   function $(id) { return document.getElementById(id); }
