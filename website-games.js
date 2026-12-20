@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v15 (ADDITIVE ONLY)
+   NeshanRai Website Games — Firebase overlay v16 (ADDITIVE ONLY)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v15";
+  var NGF_VERSION = "v16";
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
   var GAME_WORDS = ["game","ludo","quiz","snake","chess","carrom","cricket",
@@ -421,6 +421,19 @@
     if (ratio >= 0.8 && g.brake && g.nitro) return true;
     return false; // menu/garage/homepage ma kahile pani hoina
   }
+  // v16 STRICT gate: homepage leak fix. Dialog + large canvas +
+  // POS + BRAKE + NITRO sabai sangai nabhaye overlay kahile hoina.
+  function ngf16RaceGate(t, ctx) {
+    ctx = ctx || {};
+    var g = ngf14RaceSignals(t);
+    if (!ctx.dialog) return false; // homepage/menu bahira kahile hoina
+    var cw = +ctx.canvasW || 0, ch = +ctx.canvasH || 0;
+    var vw = Math.max(1, +ctx.vw || 360), vh = Math.max(1, +ctx.vh || 640);
+    if (cw < 260 || ch < 180) return false; // thulo visible canvas matra
+    if (cw * ch / (vw * vh) < 0.10) return false;
+    if (g.end && !g.pos) return false;
+    return !!(g.pos && g.brake && g.nitro); // teeno sangai, dialog bhitra
+  }
   function ngf14CarBox(vw, vh) { // overlay car size/position (% of viewport)
     vw = Math.max(1, +vw || 360); vh = Math.max(1, +vh || 640);
     if (vh >= vw) // portrait phone (Dfn 720x1600): lower-center, BRAKE/NITRO mathi
@@ -640,12 +653,12 @@
 
   var root = document.createElement("section"); root.id = "ngf-root"; root.setAttribute("aria-label","Neshan Games Points ra FM");
   root.innerHTML =
-    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v15 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
+    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v16 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
     + '<button id="ngf-fm-btn" type="button">📻 FM</button></div>'
     + '<div id="ngf-record-card" role="status">🏆 0 wins · 🎮 0 plays · 🪙 0 · ⭐ 0 pts · 🔥 0<span class="ngf-rc-recent"></span></div>' 
     + '<div id="ngf-entry" role="status"></div>'
     + '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v15</span></h3>'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v16</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
     + (ON_GAME ? '' : '<div style="font-size:12px;color:#fbbf24;margin-top:4px">🎮 Game kholnus — record dialog bhitra dekhinchha</div>')
     + '<div class="ngf-grid">'
@@ -1095,21 +1108,53 @@
     }
     return best;
   }
+  /* v16: racing dialog context — canvas fixed/dialog/modal ancestor
+     bhitra, visible, thulo. Homepage canvas/card ma context null,
+     tyasaile garage/panel/overlay homepage ma kahile basdaina. */
+  function ngf16DialogFor(c) {
+    if (!c || !c.isConnected || !ngfVisibleEl(c)) return null;
+    var r = c.getBoundingClientRect();
+    if (r.width < 260 || r.height < 180) return null;
+    var up = c.parentElement;
+    for (var u = 0; u < 14 && up && up !== document.body
+        && up !== document.documentElement; u++) {
+      if (up.closest && up.closest("#ngf-root")) return null;
+      var ur = up.getBoundingClientRect();
+      var fixed = false;
+      try { fixed = getComputedStyle(up).position === "fixed"; } catch (e) {}
+      var dlg = up.tagName === "DIALOG" || up.getAttribute("role") === "dialog"
+        || /(^|[-_ ])(modal|dialog|game[-_]?box|game[-_]?wrap|overlay)([-_ ]|$)/i
+             .test(String(up.className || "") + " " + String(up.id || ""));
+      if ((fixed || dlg) && ngfVisibleEl(up)
+          && ur.width >= Math.min(320, innerWidth * 0.6)
+          && ur.height >= Math.min(320, innerHeight * 0.45)
+          && ur.bottom > 0 && ur.top < innerHeight)
+        return up;
+      up = up.parentElement;
+    }
+    return null;
+  }
+  function ngf16RaceCtx() { // {canvas, dialog} wa null (homepage = null)
+    var c = (ngfRaceCanvas && ngfRaceCanvas.isConnected && ngfVisibleEl(ngfRaceCanvas))
+      ? ngfRaceCanvas : ngfFindRaceCanvas();
+    if (!c) return null;
+    var d = ngf16DialogFor(c);
+    return d ? { canvas: c, dialog: d } : null;
+  }
   function ngfSyncRaceHd() {
     if (document.hidden) return;
     // cheap no-op: canvas ustai + rect ustai bhaye kei nagarne
     if (ngfRaceCanvas && ngfRaceCanvas.isConnected && ngfVisibleEl(ngfRaceCanvas)
+        && ngf16DialogFor(ngfRaceCanvas)
         && ngfRaceOverlay.isConnected && ngfRaceBar.isConnected) {
       var r0 = ngfRaceCanvas.getBoundingClientRect();
       var k0 = [Math.round(r0.left), Math.round(r0.top), Math.round(r0.width), Math.round(r0.height)].join(",");
       if (k0 === ngfRaceRectKey) return;
     }
-    var c = ngfFindRaceCanvas();
-    if (!c || !c.parentNode) { // hysteresis 3s (re-render ma blink nahos)
-      if (ngfRaceCanvas && ngfRaceOverlay.isConnected) {
-        if (!ngfRaceMissSince) ngfRaceMissSince = Date.now();
-        if (Date.now() - ngfRaceMissSince < 3000) return;
-      }
+    var ctx16 = ngf16RaceCtx();
+    var c = ctx16 ? ctx16.canvas : null;
+    if (!c || !c.parentNode) { // v16: dialog chhaina = turuntai remove
+
       ngfRaceMissSince = 0; ngfRaceCanvas = null; ngfRaceRectKey = "";
       if (ngfRaceOverlay.isConnected) ngfRaceOverlay.remove();
       if (ngfRaceBar.isConnected) ngfRaceBar.remove();
@@ -1213,14 +1258,11 @@
     + '<span class="ngf-hd-car-badge">🏎 REAL HD · TURBO</span>';
   var ngf12RaceMissSince = 0;
   function ngfSyncHdCar() {
-    var c = (ngfRaceCanvas && ngfRaceCanvas.isConnected && ngfVisibleEl(ngfRaceCanvas))
-      ? ngfRaceCanvas : ngfFindRaceCanvas();
-    if (!c || !c.parentNode) { // 3s hysteresis (re-render blink nahos)
-      if (ngfHdCar.isConnected) {
-        if (!ngf12RaceMissSince) ngf12RaceMissSince = Date.now();
-        if (Date.now() - ngf12RaceMissSince < 3000) return;
-        ngfHdCar.remove();
-      }
+    var ctx16 = ngf16RaceCtx(); // v16: garage racing dialog bhitra matra
+    var c = ctx16 ? ctx16.canvas : null;
+    if (!c || !c.parentNode) { // dialog banda/homepage = turuntai remove
+      if (ngfHdCar.isConnected) ngfHdCar.remove();
+
       ngf12RaceMissSince = 0; return;
     }
     ngf12RaceMissSince = 0;
@@ -1847,12 +1889,10 @@
   }
   function ngfSyncV13() {
     if (document.hidden) return;
-    var c = (ngfRaceCanvas && ngfRaceCanvas.isConnected && ngfVisibleEl(ngfRaceCanvas))
-      ? ngfRaceCanvas : ngfFindRaceCanvas();
-    if (!c || !c.parentNode) { // 3s hysteresis
+    var ctx16 = ngf16RaceCtx(); // v16: panel/HUD dialog bhitra matra
+    var c = ctx16 ? ctx16.canvas : null;
+    if (!c || !c.parentNode) { // dialog chhaina = turuntai remove
       if (ngf13Panel.isConnected || ngf13Hud.isConnected) {
-        if (!ngf13MissSince) ngf13MissSince = Date.now();
-        if (Date.now() - ngf13MissSince < 3000) return;
         [ngf13Panel, ngf13Hud, ngf13Weather, ngf13Parts].forEach(function (el) {
           if (el.isConnected) el.remove(); });
       }
@@ -1982,13 +2022,15 @@
     try { return matchMedia("(prefers-reduced-motion: reduce)").matches; }
     catch (e) { return false; }
   }
-  function ngf14ScanText() { // afnai overlay/garage bahek leaf HUD text
-    var els = document.querySelectorAll("div,span,button,h1,h2,h3,p"), out = [];
+  function ngf14ScanText(dialog) { // v16: dialog bhitra visible leaf matra
+    if (!dialog) return "";
+    var els = dialog.querySelectorAll("div,span,button,h1,h2,h3,p"), out = [];
     for (var i = 0; i < els.length && i < 3000; i++) {
       var el = els[i];
       if (el.children && el.children.length > 2) continue;
       if (el.closest && el.closest("#ngf-root,#ngf14-race,.ngf13-panel,.ngf13-hud,"
           + ".ngf-hd-car,.ngf-race-bar,.ngf-dialog-card,.ngf-bonus-pill")) continue;
+      if (!ngfVisibleEl(el)) continue; // lukeko HUD le trigger nagaros
       var t = ngfElText(el);
       if (t.length < 2 || t.length > 90) continue;
       if (/pos|nitro|n2o|brake|pumpkin|go\s*!|km\/h|career|quick race|time trial|garage|finish|game over/i.test(t))
@@ -2026,9 +2068,12 @@
   }
   function ngfSyncV14() {
     if (document.hidden) return;
-    var active = ngf14IsRaceActive(ngf14ScanText(), ngf14CanvasRatio());
-    if (!active) { // hide 2-miss hysteresis (HUD flicker ma blink nahos)
-      if (ngf14Active && ++ngf14Miss < 2) return;
+    var ctx16 = ngf16RaceCtx();
+    var cr = ctx16 ? ctx16.canvas.getBoundingClientRect() : null;
+    var active = !!ctx16 && ngf16RaceGate(ngf14ScanText(ctx16.dialog), {
+      dialog: true, canvasW: cr.width, canvasH: cr.height,
+      vw: innerWidth, vh: innerHeight });
+    if (!active) { // v16: inactive = node turuntai REMOVE (opacity hoina)
       ngf14Miss = 0; ngf14Active = false; ngf14Speed01 = 0;
       ngf14NitroHeld = false; ngf14BrakeHeld = false;
       if (ngf14Root.isConnected) ngf14Root.remove();
@@ -2043,7 +2088,13 @@
     ngf14ApplyBox(); ngf14RenderCar();
     ngf14Root.classList.toggle("night", ngf13Mode === "night");
   }
-  setInterval(ngfSyncV14, 700);
+  setInterval(ngfSyncV14, 350);
+  // dialog banda/Escape/homepage click pachhi turuntai check
+  document.addEventListener("click", function () {
+    setTimeout(function () { ngfSyncV14(); ngfSyncHdCar(); ngfSyncV13(); ngfSyncRaceHd(); }, 30);
+    setTimeout(ngfSyncV14, 250); }, true);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") setTimeout(ngfSyncV14, 30); }, true);
   ngfSyncV14();
 
   /* in-race input: game NITRO/BRAKE button + steer side (pointer-safe,
