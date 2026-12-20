@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v17 (ADDITIVE ONLY)
+   NeshanRai Website Games — Firebase overlay v18 (ADDITIVE ONLY)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v17";
+  var NGF_VERSION = "v18";
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
   var GAME_WORDS = ["game","ludo","quiz","snake","chess","carrom","cricket",
@@ -30,6 +30,38 @@
       if (hay.indexOf(GAME_WORDS[i]) !== -1) return true;
     }
     return false;
+  }
+  /* v18 PERF: ONE scheduler interval + ONE MutationObserver.
+     Slow sync 2s, race HUD 250ms, hidden tab pause, observer
+     mutation 250ms coalesce (layout thrash / churn band). */
+  var ngf18Jobs = [], ngf18ObsCbs = [], ngf18Obs = null;
+  var ngf18ObsPending = null, ngf18ObsTimer = null;
+  function ngf18Every(fn, ms) { ngf18Jobs.push({ fn: fn, ms: ms, last: 0 }); }
+  setInterval(function () {
+    if (document.hidden) return;
+    var now = Date.now();
+    for (var i = 0; i < ngf18Jobs.length; i++) {
+      var j = ngf18Jobs[i];
+      if (ngf18Due(j.last, now, j.ms)) { j.last = now; try { j.fn(); } catch (e) {} }
+    }
+  }, 250);
+  function ngf18Observe(cb) {
+    ngf18ObsCbs.push(cb);
+    if (ngf18Obs) return;
+    try {
+      ngf18Obs = new MutationObserver(function (muts) {
+        ngf18ObsPending = (ngf18ObsPending || []).concat(muts);
+        if (ngf18ObsTimer) return;
+        ngf18ObsTimer = setTimeout(function () {
+          ngf18ObsTimer = null;
+          var m = ngf18ObsPending; ngf18ObsPending = null;
+          if (document.hidden || !m) return;
+          for (var i = 0; i < ngf18ObsCbs.length; i++)
+            try { ngf18ObsCbs[i](m); } catch (e) {}
+        }, 250);
+      });
+      ngf18Obs.observe(document.documentElement, { childList: true, subtree: true });
+    } catch (e) {}
   }
   var ON_GAME = isGamePage(); // v4: trophy sabai page ma, points game page ma matra
 
@@ -682,6 +714,34 @@
     return [[520,0,.06,"triangle",.07],[780,.05,.08,"sine",.06],[1040,.11,.07,"sine",.035]]; // click thock
   }
   function ngf17WinTransition(prev, now) { return !prev && !!now; }
+  // v18 pure helpers: defensive blank-game guard
+  function ngf18FrameReady(seenSince, now) { // media 600ms stable matra
+    return !!seenSince && (+now || 0) - (+seenSince || 0) >= 600;
+  }
+  function ngf18HostOk(position) { // positioned host matra, mutate nagarne
+    return !!position && position !== "static";
+  }
+  function ngf18OwnMutation(m) { // afnai frame/bar mutation ignore garne
+    if (!m) return false;
+    if (m.target && m.target.id === "ngf17-frame") return true;
+    var lists = [m.addedNodes, m.removedNodes];
+    for (var i = 0; i < 2; i++) {
+      var L = lists[i]; if (!L) continue;
+      for (var j = 0; j < L.length; j++) {
+        var nd = L[j];
+        if (nd && (nd.id === "ngf17-frame" || nd.id === "ngf15-bar"))
+          return true;
+      }
+    }
+    return false;
+  }
+  function ngf18Due(last, now, ms) { return !last || (+now||0)-(+last||0) >= (+ms||0); }
+  function ngf18IsLiveBadge(t) { return /^\s*[•●]?\s*LIVE\s*$/i.test(String(t||"")); }
+  function ngf18CardCss() { return ".ngf18-card{box-shadow:0 0 0 1.5px rgba(56,189,248,.65),"
+    + "0 10px 28px rgba(56,189,248,.28)!important;border-radius:16px!important}"
+    + ".ngf18-card img,.ngf18-img{filter:saturate(1.3) contrast(1.14) brightness(1.06)!important}"
+    + ".ngf18-live{background:linear-gradient(90deg,#ef4444,#f59e0b)!important;color:#fff!important;"
+    + "font-weight:900!important;box-shadow:0 0 10px rgba(239,68,68,.8)!important;border-radius:999px!important}"; }
   /*NGF5-PURE-END*/
 
   var me = { points: 0, coins: 0, wins: 0, losses: 0, plays: 0, xp: 0, level: 1, bestScore: 0, lastDaily: "", badges: [],
@@ -745,12 +805,12 @@
 
   var root = document.createElement("section"); root.id = "ngf-root"; root.setAttribute("aria-label","Neshan Games Points ra FM");
   root.innerHTML =
-    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v17 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
+    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v18 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
     + '<button id="ngf-fm-btn" type="button">📻 FM</button></div>'
     + '<div id="ngf-record-card" role="status">🏆 0 wins · 🎮 0 plays · 🪙 0 · ⭐ 0 pts · 🔥 0<span class="ngf-rc-recent"></span></div>' 
     + '<div id="ngf-entry" role="status"></div>'
     + '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v17</span></h3>'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v18</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
     + (ON_GAME ? '' : '<div style="font-size:12px;color:#fbbf24;margin-top:4px">🎮 Game kholnus — record dialog bhitra dekhinchha</div>')
     + '<div class="ngf-grid">'
@@ -801,12 +861,12 @@
   insertInline();
   document.addEventListener("DOMContentLoaded", insertInline);
   try { // v9: interval chhaina; root/style haraye matra, afno mutation ignore
-    new MutationObserver(function (muts) {
+    ngf18Observe(function (muts) {
       if (root.isConnected && style.isConnected) return;
       for (var i = 0; i < muts.length; i++)
         if (muts[i].target === root || root.contains(muts[i].target)) return;
       insertInline();
-    }).observe(document.documentElement, { childList: true, subtree: true });
+    });
   } catch (e) {}
   try { console.log("[NeshanGames] inline " + NGF_VERSION + " section page bhitra"); } catch (e) {}
 
@@ -1032,10 +1092,10 @@
     if (html !== ngfLastCardHtml) { ngfLastCardHtml = html; ngfDialogCard.innerHTML = html; }
     if (firstOpen) { render(); startMigrationRescan(); }
   }
-  setInterval(syncDialogPlacement, 1000); // cheap no-op check matra
+  ngf18Every(syncDialogPlacement, 2000); // v18 slow sync
   var ngfSyncTimer = null;
   try { // v9: afno write ignore; card thik bhaye observer le kei gardaina
-    new MutationObserver(function (muts) {
+    ngf18Observe(function (muts) {
       if (ngfWriting || document.hidden) return;
       if (ngfDialogOpen && ngfDialogCard.isConnected && ngfAnchorCache
           && ngfAnchorCache.isConnected
@@ -1045,12 +1105,13 @@
       var relevant = false;
       for (var i = 0; i < muts.length; i++) {
         var t = muts[i].target;
+        if (ngf18OwnMutation(muts[i])) continue; // v18: afnai frame churn hoina
         if (t === ngfDialogCard || ngfDialogCard.contains(t) || ngfBonusPill.contains(t) || root.contains(t)) continue;
         relevant = true; break;
       }
       if (!relevant || ngfSyncTimer) return;
       ngfSyncTimer = setTimeout(function () { ngfSyncTimer = null; syncDialogPlacement(); }, 500);
-    }).observe(document.documentElement, { childList: true, subtree: true });
+    });
   } catch (e) {}
   document.addEventListener("pointerdown", function () {
     if (!ngfDialogOpen) setTimeout(syncDialogPlacement, 400); // khuleko bela tap ma scan hoina
@@ -1174,7 +1235,7 @@
   document.addEventListener("pointerup", function () {
     if (ngfRaceAccel) ngfRaceInput("accel", false);
   }, true);
-  setInterval(function () { // speed decay + engine follow, DOM nachhune
+  ngf18Every(function () { // speed decay + engine follow, DOM nachhune
     if (!ngfRaceCanvas || document.hidden) return;
     ngfRaceSpeed = ngfRaceAccel ? Math.min(1, ngfRaceSpeed + 0.04)
                                  : Math.max(0, ngfRaceSpeed - 0.03);
@@ -1283,7 +1344,7 @@
     }
     if (ngf11IsCrashText(txt2)) ngfRaceCrash();
   }
-  setInterval(ngfSyncRaceHd, 1000);
+  ngf18Every(ngfSyncRaceHd, 2000);
   ngfSyncRaceHd();
 
 
@@ -1308,11 +1369,11 @@
     + "background:linear-gradient(90deg,#f59e0b,#ef4444)!important;color:#fff!important;font-weight:900!important;"
     + "font-size:12px!important;padding:4px 10px!important;border-radius:999px!important;letter-spacing:.4px!important;"
     + "box-shadow:0 2px 10px rgba(0,0,0,.45)!important}"
-    + ".ngf12-wheel{transform-box:fill-box;transform-origin:center;animation:ngf12Spin 1.1s linear infinite}"
+    + ".ngf12-wheel{transform-box:fill-box;transform-origin:center;animation:none}"
     + "@keyframes ngf12Spin{to{transform:rotate(360deg)}}"
-    + ".ngf12-speed{animation:ngf12Speed .7s ease-in-out infinite alternate}"
+    + ".ngf12-speed{animation:none;opacity:.8}"
     + "@keyframes ngf12Speed{from{opacity:.45}to{opacity:1}}"
-    + ".ngf12-shine{animation:ngf12Shine 2.8s ease-in-out infinite}"
+    + ".ngf12-shine{animation:none;opacity:0}"
     + "@keyframes ngf12Shine{0%,55%{transform:translateX(-160px)}85%,100%{transform:translateX(560px)}}"
     // Ludo polish: filter/shadow matra, transform HOOINA (position safe)
     + ".ngf-ludo-board{border-radius:14px!important;box-shadow:0 8px 26px rgba(2,6,23,.5),0 0 0 2px rgba(245,158,11,.6),0 0 22px rgba(245,158,11,.35)!important;"
@@ -1326,7 +1387,7 @@
     + ".ngf-ludo-rolling{animation:ngf12Dice .55s ease-in-out!important}"
     + "@keyframes ngf12Dice{0%,100%{filter:brightness(1)}30%{filter:brightness(1.5) saturate(1.6)}"
     + "60%{filter:brightness(.85) saturate(1.4)}}"
-    + ".ngf-ludo-turn{animation:ngf12Turn 1.2s ease-in-out infinite!important;border-radius:999px!important}"
+    + ".ngf-ludo-turn{animation:none!important;border-radius:999px!important}"
     + "@keyframes ngf12Turn{0%,100%{box-shadow:0 0 0 2px rgba(34,197,94,.9),0 0 6px rgba(34,197,94,.5)}"
     + "50%{box-shadow:0 0 0 3px rgba(34,197,94,1),0 0 20px rgba(34,197,94,.95)}}"
     + ".ngf-ludo-bar{display:block!important;text-align:center!important;margin:6px auto!important;max-width:96%!important}"
@@ -1587,7 +1648,7 @@
     if (document.hidden) return;
     ngfSyncHdCar(); ngfSyncLudo();
   }
-  setInterval(ngfSyncV12, 1000);
+  ngf18Every(ngfSyncV12, 2000);
   ngfSyncV12();
 
 
@@ -1643,11 +1704,11 @@
     + "radial-gradient(ellipse at 50% 88%,rgba(254,240,138,.4),rgba(254,240,138,0) 55%)!important}"
     + ".ngf13-rain{background-image:repeating-linear-gradient(105deg,rgba(186,230,253,.0) 0 10px,"
     + "rgba(186,230,253,.45) 10px 11px,rgba(186,230,253,0) 11px 22px)!important;"
-    + "background-size:120px 120px!important;animation:ngf13Rain .45s linear infinite!important}"
+    + "background-size:120px 120px!important;animation:none!important;opacity:.5}"
     + "@keyframes ngf13Rain{to{background-position:-60px 120px}}"
     + ".ngf13-particles{position:absolute;pointer-events:none!important;z-index:6!important;overflow:hidden!important;border-radius:12px!important}"
     + ".ngf13-particles span{position:absolute!important;border-radius:50%!important;background:radial-gradient(circle,rgba(255,255,255,.85),rgba(255,255,255,0) 70%)!important;opacity:0!important}"
-    + ".ngf13-particles.active span{animation:ngf13Drift .8s ease-out infinite!important}"
+    + ".ngf13-particles.active span{animation:none!important;opacity:0!important}"
     + "@keyframes ngf13Drift{0%{opacity:0;transform:translate(0,0) scale(.6)}35%{opacity:.85}"
     + "100%{opacity:0;transform:translate(-70px,-26px) scale(1.9)}}"
     + ".ngf13-shake{animation:ngf13Shake .45s ease-in-out!important}"
@@ -1929,13 +1990,7 @@
       if (ngfRaceSpeed > 0.45) { ngf13Screech(); ngf13DriftFx(); } }
   }, true);
   var ngf13DriftTimer = null;
-  function ngf13DriftFx() {
-    if (!ngf13Parts.classList.contains("active")) ngf13Parts.classList.add("active");
-    clearTimeout(ngf13DriftTimer);
-    ngf13DriftTimer = setTimeout(function () {
-      if (!ngf13NitroOn) ngf13Parts.classList.remove("active");
-    }, 900);
-  }
+  function ngf13DriftFx() { return; } // v18 particles REMOVED
 
   /* --- HUD tick 100ms: text/style change bhaye matra DOM --- */
   var ngf13LastHud = {}, ngf13ParsedKmh = 0;
@@ -1944,9 +1999,9 @@
     var el = ngf13Hud.querySelector("#" + id) || ngf13Panel.querySelector("#" + id);
     if (el) el.textContent = v;
   }
-  setInterval(function () {
+  ngf18Every(function () {
     if (document.hidden || !ngfRaceCanvas) return;
-    ngf13Nitro = ngf13NitroStep(ngf13Nitro, ngf13NitroOn, 0.1);
+    ngf13Nitro = ngf13NitroStep(ngf13Nitro, ngf13NitroOn, 0.25);
     if (ngf13NitroOn && ngf13Nitro <= 0) ngf13NitroSet(false);
     if (ngf13NitroOn) { ngfRaceSpeed = Math.min(1, ngfRaceSpeed + 0.05); ngf13DriftFx(); }
     var kmh = ngf13SpeedKmh(ngfRaceSpeed, ngf13NitroOn, ngf13ParsedKmh);
@@ -1969,7 +2024,7 @@
       + " — " + Math.min(prog, ngf13Challenge.goal) + "/" + ngf13Challenge.goal
       + (done ? " ✅ Done!" : ""));
     ngf13AudioTick();
-  }, 100);
+  }, 250);
 
   /* --- sync 1s: placement/dedupe/hysteresis/crash/win scan --- */
   var ngf13MissSince = 0, ngf13RectKey = "", ngf13CrashPresent = false;
@@ -2028,7 +2083,7 @@
     if (fin && !ngf13WinPresent) ngf13Fanfare();
     ngf13WinPresent = fin;
   }
-  setInterval(ngfSyncV13, 1000);
+  ngf18Every(ngfSyncV13, 2000);
   ngfSyncV13();
 
 
@@ -2062,7 +2117,7 @@
     + "pointer-events:none!important;opacity:0!important;"
     + "background:linear-gradient(90deg,rgba(56,189,248,0),#bae6fd,rgba(56,189,248,0))!important}"
     + "#ngf14-race.nitro .ngf14-line,#ngf14-race.fast .ngf14-line{"
-    + "animation:ngf14Lines .55s linear infinite!important}"
+    + "animation:none!important;opacity:.85!important}"
     + "@keyframes ngf14Lines{0%{opacity:0;transform:translateY(-30px)}35%{opacity:.9}"
     + "100%{opacity:0;transform:translateY(120px)}}"
     + "#ngf14-speedo{position:absolute!important;right:8px!important;pointer-events:none!important;"
@@ -2180,7 +2235,7 @@
     ngf14ApplyBox(); ngf14RenderCar();
     ngf14Root.classList.toggle("night", ngf13Mode === "night");
   }
-  setInterval(ngfSyncV14, 350);
+  ngf18Every(ngfSyncV14, 500); // v18 race gate, click instant
   // dialog banda/Escape/homepage click pachhi turuntai check
   document.addEventListener("click", function () {
     setTimeout(function () { ngfSyncV14(); ngfSyncHdCar(); ngfSyncV13(); ngfSyncRaceHd(); }, 30);
@@ -2206,11 +2261,11 @@
       ngf14NitroHeld = false; ngf14BrakeHeld = false;
     }, true);
   });
-  setInterval(function () { // 100ms HUD/tilt tick, change-only DOM
+  ngf18Every(function () { // 250ms HUD tick, change-only DOM
     if (document.hidden || !ngf14Active || !ngf14Root.isConnected) return;
     var nitro = ngf14NitroHeld || ngf13NitroOn;
     var target = ngf14BrakeHeld ? 0.25 : nitro ? 1 : 0.78; // auto-race estimate
-    ngf14Speed01 += (target - ngf14Speed01) * 0.08;
+    ngf14Speed01 += (target - ngf14Speed01) * 0.18;
     var kmh = ngf13SpeedKmh(Math.max(ngf14Speed01, ngfRaceSpeed), nitro, ngf13ParsedKmh);
     var kmhTxt = String(kmh);
     if (kmhTxt !== ngf14LastKmh) { ngf14LastKmh = kmhTxt;
@@ -2229,7 +2284,7 @@
     var tf = "translateX(calc(-50% + " + tilt.x + "px)) rotate(" + tilt.deg + "deg)";
     if (tf !== ngf14LastTf) { ngf14LastTf = tf;
       ngf14Root.querySelector("#ngf14-car").style.transform = tf; }
-  }, 100);
+  }, 250);
 
 
   /* ---------- 3i. v15: ALL-GAMES HD smooth layer ----------
@@ -2328,7 +2383,7 @@
     var ac = ngf12Audio(); if (!ac) return;
     ngf15LastAt[kind] = now;
     try {
-      ngf17SoundNotes(kind, ngf17Theme.id).forEach(function (nt) { // v17 realistic
+      ngf17SoundNotes(kind, ngf17Theme && ngf17Theme.id).forEach(function (nt) { // v17 realistic
         var o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + nt[1];
         o.type = nt[3] || "triangle"; o.frequency.value = nt[0];
         g.gain.setValueAtTime(0.0001, t0);
@@ -2374,12 +2429,15 @@
       var dlg = ngf15DialogLike(el);
       if (!ngf15MediaOk(el.tagName, r.width, r.height, dlg)) continue;
       // v17: game dialog bhitra matra — homepage/list ma kahile hoina
-      var dlg17 = ngf17DialogFor(el);
-      if (!dlg17) continue;
-      var dr17 = dlg17.getBoundingClientRect();
-      if (!ngf17Gate({ dialog: true, mediaW: r.width, mediaH: r.height,
-          dialogW: dr17.width, dialogH: dr17.height,
-          list: ngf17IsListText(ngfElText(dlg17).slice(0, 900)) })) continue;
+      // v18: gate error bhaye candidate skip matra, sync nabigriyos
+      try {
+        var dlg17 = ngf17DialogFor(el);
+        if (!dlg17) continue;
+        var dr17 = dlg17.getBoundingClientRect();
+        if (!ngf17Gate({ dialog: true, mediaW: r.width, mediaH: r.height,
+            dialogW: dr17.width, dialogH: dr17.height,
+            list: ngf17IsListText(ngfElText(dlg17).slice(0, 900)) })) continue;
+      } catch (e18) { continue; }
       var score = r.width * r.height * (dlg ? 2 : 1);
       if (score > bestScore) { bestScore = score; best = el; }
     }
@@ -2463,16 +2521,17 @@
     }, wait);
   }
   try {
-    new MutationObserver(function (muts) {
+    ngf18Observe(function (muts) {
       for (var i = 0; i < muts.length; i++) {
         var t = muts[i].target;
+        if (ngf18OwnMutation(muts[i])) continue; // v18: afnai frame churn hoina
         if (t === ngf15Bar || ngf15Bar.contains(t)) continue;
         if (t.closest && t.closest("#ngf-root,#ngf14-race")) continue;
         ngf15Schedule(); return;
       }
-    }).observe(document.documentElement, { childList: true, subtree: true });
+    });
   } catch (e) {}
-  setInterval(ngfSyncV15, 1000); // cheap check, DOM change-only
+  ngf18Every(ngfSyncV15, 2000); // v18 slow sync
   ngfSyncV15();
   document.addEventListener("pointerdown", function (e) { // passive, control nachhopne
     if (!ngf15Box || !ngf15Box.contains(e.target)) return;
@@ -2519,7 +2578,7 @@
     + "bottom:-20%!important;width:34%!important;left:-45%!important;"
     + "pointer-events:none!important;transform:skewX(-18deg);"
     + "background:linear-gradient(90deg,transparent,rgba(255,255,255,.20),transparent)!important;"
-    + "animation:ngf17Shine 3.6s ease-in-out 2!important}"
+    + "animation:none!important;opacity:0!important}"
     + "@keyframes ngf17Shine{0%{left:-45%}55%{left:115%}100%{left:115%}}"
     + "#ngf17-chip{position:absolute!important;left:8px!important;top:8px!important;"
     + "pointer-events:none!important;color:#fff!important;font-weight:900!important;"
@@ -2543,6 +2602,7 @@
     + '<div id="ngf17-sparks"></div>';
   var ngf17Theme = ngf17ThemeFor(""), ngf17Key = "", ngf17WinWas = false;
   var ngf17SparkAt = 0, ngf17Media = null;
+  var ngf17SeenMedia = null, ngf17SeenSince = 0; // v18 stability
   function ngf17DialogFor(media) { // strict: fixed/dialog/modal ancestor matra
     if (!media || !media.isConnected || !ngfVisibleEl(media)) return null;
     var up = media.parentElement;
@@ -2567,8 +2627,9 @@
   function ngf17RemoveFrame() { // dialog banda/homepage = turuntai remove
     if (ngf17Frame && ngf17Frame.isConnected) ngf17Frame.remove(); // v15 early call safe
     ngf17Key = ""; ngf17Media = null; ngf17WinWas = false;
+    ngf17SeenMedia = null; ngf17SeenSince = 0; // v18 stability reset
   }
-  function ngf17Sparkle() { // win ma ekchoti, cooldown dedupe
+  function ngf17Sparkle() { return; // v18 particles REMOVED (lag)
     var now = Date.now();
     if (now - ngf17SparkAt < 8000 || ngf14ReducedMotion()) return;
     ngf17SparkAt = now;
@@ -2580,7 +2641,11 @@
         + sp.ch + "</span>"; }).join("");
     setTimeout(function () { box.innerHTML = ""; }, 2200);
   }
-  function ngfSyncV17() {
+  function ngfSyncV17() { // v18: error bhaye frame remove, game safe
+    try { ngfSyncV17Inner(); }
+    catch (e) { try { ngf17RemoveFrame(); } catch (e2) {} }
+  }
+  function ngfSyncV17Inner() {
     if (document.hidden) return;
     var media = ngf15Media && ngf15Media.isConnected ? ngf15Media
       : ngf15FindMedia();
@@ -2593,19 +2658,38 @@
       ngf17RemoveFrame(); return; }
     var theme = ngf17ThemeFor(ngfElText(dlg).slice(0, 600) + " " + document.title);
     ngf17Theme = theme;
-    var parent = media.parentNode, pr = parent.getBoundingClientRect();
-    try { if (getComputedStyle(parent).position === "static")
-      parent.style.position = "relative"; } catch (e) {}
+    // v18 stability: eutai media 600ms stable bhaye matra frame —
+    // game init/re-render ko bichma dialog DOM nachhune
+    if (ngf17SeenMedia !== media) {
+      if (ngf17Frame.isConnected) ngf17RemoveFrame();
+      ngf17SeenMedia = media; ngf17SeenSince = Date.now();
+      return;
+    }
+    if (!ngf18FrameReady(ngf17SeenSince, Date.now())) return;
+    // v18 host: game parent ko position kahile mutate nagarne
+    // (board ko absolute pieces re-anchor nahos). Frame positioned
+    // dialog ma, natra already-positioned parent ma; duwai static
+    // bhaye frame skip — game sadhai pahila, HD frame pachhi.
+    var parent = media.parentNode, host = null;
+    try {
+      if (ngf18HostOk(getComputedStyle(dlg).position)) host = dlg;
+      else if (parent && ngf18HostOk(getComputedStyle(parent).position))
+        host = parent;
+    } catch (e) {}
+    if (!host) { ngf17RemoveFrame(); return; }
+    var pr = host.getBoundingClientRect();
     var dupes = document.querySelectorAll("#ngf17-frame");
     for (var i = 0; i < dupes.length; i++)
       if (dupes[i] !== ngf17Frame) dupes[i].remove(); // dedupe
-    if (ngf17Frame.parentNode !== parent) parent.appendChild(ngf17Frame);
+    if (ngf17Frame.parentNode !== host) {
+      host.appendChild(ngf17Frame); ngf17Key = ""; // host change = reposition
+    }
     var key = [theme.id, Math.round(r.left), Math.round(r.top),
       Math.round(r.width), Math.round(r.height)].join(",");
     if (key !== ngf17Key) { // change-only DOM (blink nahos)
       ngf17Key = key; ngf17Media = media;
-      ngf17Frame.style.left = (r.left - pr.left + parent.scrollLeft) + "px";
-      ngf17Frame.style.top = (r.top - pr.top + parent.scrollTop) + "px";
+      ngf17Frame.style.left = (r.left - pr.left + host.scrollLeft) + "px";
+      ngf17Frame.style.top = (r.top - pr.top + host.scrollTop) + "px";
       ngf17Frame.style.width = r.width + "px";
       ngf17Frame.style.height = r.height + "px";
       ngf17Frame.style.border = "3px solid " + theme.accent;
@@ -2631,24 +2715,12 @@
     if (ngf17WinTransition(ngf17WinWas, win)) ngf17Sparkle();
     ngf17WinWas = win;
   }
-  // subtle 3D tilt: overlay matra, pointer passive, controls safe
-  document.addEventListener("pointermove", function (e) {
-    if (!ngf17Frame.isConnected || ngf14ReducedMotion()) return;
-    var r = ngf17Frame.getBoundingClientRect();
-    if (e.clientX < r.left || e.clientX > r.right
-        || e.clientY < r.top || e.clientY > r.bottom) return;
-    var t = ngf17Tilt((e.clientX - r.left) / Math.max(1, r.width),
-                      (e.clientY - r.top) / Math.max(1, r.height), false);
-    ngf17Frame.style.transform = "perspective(900px) rotateX(" + t.rx
-      + "deg) rotateY(" + t.ry + "deg)";
-    ngf17Frame.style.boxShadow = t.sx + "px " + t.sy + "px 44px "
-      + ngf17Theme.glow + ", inset 0 0 0 1px rgba(255,255,255,.35)";
-  }, { capture: true, passive: true });
+  // v18: tilt pointermove REMOVED (lag) — static frame matra
   document.addEventListener("click", function () { // dialog banda turuntai
     setTimeout(ngfSyncV17, 30); setTimeout(ngfSyncV17, 300); }, true);
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") setTimeout(ngfSyncV17, 30); }, true);
-  setInterval(ngfSyncV17, 700); // cheap check, change-only DOM
+  ngf18Every(ngfSyncV17, 2000); // v18 slow sync, static frame
   ngfSyncV17();
 
   function $(id) { return document.getElementById(id); }
@@ -2957,6 +3029,7 @@
     if (document.hidden || !inGame() || scanTimer) return;
     if (muts) { var rel = false;
       for (var i = 0; i < muts.length; i++) { var t = muts[i].target;
+        if (ngf18OwnMutation(muts[i])) continue; // v18: afnai frame churn hoina
         if (t === ngfDialogCard || ngfDialogCard.contains(t) || root.contains(t)) continue;
         rel = true; break; }
       if (!rel) return; }
@@ -2964,7 +3037,7 @@
     scanTimer = setTimeout(function () { scanTimer = null; ngfLastScanAt = Date.now(); scan(); }, wait);
   }
   try { // characterData chhaina: countdown/timer text change le scan trigger nagarne
-    new MutationObserver(scheduleScan).observe(document.documentElement, { childList: true, subtree: true });
+    ngf18Observe(scheduleScan);
   } catch (e) {}
   // Play count: game page ma pahilo click/key = 1 play (session ma 1 choti)
   function countPlay(e) {
@@ -3244,7 +3317,47 @@
     if (hit || /\b(fm radio|radio)\b/.test(txt.slice(0, 120))) { fmOpen = true; setTimeout(applyFm, 300); }
   }, true);
   applyFm();
-  setInterval(applyFm, 3000); // v9: state-change matra apply huncha // dhilo load / auto-open bhaye pani collapsed nai basos
+  ngf18Every(applyFm, 4000); // v9: state-change matra apply huncha // dhilo load / auto-open bhaye pani collapsed nai basos
+
+  /* ---------- 3k. v18: games LIST cards HD polish (visible) ----------
+     CSS + one-time class marking (dataset guard, cap 60): sharp
+     saturated card image, glow border, LIVE badge pop. Games list
+     text bhayeko page ma matra, dialog frame static ustai. */
+  var ngf18Style = document.createElement("style"); ngf18Style.id = "ngf18-style";
+  ngf18Style.textContent = ngf18CardCss();
+  (document.head || document.documentElement).appendChild(ngf18Style);
+  function ngf18PolishList() {
+    if (document.hidden) return;
+    var bodyTxt = document.body ? ngfElText(document.body).slice(0, 4000) : "";
+    if (!ngf17IsListText(bodyTxt) && !/games\s*&\s*fun/i.test(bodyTxt)) return;
+    var imgs = document.querySelectorAll("img"), marked = 0;
+    for (var i = 0; i < imgs.length && marked < 60; i++) {
+      var img = imgs[i];
+      if (img.dataset.ngf18 || img.closest("#ngf-root")) continue;
+      var r = img.getBoundingClientRect();
+      if (r.width < 60 || r.height < 40) continue;
+      img.dataset.ngf18 = "1"; img.classList.add("ngf18-img"); marked++;
+      var card = img.parentElement;
+      for (var u = 0; u < 3 && card && card !== document.body; u++) {
+        var cr = card.getBoundingClientRect();
+        if (cr.width >= r.width && cr.width < innerWidth * 0.95
+            && cr.height >= r.height && cr.height < innerHeight * 0.8) {
+          card.classList.add("ngf18-card"); break;
+        }
+        card = card.parentElement;
+      }
+    }
+    var els = document.querySelectorAll("span,div,b,strong");
+    for (var j = 0; j < els.length && j < 800; j++) {
+      var el = els[j];
+      if (el.children.length || el.dataset.ngf18live) continue;
+      if (ngf18IsLiveBadge(el.textContent)) {
+        el.dataset.ngf18live = "1"; el.classList.add("ngf18-live");
+      }
+    }
+  }
+  ngf18Every(ngf18PolishList, 2000);
+  ngf18PolishList();
 
   /* ---------- 9. Start ---------- */
   loadLocal(); render(); checkRoleEntry(null); startMigrationRescan();
