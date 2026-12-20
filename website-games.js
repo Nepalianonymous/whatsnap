@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v10 (ADDITIVE ONLY)
+   NeshanRai Website Games — Firebase overlay v11 (ADDITIVE ONLY)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v10";
+  var NGF_VERSION = "v11";
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
   var GAME_WORDS = ["game","ludo","quiz","snake","chess","carrom","cricket",
@@ -169,6 +169,22 @@
   function ngf8NeedsMove(cardParent, cardPrev, anchorParent, anchor) {
     return cardParent !== anchorParent || cardPrev !== anchor;
   }
+
+  // v11 racing HD pure helpers
+  function ngf11IsRacingText(t) { t = String(t || "").toLowerCase();
+    return /car\s*rac|racing|race\s*car|🏎/.test(t); }
+  function ngf11HdScale(dpr, cssW, backingW) { // cap 2, backing already HD bhaye 1
+    dpr = Math.min(2, Math.max(1, +dpr || 1));
+    if (!cssW || !backingW) return dpr;
+    return backingW >= cssW * dpr ? 1 : Math.min(dpr, Math.max(1, cssW * dpr / backingW)); }
+  function ngf11EngineFreq(speed01, accel) { var v = Math.min(1, Math.max(0, +speed01 || 0));
+    return Math.round(55 + v * 165 + (accel ? 35 : 0)); } // 55..255 Hz
+  function ngf11SoundForKey(k) { k = String(k || "").toLowerCase();
+    if (k === "arrowup" || k === "w") return "accel";
+    if (k === "arrowdown" || k === "s" || k === " ") return "brake";
+    if (k === "arrowleft" || k === "a" || k === "arrowright" || k === "d") return "steer";
+    return ""; }
+  function ngf11IsCrashText(t) { return /crash|game\s*over|you\s*(lost|died)|wreck/i.test(String(t || "")); }
   /*NGF5-PURE-END*/
 
   var me = { points: 0, coins: 0, wins: 0, losses: 0, plays: 0, xp: 0, level: 1, bestScore: 0, lastDaily: "", badges: [],
@@ -232,12 +248,12 @@
 
   var root = document.createElement("section"); root.id = "ngf-root"; root.setAttribute("aria-label","Neshan Games Points ra FM");
   root.innerHTML =
-    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v10 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
+    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v11 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
     + '<button id="ngf-fm-btn" type="button">📻 FM</button></div>'
     + '<div id="ngf-record-card" role="status">🏆 0 wins · 🎮 0 plays · 🪙 0 · ⭐ 0 pts · 🔥 0<span class="ngf-rc-recent"></span></div>' 
     + '<div id="ngf-entry" role="status"></div>'
     + '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v10</span></h3>'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v11</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
     + (ON_GAME ? '' : '<div style="font-size:12px;color:#fbbf24;margin-top:4px">🎮 Game kholnus — record dialog bhitra dekhinchha</div>')
     + '<div class="ngf-grid">'
@@ -543,6 +559,203 @@
     if (!ngfDialogOpen) setTimeout(syncDialogPlacement, 400); // khuleko bela tap ma scan hoina
   }, true);
   syncDialogPlacement();
+
+  /* ---------- 3e. v11: Car Racing HD graphics + HD sound ----------
+     Additive matra: racing dialog ko canvas ma CSS HD polish +
+     pointer-events:none shine/vignette overlay + WebAudio engine.
+     Canvas backing-store size / game logic / old system NO TOUCH
+     (backing resize le game ko coordinate bigarchha — tyasaile
+     CSS scaling + smoothing + overlay matra, satya limit README ma).
+     No pop-up: mute button canvas muni inline. Anti-blink: 1s cheap
+     check, rect/text change bhaye matra DOM, 3s hysteresis, dedupe. */
+  var ngfRaceCanvas = null, ngfRaceMissSince = 0, ngfRaceRectKey = "";
+  var ngfRaceOverlay = document.createElement("div");
+  ngfRaceOverlay.id = "ngf-race-hd"; ngfRaceOverlay.className = "ngf-race-hd";
+  ngfRaceOverlay.setAttribute("aria-hidden", "true");
+  var ngfRaceBar = document.createElement("div");
+  ngfRaceBar.id = "ngf-race-bar"; ngfRaceBar.className = "ngf-race-bar";
+  var ngfRaceMuteBtn = document.createElement("button");
+  ngfRaceMuteBtn.type = "button"; ngfRaceMuteBtn.id = "ngf-race-mute";
+  ngfRaceBar.appendChild(ngfRaceMuteBtn);
+  var ngfRaceMuted = false;
+  try { ngfRaceMuted = localStorage.getItem("ngf_race_muted") === "1"; } catch (e) {}
+  function ngfRaceMuteLabel() {
+    var t = ngfRaceMuted ? "🔇 HD Sound Off" : "🔊 HD Sound On";
+    if (ngfRaceMuteBtn.textContent !== t) ngfRaceMuteBtn.textContent = t;
+  }
+  ngfRaceMuteLabel();
+  var ngfRaceStyle = document.createElement("style"); ngfRaceStyle.id = "ngf-race-style";
+  ngfRaceStyle.textContent =
+    ".ngf-race-canvas{max-width:100%!important;height:auto!important;image-rendering:auto!important;"
+    + "filter:saturate(1.25) contrast(1.12) brightness(1.04) drop-shadow(0 6px 18px rgba(245,158,11,.35))!important;"
+    + "border-radius:12px!important;transform:translateZ(0);will-change:transform}"
+    + ".ngf-race-hd{position:absolute;pointer-events:none!important;z-index:5;border-radius:12px;"
+    + "background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 32%,rgba(0,0,0,0) 68%,rgba(0,0,0,.22)),"
+    + "radial-gradient(ellipse at center,rgba(0,0,0,0) 62%,rgba(0,0,0,.28) 100%);"
+    + "box-shadow:inset 0 0 0 1px rgba(255,213,79,.35),inset 0 -18px 28px rgba(0,0,0,.25)}"
+    + ".ngf-race-bar{display:block!important;text-align:center!important;margin:6px auto!important;max-width:96%!important}"
+    + ".ngf-race-bar button{background:#111827!important;color:#fde68a!important;border:1px solid #f59e0b!important;"
+    + "border-radius:999px!important;padding:6px 14px!important;font-weight:800!important;font-size:13px!important;"
+    + "min-height:36px!important;cursor:pointer!important}";
+  (document.head || document.documentElement).appendChild(ngfRaceStyle);
+
+  /* WebAudio HD engine: saw+square detune + wind noise, gesture pachhi matra */
+  var ngfAC = null, ngfEng = null, ngfRaceSpeed = 0, ngfRaceAccel = false, ngfCrashAt = 0;
+  function ngfRaceAudio() {
+    if (ngfRaceMuted) return null;
+    try {
+      if (!ngfAC) ngfAC = new (window.AudioContext || window.webkitAudioContext)();
+      if (ngfAC.state === "suspended") ngfAC.resume();
+      if (!ngfEng) {
+        var g = ngfAC.createGain(); g.gain.value = 0;
+        var f = ngfAC.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 900;
+        var o1 = ngfAC.createOscillator(); o1.type = "sawtooth";
+        var o2 = ngfAC.createOscillator(); o2.type = "square"; o2.detune.value = 1205;
+        o1.connect(f); o2.connect(f); f.connect(g); g.connect(ngfAC.destination);
+        o1.start(); o2.start();
+        ngfEng = { g: g, f: f, o1: o1, o2: o2 };
+      }
+      return ngfAC;
+    } catch (e) { return null; }
+  }
+  function ngfRaceEngineUpdate() {
+    if (!ngfEng || !ngfAC) return;
+    var t = ngfAC.currentTime, fr = ngf11EngineFreq(ngfRaceSpeed, ngfRaceAccel);
+    ngfEng.o1.frequency.setTargetAtTime(fr, t, 0.08);
+    ngfEng.o2.frequency.setTargetAtTime(fr / 2, t, 0.08);
+    ngfEng.f.frequency.setTargetAtTime(500 + ngfRaceSpeed * 2200, t, 0.1);
+    ngfEng.g.gain.setTargetAtTime(ngfRaceMuted || !ngfRaceCanvas ? 0 : 0.045 + ngfRaceSpeed * 0.05, t, 0.12);
+  }
+  function ngfRaceNoise(dur, freq, vol, type) { // brake screech / crash thud
+    var ac = ngfRaceAudio(); if (!ac) return;
+    try {
+      var len = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, len, ac.sampleRate);
+      var d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      var src = ac.createBufferSource(); src.buffer = buf;
+      var f = ac.createBiquadFilter(); f.type = type || "bandpass"; f.frequency.value = freq;
+      var g = ac.createGain(); g.gain.setValueAtTime(vol, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+      src.connect(f); f.connect(g); g.connect(ac.destination); src.start();
+    } catch (e) {}
+  }
+  function ngfRaceCrash() {
+    if (Date.now() - ngfCrashAt < 2000) return; ngfCrashAt = Date.now();
+    ngfRaceSpeed = 0; ngfRaceAccel = false;
+    ngfRaceNoise(0.45, 140, 0.5, "lowpass"); ngfRaceEngineUpdate();
+  }
+  ngfRaceMuteBtn.onclick = function () {
+    ngfRaceMuted = !ngfRaceMuted;
+    try { localStorage.setItem("ngf_race_muted", ngfRaceMuted ? "1" : "0"); } catch (e) {}
+    ngfRaceMuteLabel();
+    if (ngfRaceMuted) ngfRaceEngineUpdate(); else { ngfRaceAudio(); ngfRaceEngineUpdate(); }
+  };
+  function ngfRaceInput(kind, down) {
+    if (!ngfRaceCanvas) return;
+    if (down) ngfRaceAudio();
+    if (kind === "accel") { ngfRaceAccel = down; if (down) ngfRaceSpeed = Math.min(1, ngfRaceSpeed + 0.25); }
+    else if (kind === "brake") { if (down && ngfRaceSpeed > 0.25) ngfRaceNoise(0.35, 2400, 0.12);
+      ngfRaceSpeed = Math.max(0, ngfRaceSpeed - 0.4); ngfRaceAccel = false; }
+    else if (kind === "steer" && down) ngfRaceNoise(0.18, 1600, 0.06);
+    ngfRaceEngineUpdate();
+  }
+  document.addEventListener("keydown", function (e) {
+    var k = ngf11SoundForKey(e.key); if (k && !e.repeat) ngfRaceInput(k, true);
+  }, true);
+  document.addEventListener("keyup", function (e) {
+    var k = ngf11SoundForKey(e.key); if (k) ngfRaceInput(k, false);
+  }, true);
+  document.addEventListener("pointerdown", function (e) {
+    if (!ngfRaceCanvas) return;
+    var t = e.target, txt = ((t && t.textContent) || "").trim().toLowerCase().slice(0, 40);
+    if (/gas|accel|▲|⬆/.test(txt)) ngfRaceInput("accel", true);
+    else if (/brake|▼|⬇/.test(txt)) ngfRaceInput("brake", true);
+    else if (/◀|▶|⬅|➡|left|right/.test(txt)) ngfRaceInput("steer", true);
+    else if (t === ngfRaceCanvas) ngfRaceInput("accel", true);
+  }, true);
+  document.addEventListener("pointerup", function () {
+    if (ngfRaceAccel) ngfRaceInput("accel", false);
+  }, true);
+  setInterval(function () { // speed decay + engine follow, DOM nachhune
+    if (!ngfRaceCanvas || document.hidden) return;
+    ngfRaceSpeed = ngfRaceAccel ? Math.min(1, ngfRaceSpeed + 0.04)
+                                 : Math.max(0, ngfRaceSpeed - 0.03);
+    ngfRaceEngineUpdate();
+  }, 250);
+
+  function ngfFindRaceCanvas() {
+    var cvs = document.querySelectorAll("canvas"), best = null, bestArea = 0;
+    for (var i = 0; i < cvs.length; i++) {
+      var c = cvs[i];
+      if (!ngfVisibleEl(c)) continue;
+      var r = c.getBoundingClientRect();
+      if (r.width < 160 || r.height < 120) continue;
+      // racing context: najik ancestor heading/text wa page title
+      var ctx = "", up = c;
+      for (var u = 0; u < 8 && up && up !== document.body; u++) {
+        var hd = up.querySelector ? up.querySelector("h1,h2,h3") : null;
+        if (hd) { ctx = ngfElText(hd); break; }
+        up = up.parentElement;
+      }
+      if (!ngf11IsRacingText(ctx) && !ngf11IsRacingText(document.title)) continue;
+      if (r.width * r.height > bestArea) { bestArea = r.width * r.height; best = c; }
+    }
+    return best;
+  }
+  function ngfSyncRaceHd() {
+    if (document.hidden) return;
+    // cheap no-op: canvas ustai + rect ustai bhaye kei nagarne
+    if (ngfRaceCanvas && ngfRaceCanvas.isConnected && ngfVisibleEl(ngfRaceCanvas)
+        && ngfRaceOverlay.isConnected && ngfRaceBar.isConnected) {
+      var r0 = ngfRaceCanvas.getBoundingClientRect();
+      var k0 = [Math.round(r0.left), Math.round(r0.top), Math.round(r0.width), Math.round(r0.height)].join(",");
+      if (k0 === ngfRaceRectKey) return;
+    }
+    var c = ngfFindRaceCanvas();
+    if (!c || !c.parentNode) { // hysteresis 3s (re-render ma blink nahos)
+      if (ngfRaceCanvas && ngfRaceOverlay.isConnected) {
+        if (!ngfRaceMissSince) ngfRaceMissSince = Date.now();
+        if (Date.now() - ngfRaceMissSince < 3000) return;
+      }
+      ngfRaceMissSince = 0; ngfRaceCanvas = null; ngfRaceRectKey = "";
+      if (ngfRaceOverlay.isConnected) ngfRaceOverlay.remove();
+      if (ngfRaceBar.isConnected) ngfRaceBar.remove();
+      ngfRaceSpeed = 0; ngfRaceAccel = false; ngfRaceEngineUpdate();
+      return;
+    }
+    ngfRaceMissSince = 0; ngfRaceCanvas = c;
+    var dupes = document.querySelectorAll(".ngf-race-hd,#ngf-race-hd,.ngf-race-bar,#ngf-race-bar");
+    for (var i = 0; i < dupes.length; i++)
+      if (dupes[i] !== ngfRaceOverlay && dupes[i] !== ngfRaceBar) dupes[i].remove();
+    if (!c.classList.contains("ngf-race-canvas")) c.classList.add("ngf-race-canvas");
+    try { var g2 = c.getContext && c.getContext("2d");
+      if (g2) { g2.imageSmoothingEnabled = true; g2.imageSmoothingQuality = "high"; } } catch (e) {}
+    // overlay canvas mathi exact rect (parent relative chahiye matra set)
+    var parent = c.parentNode, r = c.getBoundingClientRect(), pr = parent.getBoundingClientRect();
+    try { if (getComputedStyle(parent).position === "static") parent.style.position = "relative"; } catch (e) {}
+    if (ngfRaceOverlay.parentNode !== parent) parent.appendChild(ngfRaceOverlay);
+    var key = [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)].join(",");
+    if (key !== ngfRaceRectKey) {
+      ngfRaceRectKey = key;
+      ngfRaceOverlay.style.left = (r.left - pr.left + parent.scrollLeft) + "px";
+      ngfRaceOverlay.style.top = (r.top - pr.top + parent.scrollTop) + "px";
+      ngfRaceOverlay.style.width = r.width + "px";
+      ngfRaceOverlay.style.height = r.height + "px";
+    }
+    if (ngfRaceBar.parentNode !== parent || ngfRaceBar.previousElementSibling !== c)
+      parent.insertBefore(ngfRaceBar, c.nextSibling); // inline, pop-up hoina
+    ngfRaceMuteLabel();
+    // crash/game-over text (throttled scan yahi 1s check ma, dedupe 2s)
+    var up2 = c, txt2 = "";
+    for (var u2 = 0; u2 < 6 && up2 && up2 !== document.body; u2++) {
+      txt2 = ngfElText(up2); if (txt2.length > 40 && txt2.length < 4000) break;
+      up2 = up2.parentElement;
+    }
+    if (ngf11IsCrashText(txt2)) ngfRaceCrash();
+  }
+  setInterval(ngfSyncRaceHd, 1000);
+  ngfSyncRaceHd();
+
 
   function $(id) { return document.getElementById(id); }
   var toastTimer = null;
