@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v29 (v28 + Ludo stuck fix)
+   NeshanRai Website Games — Firebase overlay v30 (REVERT to v18 original)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v29";
+  var NGF_VERSION = "v30";
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
   var GAME_WORDS = ["game","ludo","quiz","snake","chess","carrom","cricket",
@@ -805,12 +805,12 @@
 
   var root = document.createElement("section"); root.id = "ngf-root"; root.setAttribute("aria-label","Neshan Games Points ra FM");
   root.innerHTML =
-    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v26 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
+    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v30 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
     + '<button id="ngf-fm-btn" type="button">📻 FM</button></div>'
     + '<div id="ngf-record-card" role="status">🏆 0 wins · 🎮 0 plays · 🪙 0 · ⭐ 0 pts · 🔥 0<span class="ngf-rc-recent"></span></div>' 
     + '<div id="ngf-entry" role="status"></div>'
     + '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v26</span></h3>'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v30</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
     + (ON_GAME ? '' : '<div style="font-size:12px;color:#fbbf24;margin-top:4px">🎮 Game kholnus — record dialog bhitra dekhinchha</div>')
     + '<div class="ngf-grid">'
@@ -3413,79 +3413,4 @@
     cloudOk = false; loadLocal(); render(); maybeMigrate();
     $("ngf-lb").textContent = "Firebase load bhayena (VPN/ad-block?) — points device ma save chha.";
   });
-
-  /* ---------- v28: DjNeshan World Car HD REALISTIC NEW game card (games list only) ---------- */
-  function ngf27Card(){
-    try{
-      var existing=document.getElementById("ngf27-djwc");
-      var anchor=null,els=document.querySelectorAll("input,div,section");
-      for(var i=0;i<els.length;i++){var e=els[i];
-        var ph=(e.getAttribute&&e.getAttribute("placeholder"))||"";
-        if(/search.*games/i.test(ph)&&e.offsetParent!==null){anchor=e;break;}}
-      if(!anchor){ if(existing)existing.remove(); return; }
-      if(existing)return;
-      var host=anchor.parentElement; if(!host)return;
-      var a=document.createElement("a");a.id="ngf27-djwc";
-      a.href="https://nepalianonymous.github.io/whatsnap/djneshan-world-car.html";
-      a.target="_blank";a.rel="noopener";
-      a.style.cssText="display:block;margin:12px 0;padding:18px;border-radius:18px;text-decoration:none;color:#fff;background:linear-gradient(120deg,#d90429,#7b1e5a 55%,#0d1b2a);box-shadow:0 8px 28px rgba(217,4,41,.45);font-family:system-ui,Arial";
-      a.innerHTML='<div style="font-size:12px;font-weight:900;color:#ffb300">NEW · MULTIPLAYER · VOICE CHAT</div>'+
-        '<div style="font-size:26px;font-weight:900;font-style:italic">🏎️ DjNeshan World Car</div>'+
-        '<div style="opacity:.92">HD REALISTIC sunset city + airport racing · garage customization · room code ma sathi sanga race + voice 🎙️</div>'+
-        '<div style="margin-top:8px;font-weight:800;color:#ffb300">▶ Play World Car</div>';
-      host.insertBefore(a,anchor.nextSibling);
-    }catch(e){}
-  }
-  ngf18Every(ngf27Card,2000); ngf27Card();
-  /* ---------- v29: Ludo stuck/stock fix ----------
-     Root cause: games hub (g9.js) loads g9-ludo.js on tap with NO
-     timeout; slow/hung tab.bot script = "Loading VDJ Ludo..." spinner
-     forever, re-tap only queues behind the hung load.
-     Fix additive: preload g9-ludo.js when games list visible (hub
-     then starts instantly from window.vx9G.ludo), retry cache-bust
-     on error/timeout, watchdog retry button if spinner >10s.
-     No frame/overlay, records/Bonus/World Car untouched. */
-  var ngf29LudoState=0, ngf29LudoTries=0, ngf29SpinSince=0;
-  function ngf29LudoReady(){ try{return !!(window.vx9G&&window.vx9G.ludo);}catch(e){return false;} }
-  function ngf29LoadLudo(){
-    if(ngf29LudoReady()||ngf29LudoState===1||ngf29LudoTries>=3) return;
-    ngf29LudoState=1; ngf29LudoTries++;
-    var sc=document.createElement("script"); sc.async=true;
-    sc.src="https://vdjneshan-media.sites.tab.bot/m/g9-ludo.js?v="+(window.__vx9V||"29.0")
-      +(ngf29LudoTries>1?"&r="+Date.now():"");
-    var done=false;
-    var to=setTimeout(function(){ if(done)return; done=true; ngf29LudoState=0;
-      try{sc.remove();}catch(e){} ngf29LoadLudo(); },8000);
-    sc.onload=function(){ if(done)return; done=true; clearTimeout(to);
-      ngf29LudoState=ngf29LudoReady()?2:0; if(!ngf29LudoReady()) ngf29LoadLudo(); };
-    sc.onerror=function(){ if(done)return; done=true; clearTimeout(to);
-      ngf29LudoState=0; setTimeout(ngf29LoadLudo,1500); };
-    (document.body||document.documentElement).appendChild(sc);
-  }
-  function ngf29Sync(){
-    try{
-      var txt=(document.body&&document.body.innerText||"").slice(0,20000);
-      var listVisible=/search\s*\d*\s*games|VDJ Ludo/i.test(txt);
-      if(listVisible) ngf29LoadLudo();
-      var spinning=/loading\s+vdj\s+ludo/i.test(txt);
-      if(!spinning){ ngf29SpinSince=0;
-        var old=document.getElementById("ngf29-ludo-retry"); if(old)old.remove(); return; }
-      ngf29LoadLudo();
-      if(!ngf29SpinSince) ngf29SpinSince=Date.now();
-      if(Date.now()-ngf29SpinSince>10000&&!document.getElementById("ngf29-ludo-retry")){
-        var b=document.createElement("button"); b.id="ngf29-ludo-retry"; b.type="button";
-        b.textContent="🎲 Ludo feri load garnus (Retry)";
-        b.style.cssText="display:block;margin:14px auto;padding:12px 22px;border:0;border-radius:999px;background:#f59e0b;color:#111827;font-weight:900;font-size:15px;cursor:pointer;position:relative;z-index:99999";
-        b.onclick=function(){ ngf29LudoTries=0; ngf29LudoState=0; ngf29LoadLudo();
-          setTimeout(function(){ if(!ngf29LudoReady())
-            location.href=location.pathname+"?vxgame=ludo&cb="+Date.now()+"#games"; },3500); };
-        var host=null,els=document.querySelectorAll("div,section");
-        for(var i=0;i<els.length;i++){ if(/loading\s+vdj\s+ludo/i.test(els[i].textContent||"")
-          &&els[i].offsetParent!==null&&(els[i].textContent||"").length<300){host=els[i];break;} }
-        (host||document.body).appendChild(b);
-      }
-    }catch(e){}
-  }
-  ngf18Every(ngf29Sync,2000); ngf29Sync();
-
 })();
