@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v33 (v32 + all-games black/blank fix)
+   NeshanRai Website Games — Firebase overlay v34 (v33 + blank body deep fix)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v33";
+  var NGF_VERSION = "v34";
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
   var GAME_WORDS = ["game","ludo","quiz","snake","chess","carrom","cricket",
@@ -805,12 +805,12 @@
 
   var root = document.createElement("section"); root.id = "ngf-root"; root.setAttribute("aria-label","Neshan Games Points ra FM");
   root.innerHTML =
-    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v33 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
+    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v34 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
     + '<button id="ngf-fm-btn" type="button">📻 FM</button></div>'
     + '<div id="ngf-record-card" role="status">🏆 0 wins · 🎮 0 plays · 🪙 0 · ⭐ 0 pts · 🔥 0<span class="ngf-rc-recent"></span></div>' 
     + '<div id="ngf-entry" role="status"></div>'
     + '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v33</span></h3>'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v34</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
     + (ON_GAME ? '' : '<div style="font-size:12px;color:#fbbf24;margin-top:4px">🎮 Game kholnus — record dialog bhitra dekhinchha</div>')
     + '<div class="ngf-grid">'
@@ -3439,6 +3439,9 @@
   }
   function ngf33ContentH(gv) {
     var host = gv.querySelector(".v9sh");
+    var gvH = 0;
+    try { gvH = gv.getBoundingClientRect().height || 0; } catch (e) {}
+    if (gvH >= 80 && host) return gvH; // body dekhirahechha
     if (host && host.shadowRoot) {
       var kids = host.shadowRoot.children, h = 0;
       for (var i = 0; i < kids.length; i++) {
@@ -3474,14 +3477,20 @@
       if (ngf33BlankId !== id || !ngf33BlankSince) {
         ngf33BlankId = id; ngf33BlankSince = Date.now(); return;
       }
-      if (Date.now() - ngf33BlankSince < 6000) return;
-      var key = "ngf33auto_" + (id || "game");
+      if (Date.now() - ngf33BlankSince < 4000) return;
+      var key = "ngf34auto_" + (id || "game");
       var tried = false;
       try { tried = sessionStorage.getItem(key) === "1"; } catch (e) {}
-      if (id && !tried) { // ekchoti matra auto reload, loop hoina
+      if (id && !tried) { // pahila in-place re-open (reload hoina)
         try { sessionStorage.setItem(key, "1"); } catch (e) {}
-        location.href = location.pathname + "?vxgame=" + id
-          + "&cb=" + Date.now() + "#games";
+        ngf33BlankSince = Date.now(); // feri check 4s pachhi
+        var reopen = function () {
+          try {
+            if (window.vx9Hub && window.vx9Hub.play) window.vx9Hub.play(id);
+          } catch (e) {}
+        };
+        if (ngf31Ready(id)) reopen();
+        else ngf31Load(id, true, reopen); // script block bhaye cache-bust
         return;
       }
       if (!document.getElementById("ngf33-retry")) {
@@ -3500,10 +3509,14 @@
   }
   try {
     var ngf33Style = document.createElement("style");
-    ngf33Style.id = "ngf33-style";
+    ngf33Style.id = "ngf34-style";
     ngf33Style.textContent =
-      "#vx8G.in-game .gv{min-height:62vh!important}"
-      + "#vx8G .v9sh{display:block!important;width:100%!important;min-height:62vh!important}"
+      "#vx8G.in-game .gv{width:100%!important;max-width:560px!important;"
+      + "margin:0 auto!important;min-height:0!important;height:auto!important;"
+      + "transform:none!important;opacity:1!important;visibility:visible!important}"
+      + "#vx8G .v9sh{display:block!important;width:100%!important;max-width:100%!important;"
+      + "min-height:0!important;height:auto!important;transform:none!important;"
+      + "opacity:1!important;visibility:visible!important}"
       + "#vx8G.in-game .gm{overflow-y:auto!important;-webkit-overflow-scrolling:touch!important}";
     (document.head || document.documentElement).appendChild(ngf33Style);
   } catch (e) {}
