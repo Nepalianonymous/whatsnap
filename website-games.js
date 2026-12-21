@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v28 (v18 original + World Car HD)
+   NeshanRai Website Games — Firebase overlay v29 (v28 + Ludo stuck fix)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v28";
+  var NGF_VERSION = "v29";
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
   var GAME_WORDS = ["game","ludo","quiz","snake","chess","carrom","cricket",
@@ -3437,4 +3437,55 @@
     }catch(e){}
   }
   ngf18Every(ngf27Card,2000); ngf27Card();
+  /* ---------- v29: Ludo stuck/stock fix ----------
+     Root cause: games hub (g9.js) loads g9-ludo.js on tap with NO
+     timeout; slow/hung tab.bot script = "Loading VDJ Ludo..." spinner
+     forever, re-tap only queues behind the hung load.
+     Fix additive: preload g9-ludo.js when games list visible (hub
+     then starts instantly from window.vx9G.ludo), retry cache-bust
+     on error/timeout, watchdog retry button if spinner >10s.
+     No frame/overlay, records/Bonus/World Car untouched. */
+  var ngf29LudoState=0, ngf29LudoTries=0, ngf29SpinSince=0;
+  function ngf29LudoReady(){ try{return !!(window.vx9G&&window.vx9G.ludo);}catch(e){return false;} }
+  function ngf29LoadLudo(){
+    if(ngf29LudoReady()||ngf29LudoState===1||ngf29LudoTries>=3) return;
+    ngf29LudoState=1; ngf29LudoTries++;
+    var sc=document.createElement("script"); sc.async=true;
+    sc.src="https://vdjneshan-media.sites.tab.bot/m/g9-ludo.js?v="+(window.__vx9V||"29.0")
+      +(ngf29LudoTries>1?"&r="+Date.now():"");
+    var done=false;
+    var to=setTimeout(function(){ if(done)return; done=true; ngf29LudoState=0;
+      try{sc.remove();}catch(e){} ngf29LoadLudo(); },8000);
+    sc.onload=function(){ if(done)return; done=true; clearTimeout(to);
+      ngf29LudoState=ngf29LudoReady()?2:0; if(!ngf29LudoReady()) ngf29LoadLudo(); };
+    sc.onerror=function(){ if(done)return; done=true; clearTimeout(to);
+      ngf29LudoState=0; setTimeout(ngf29LoadLudo,1500); };
+    (document.body||document.documentElement).appendChild(sc);
+  }
+  function ngf29Sync(){
+    try{
+      var txt=(document.body&&document.body.innerText||"").slice(0,20000);
+      var listVisible=/search\s*\d*\s*games|VDJ Ludo/i.test(txt);
+      if(listVisible) ngf29LoadLudo();
+      var spinning=/loading\s+vdj\s+ludo/i.test(txt);
+      if(!spinning){ ngf29SpinSince=0;
+        var old=document.getElementById("ngf29-ludo-retry"); if(old)old.remove(); return; }
+      ngf29LoadLudo();
+      if(!ngf29SpinSince) ngf29SpinSince=Date.now();
+      if(Date.now()-ngf29SpinSince>10000&&!document.getElementById("ngf29-ludo-retry")){
+        var b=document.createElement("button"); b.id="ngf29-ludo-retry"; b.type="button";
+        b.textContent="🎲 Ludo feri load garnus (Retry)";
+        b.style.cssText="display:block;margin:14px auto;padding:12px 22px;border:0;border-radius:999px;background:#f59e0b;color:#111827;font-weight:900;font-size:15px;cursor:pointer;position:relative;z-index:99999";
+        b.onclick=function(){ ngf29LudoTries=0; ngf29LudoState=0; ngf29LoadLudo();
+          setTimeout(function(){ if(!ngf29LudoReady())
+            location.href=location.pathname+"?vxgame=ludo&cb="+Date.now()+"#games"; },3500); };
+        var host=null,els=document.querySelectorAll("div,section");
+        for(var i=0;i<els.length;i++){ if(/loading\s+vdj\s+ludo/i.test(els[i].textContent||"")
+          &&els[i].offsetParent!==null&&(els[i].textContent||"").length<300){host=els[i];break;} }
+        (host||document.body).appendChild(b);
+      }
+    }catch(e){}
+  }
+  ngf18Every(ngf29Sync,2000); ngf29Sync();
+
 })();
