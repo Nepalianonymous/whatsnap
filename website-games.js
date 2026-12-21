@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v30 (REVERT to v18 original)
+   NeshanRai Website Games — Firebase overlay v31 (v30 original + invisible loading fix)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v30";
+  var NGF_VERSION = "v31";
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
   var GAME_WORDS = ["game","ludo","quiz","snake","chess","carrom","cricket",
@@ -805,12 +805,12 @@
 
   var root = document.createElement("section"); root.id = "ngf-root"; root.setAttribute("aria-label","Neshan Games Points ra FM");
   root.innerHTML =
-    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v30 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
+    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v31 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
     + '<button id="ngf-fm-btn" type="button">📻 FM</button></div>'
     + '<div id="ngf-record-card" role="status">🏆 0 wins · 🎮 0 plays · 🪙 0 · ⭐ 0 pts · 🔥 0<span class="ngf-rc-recent"></span></div>' 
     + '<div id="ngf-entry" role="status"></div>'
     + '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v30</span></h3>'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v31</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
     + (ON_GAME ? '' : '<div style="font-size:12px;color:#fbbf24;margin-top:4px">🎮 Game kholnus — record dialog bhitra dekhinchha</div>')
     + '<div class="ngf-grid">'
@@ -3358,6 +3358,112 @@
   }
   ngf18Every(ngf18PolishList, 2000);
   ngf18PolishList();
+
+  /* ---------- v31: invisible game-loading fix ----------
+     All 37 games tested OK; stuck = hub loads g9-<id>.js on tap with
+     no timeout from slow tab.bot. Preload invisibly so tap = instant.
+     No card/overlay/frame, original look untouched. */
+  var ngf31Games = ["ludo","pool","race","candy","runner","chess","hill",
+    "slither","fruit","jump","duet","duo","drive","burger","pet","words",
+    "blocks","stack","sudoku","daily","connect","solitaire","mines","flags"];
+  var ngf31Names = {"VDJ Ludo":"ludo","8 Ball Pro":"pool","Turbo Racer 3D":"race",
+    "Candy Pop":"candy","Rail Runner":"runner","Hill Rider":"hill",
+    "Worm Arena":"slither","Fruit Slash":"fruit","Lucky Jack":"jump",
+    "Blaze & Brook":"duet","2 Player Duel":"duo","City Driver":"drive",
+    "Burger Rush":"burger","Pumpu Pet":"pet","Word Trek":"words",
+    "Block Burst":"blocks","Tower Stack":"stack","Chess vs AI":"chess",
+    "Sudoku":"sudoku","Vdjneshan Daily":"daily","Daily Connect":"connect",
+    "Solitaire":"solitaire","Minesweeper":"mines","Flag Quiz":"flags"};
+  var ngf31State = {}, ngf31Queue = ngf31Games.slice(), ngf31Busy = false;
+  var ngf31SpinId = "", ngf31SpinSince = 0, ngf31Retried = {};
+  function ngf31Ready(id){ try{return !!(window.vx9G&&window.vx9G[id]);}catch(e){return false;} }
+  function ngf31Load(id, bust, done){
+    if (ngf31Ready(id) || ngf31State[id] === 1) { if (done) done(); return; }
+    ngf31State[id] = 1;
+    var sc = document.createElement("script"); sc.async = true;
+    sc.src = "https://vdjneshan-media.sites.tab.bot/m/g9-" + id + ".js?v="
+      + (window.__vx9V || "29.0") + (bust ? "&r=" + Date.now() : "");
+    var fin = false;
+    var to = setTimeout(function(){ if (fin) return; fin = true;
+      ngf31State[id] = 0; try{sc.remove();}catch(e){}
+      if (!bust) ngf31Load(id, true, done); else if (done) done(); }, 8000);
+    sc.onload = function(){ if (fin) return; fin = true; clearTimeout(to);
+      ngf31State[id] = ngf31Ready(id) ? 2 : 0;
+      if (!ngf31Ready(id) && !bust) ngf31Load(id, true, done);
+      else if (done) done(); };
+    sc.onerror = function(){ if (fin) return; fin = true; clearTimeout(to);
+      ngf31State[id] = 0; try{sc.remove();}catch(e){}
+      if (!bust) setTimeout(function(){ ngf31Load(id, true, done); }, 1200);
+      else if (done) done(); };
+    (document.body || document.documentElement).appendChild(sc);
+  }
+  function ngf31SlowNet(){
+    try{ var c = navigator.connection || {};
+      return !!(c.saveData || /(^|-)2g$/.test(c.effectiveType || "")); }
+    catch(e){ return false; }
+  }
+  function ngf31Pump(){
+    if (ngf31Busy || document.hidden) return;
+    var hub = document.getElementById("vx8G");
+    if (!hub || !hub.classList.contains("on")) return;
+    if (hub.classList.contains("in-game")) return; // kheldai garda band
+    var limit = ngf31SlowNet() ? 3 : ngf31Games.length;
+    while (ngf31Queue.length && ngf31Games.indexOf(ngf31Queue[0]) >= limit)
+      ngf31Queue.shift();
+    var id = ngf31Queue.shift();
+    if (!id) return;
+    if (ngf31Ready(id)) { ngf31Pump(); return; }
+    ngf31Busy = true;
+    ngf31Load(id, false, function(){ ngf31Busy = false;
+      setTimeout(ngf31Pump, 350); });
+  }
+  function ngf31Sync(){
+    try{
+      var hub = document.getElementById("vx8G");
+      var listVisible = !!(hub && hub.classList.contains("on")
+        && document.querySelector(".v29q,[data-g]"));
+      if (listVisible) ngf31Pump();
+      var loadEl = document.querySelector("#vx8G .v9load");
+      var m = loadEl && /Loading\s+(.+?)…/.exec(loadEl.textContent || "");
+      if (!m) { ngf31SpinId = ""; ngf31SpinSince = 0;
+        var old = document.getElementById("ngf31-retry");
+        if (old) old.remove(); return; }
+      var id = ngf31Names[m[1].trim()] || "";
+      if (!id) return;
+      if (ngf31SpinId !== id) { ngf31SpinId = id; ngf31SpinSince = Date.now(); }
+      var waited = Date.now() - ngf31SpinSince;
+      if (waited > 9000 && !ngf31Ready(id) && !ngf31Retried[id]) {
+        ngf31Retried[id] = 1; ngf31Load(id, true);
+      }
+      if (waited > 14000 && !document.getElementById("ngf31-retry")) {
+        var b = document.createElement("button");
+        b.id = "ngf31-retry"; b.type = "button";
+        b.textContent = "↻ Feri load garnus (Retry)";
+        b.style.cssText = "display:block;margin:14px auto;padding:12px 22px;border:0;border-radius:999px;background:#f59e0b;color:#111827;font-weight:900;font-size:15px;cursor:pointer";
+        b.onclick = function(){
+          location.href = location.pathname + "?vxgame=" + id
+            + "&cb=" + Date.now() + "#game-" + id; };
+        loadEl.appendChild(b);
+      }
+    }catch(e){}
+  }
+  try{
+    var ngf31Pc = document.createElement("link");
+    ngf31Pc.rel = "preconnect";
+    ngf31Pc.href = "https://vdjneshan-media.sites.tab.bot";
+    ngf31Pc.crossOrigin = "anonymous";
+    (document.head || document.documentElement).appendChild(ngf31Pc);
+    ["touchstart","mouseover"].forEach(function(ev){
+      document.addEventListener(ev, function(e){
+        try{ var c = e.target && e.target.closest
+            && e.target.closest("[data-g]");
+          if (c) ngf31Load(c.getAttribute("data-g"), false);
+        }catch(err){}
+      }, { passive: true, capture: true });
+    });
+  }catch(e){}
+  ngf18Every(ngf31Sync, 2000); ngf31Sync();
+
 
   /* ---------- 9. Start ---------- */
   loadLocal(); render(); checkRoleEntry(null); startMigrationRescan();
