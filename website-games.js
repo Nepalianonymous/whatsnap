@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v31 (v30 original + invisible loading fix)
+   NeshanRai Website Games — Firebase overlay v32 (v31 + HD bar post-page leak fix)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v31";
+  var NGF_VERSION = "v32";
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
   var GAME_WORDS = ["game","ludo","quiz","snake","chess","carrom","cricket",
@@ -805,12 +805,12 @@
 
   var root = document.createElement("section"); root.id = "ngf-root"; root.setAttribute("aria-label","Neshan Games Points ra FM");
   root.innerHTML =
-    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v31 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
+    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v32 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
     + '<button id="ngf-fm-btn" type="button">📻 FM</button></div>'
     + '<div id="ngf-record-card" role="status">🏆 0 wins · 🎮 0 plays · 🪙 0 · ⭐ 0 pts · 🔥 0<span class="ngf-rc-recent"></span></div>' 
     + '<div id="ngf-entry" role="status"></div>'
     + '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v31</span></h3>'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v32</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
     + (ON_GAME ? '' : '<div style="font-size:12px;color:#fbbf24;margin-top:4px">🎮 Game kholnus — record dialog bhitra dekhinchha</div>')
     + '<div class="ngf-grid">'
@@ -1278,7 +1278,7 @@
       var dlg = up.tagName === "DIALOG" || up.getAttribute("role") === "dialog"
         || /(^|[-_ ])(modal|dialog|game[-_]?box|game[-_]?wrap|overlay)([-_ ]|$)/i
              .test(String(up.className || "") + " " + String(up.id || ""));
-      if ((fixed || dlg) && ngfVisibleEl(up)
+      if ((fixed || dlg) && ngf32IsGameDialog(up, media) && ngfVisibleEl(up)
           && ur.width >= Math.min(320, innerWidth * 0.6)
           && ur.height >= Math.min(320, innerHeight * 0.45)
           && ur.bottom > 0 && ur.top < innerHeight)
@@ -2603,6 +2603,19 @@
   var ngf17Theme = ngf17ThemeFor(""), ngf17Key = "", ngf17WinWas = false;
   var ngf17SparkAt = 0, ngf17Media = null;
   var ngf17SeenMedia = null, ngf17SeenSince = 0; // v18 stability
+
+  function ngf32IsGameDialog(dlg, media) { // v32 strict: post reader hoina
+    try {
+      var t = ngfElText(dlg).slice(0, 1500);
+      if (/[?&]vxgame=/.test(location.search)) return true;
+      if (/copy link|🌐 original|translate|नेपाली|min read|views/i.test(t)
+          && !/search\s+\d+\s+games/i.test(t)) return false; // blog post reader
+      if (/search\s+\d+\s+games|game folders|all games/i.test(t)) return false;
+      return /VDJ Ludo|8 Ball Pro|Turbo Racer|Candy Pop|Rail Runner|Hill Rider|Worm Arena|Fruit Slash|Lucky Jack|Blaze|2 Player Duel|City Driver|Burger Rush|Pumpu|Word Trek|Block Burst|Tower Stack|Chess vs AI|Sudoku|Daily Connect|Solitaire|Minesweeper|Flag Quiz|2048|Snake|Flappy|Tic-Tac|Memory Match|Rock Paper|Spin the Wheel|Typing Speed|Love Calculator|Nepal GK|Word Guess/i.test(t)
+        || (media && media.tagName === "CANVAS"
+            && /score|level|start|play|game over|you win|restart|pause/i.test(t));
+    } catch (e) { return false; }
+  }
   function ngf17DialogFor(media) { // strict: fixed/dialog/modal ancestor matra
     if (!media || !media.isConnected || !ngfVisibleEl(media)) return null;
     var up = media.parentElement;
@@ -2615,7 +2628,7 @@
       var dlg = up.tagName === "DIALOG" || up.getAttribute("role") === "dialog"
         || /(^|[-_ ])(modal|dialog|game[-_]?box|game[-_]?wrap|overlay)([-_ ]|$)/i
              .test(String(up.className || "") + " " + String(up.id || ""));
-      if ((fixed || dlg) && ngfVisibleEl(up)
+      if ((fixed || dlg) && ngf32IsGameDialog(up, media) && ngfVisibleEl(up)
           && ur.width >= Math.min(300, innerWidth * 0.55)
           && ur.height >= Math.min(300, innerHeight * 0.4)
           && ur.bottom > 0 && ur.top < innerHeight)
