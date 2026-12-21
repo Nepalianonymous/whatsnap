@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v26 (REVERT to v18 original)
+   NeshanRai Website Games — Firebase overlay v27 (REVERT to v18 original)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v26";
+  var NGF_VERSION = "v27";
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
   var GAME_WORDS = ["game","ludo","quiz","snake","chess","carrom","cricket",
@@ -3413,4 +3413,28 @@
     cloudOk = false; loadLocal(); render(); maybeMigrate();
     $("ngf-lb").textContent = "Firebase load bhayena (VPN/ad-block?) — points device ma save chha.";
   });
+
+  /* ---------- v27: DjNeshan World Car NEW game card (games list only) ---------- */
+  function ngf27Card(){
+    try{
+      var existing=document.getElementById("ngf27-djwc");
+      var anchor=null,els=document.querySelectorAll("input,div,section");
+      for(var i=0;i<els.length;i++){var e=els[i];
+        var ph=(e.getAttribute&&e.getAttribute("placeholder"))||"";
+        if(/search.*games/i.test(ph)&&e.offsetParent!==null){anchor=e;break;}}
+      if(!anchor){ if(existing)existing.remove(); return; }
+      if(existing)return;
+      var host=anchor.parentElement; if(!host)return;
+      var a=document.createElement("a");a.id="ngf27-djwc";
+      a.href="https://nepalianonymous.github.io/whatsnap/djneshan-world-car.html";
+      a.target="_blank";a.rel="noopener";
+      a.style.cssText="display:block;margin:12px 0;padding:18px;border-radius:18px;text-decoration:none;color:#fff;background:linear-gradient(120deg,#d90429,#7b1e5a 55%,#0d1b2a);box-shadow:0 8px 28px rgba(217,4,41,.45);font-family:system-ui,Arial";
+      a.innerHTML='<div style="font-size:12px;font-weight:900;color:#ffb300">NEW · MULTIPLAYER · VOICE CHAT</div>'+
+        '<div style="font-size:26px;font-weight:900;font-style:italic">🏎️ DjNeshan World Car</div>'+
+        '<div style="opacity:.92">HD 3D city + airport racing · garage customization · room code ma sathi sanga race + voice 🎙️</div>'+
+        '<div style="margin-top:8px;font-weight:800;color:#ffb300">▶ Play World Car</div>';
+      host.insertBefore(a,anchor.nextSibling);
+    }catch(e){}
+  }
+  ngf18Every(ngf27Card,2000); ngf27Card();
 })();
