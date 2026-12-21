@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v32 (v31 + HD bar post-page leak fix)
+   NeshanRai Website Games — Firebase overlay v33 (v32 + all-games black/blank fix)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v32";
+  var NGF_VERSION = "v33";
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
   var GAME_WORDS = ["game","ludo","quiz","snake","chess","carrom","cricket",
@@ -805,12 +805,12 @@
 
   var root = document.createElement("section"); root.id = "ngf-root"; root.setAttribute("aria-label","Neshan Games Points ra FM");
   root.innerHTML =
-    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v32 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
+    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v33 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
     + '<button id="ngf-fm-btn" type="button">📻 FM</button></div>'
     + '<div id="ngf-record-card" role="status">🏆 0 wins · 🎮 0 plays · 🪙 0 · ⭐ 0 pts · 🔥 0<span class="ngf-rc-recent"></span></div>' 
     + '<div id="ngf-entry" role="status"></div>'
     + '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v32</span></h3>'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v33</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
     + (ON_GAME ? '' : '<div style="font-size:12px;color:#fbbf24;margin-top:4px">🎮 Game kholnus — record dialog bhitra dekhinchha</div>')
     + '<div class="ngf-grid">'
@@ -1278,7 +1278,7 @@
       var dlg = up.tagName === "DIALOG" || up.getAttribute("role") === "dialog"
         || /(^|[-_ ])(modal|dialog|game[-_]?box|game[-_]?wrap|overlay)([-_ ]|$)/i
              .test(String(up.className || "") + " " + String(up.id || ""));
-      if ((fixed || dlg) && ngf32IsGameDialog(up, media) && ngfVisibleEl(up)
+      if ((fixed || dlg) && ngf32IsGameDialog(up, c) && ngfVisibleEl(up)
           && ur.width >= Math.min(320, innerWidth * 0.6)
           && ur.height >= Math.min(320, innerHeight * 0.45)
           && ur.bottom > 0 && ur.top < innerHeight)
@@ -3415,27 +3415,102 @@
       return !!(c.saveData || /(^|-)2g$/.test(c.effectiveType || "")); }
     catch(e){ return false; }
   }
-  function ngf31Pump(){
-    if (ngf31Busy || document.hidden) return;
-    var hub = document.getElementById("vx8G");
-    if (!hub || !hub.classList.contains("on")) return;
-    if (hub.classList.contains("in-game")) return; // kheldai garda band
-    var limit = ngf31SlowNet() ? 3 : ngf31Games.length;
-    while (ngf31Queue.length && ngf31Games.indexOf(ngf31Queue[0]) >= limit)
-      ngf31Queue.shift();
-    var id = ngf31Queue.shift();
-    if (!id) return;
-    if (ngf31Ready(id)) { ngf31Pump(); return; }
-    ngf31Busy = true;
-    ngf31Load(id, false, function(){ ngf31Busy = false;
-      setTimeout(ngf31Pump, 350); });
+  /* v33: sequential preload REMOVED — sabai game script agadi load
+     garda shared init/guard state bigriyo, game body black/blank
+     bhayo (Dfn screenshot + v31 browser test). Hub kai original
+     tap-load behavior farkiyo; watchdog matra baki. */
+
+  /* v33: black/blank body watchdog + container collapse rokne.
+     Hub le game shadow DOM (.v9sh) bhitra render garchha; body
+     khali/collapse bhaye header matra dekhine black screen huncha.
+     Shadow bhitra ko content height <80px 6s samma bhaye ekchoti
+     auto deep-link reload, feri blank bhaye Retry button. */
+  var ngf33BlankSince = 0, ngf33BlankId = "";
+  function ngf33IsBlank(inGame, hasLoad, contentH) {
+    return !!(inGame && !hasLoad && contentH >= 0 && contentH < 80);
   }
+  function ngf33GameId(hub) {
+    var m = /[?&]vxgame=([a-z0-9]+)/.exec(location.search);
+    if (m && ngf31Games.indexOf(m[1]) >= 0) return m[1];
+    var hd = hub && hub.querySelector(".gtt b");
+    var t = hd ? (hd.textContent || "") : "";
+    for (var k in ngf31Names) if (t.indexOf(k) >= 0) return ngf31Names[k];
+    return "";
+  }
+  function ngf33ContentH(gv) {
+    var host = gv.querySelector(".v9sh");
+    if (host && host.shadowRoot) {
+      var kids = host.shadowRoot.children, h = 0;
+      for (var i = 0; i < kids.length; i++) {
+        if (kids[i].tagName === "STYLE") continue;
+        h = Math.max(h, kids[i].scrollHeight || 0,
+                     kids[i].getBoundingClientRect().height || 0);
+      }
+      return h;
+    }
+    if (host) return host.getBoundingClientRect().height;
+    var ch = gv.children, mh = 0; // old games: light DOM children
+    for (var j = 0; j < ch.length; j++) {
+      if (ch[j].id === "ngf33-retry") continue;
+      mh = Math.max(mh, ch[j].getBoundingClientRect().height || 0);
+    }
+    return mh;
+  }
+  function ngf33BlankCheck(hub) {
+    try {
+      var gv = hub && hub.querySelector(".gv");
+      var inGame = !!(hub && hub.classList.contains("in-game") && gv);
+      var hasLoad = !!(gv && gv.querySelector(".v9load"));
+      if (!inGame || hasLoad || document.hidden) {
+        ngf33BlankSince = 0; ngf33BlankId = ""; return;
+      }
+      var id = ngf33GameId(hub);
+      if (!ngf33IsBlank(inGame, hasLoad, ngf33ContentH(gv))) {
+        ngf33BlankSince = 0; ngf33BlankId = "";
+        var ok = document.getElementById("ngf33-retry");
+        if (ok) ok.remove();
+        return;
+      }
+      if (ngf33BlankId !== id || !ngf33BlankSince) {
+        ngf33BlankId = id; ngf33BlankSince = Date.now(); return;
+      }
+      if (Date.now() - ngf33BlankSince < 6000) return;
+      var key = "ngf33auto_" + (id || "game");
+      var tried = false;
+      try { tried = sessionStorage.getItem(key) === "1"; } catch (e) {}
+      if (id && !tried) { // ekchoti matra auto reload, loop hoina
+        try { sessionStorage.setItem(key, "1"); } catch (e) {}
+        location.href = location.pathname + "?vxgame=" + id
+          + "&cb=" + Date.now() + "#games";
+        return;
+      }
+      if (!document.getElementById("ngf33-retry")) {
+        var b = document.createElement("button");
+        b.id = "ngf33-retry"; b.type = "button";
+        b.textContent = "↻ Game feri load garnus (Retry)";
+        b.style.cssText = "display:block;margin:18px auto;padding:13px 24px;border:0;border-radius:999px;background:#f59e0b;color:#111827;font-weight:900;font-size:15px;cursor:pointer";
+        b.onclick = function () {
+          try { sessionStorage.removeItem(key); } catch (e) {}
+          location.href = location.pathname
+            + (id ? "?vxgame=" + id : "") + "&cb=" + Date.now() + "#games";
+        };
+        gv.appendChild(b);
+      }
+    } catch (e) {}
+  }
+  try {
+    var ngf33Style = document.createElement("style");
+    ngf33Style.id = "ngf33-style";
+    ngf33Style.textContent =
+      "#vx8G.in-game .gv{min-height:62vh!important}"
+      + "#vx8G .v9sh{display:block!important;width:100%!important;min-height:62vh!important}"
+      + "#vx8G.in-game .gm{overflow-y:auto!important;-webkit-overflow-scrolling:touch!important}";
+    (document.head || document.documentElement).appendChild(ngf33Style);
+  } catch (e) {}
   function ngf31Sync(){
     try{
       var hub = document.getElementById("vx8G");
-      var listVisible = !!(hub && hub.classList.contains("on")
-        && document.querySelector(".v29q,[data-g]"));
-      if (listVisible) ngf31Pump();
+      ngf33BlankCheck(hub);
       var loadEl = document.querySelector("#vx8G .v9load");
       var m = loadEl && /Loading\s+(.+?)…/.exec(loadEl.textContent || "");
       if (!m) { ngf31SpinId = ""; ngf31SpinSince = 0;
@@ -3448,7 +3523,7 @@
       if (waited > 9000 && !ngf31Ready(id) && !ngf31Retried[id]) {
         ngf31Retried[id] = 1; ngf31Load(id, true);
       }
-      if (waited > 14000 && !document.getElementById("ngf31-retry")) {
+      if (waited > 12000 && !document.getElementById("ngf31-retry")) {
         var b = document.createElement("button");
         b.id = "ngf31-retry"; b.type = "button";
         b.textContent = "↻ Feri load garnus (Retry)";
@@ -3466,14 +3541,7 @@
     ngf31Pc.href = "https://vdjneshan-media.sites.tab.bot";
     ngf31Pc.crossOrigin = "anonymous";
     (document.head || document.documentElement).appendChild(ngf31Pc);
-    ["touchstart","mouseover"].forEach(function(ev){
-      document.addEventListener(ev, function(e){
-        try{ var c = e.target && e.target.closest
-            && e.target.closest("[data-g]");
-          if (c) ngf31Load(c.getAttribute("data-g"), false);
-        }catch(err){}
-      }, { passive: true, capture: true });
-    });
+    /* v33: touch/hover preload pani removed (black/blank karan) */
   }catch(e){}
   ngf18Every(ngf31Sync, 2000); ngf31Sync();
 
