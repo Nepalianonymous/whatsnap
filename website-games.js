@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v23 (ADDITIVE ONLY)
+   NeshanRai Website Games — Firebase overlay v24 (ADDITIVE ONLY)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v23";
+  var NGF_VERSION = "v24";
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
   var GAME_WORDS = ["game","ludo","quiz","snake","chess","carrom","cricket",
@@ -975,28 +975,28 @@
   }
   function ngf21Theme(cat) { // chip/accent/glow/light/edge/icons
     var T = {
-      ludo: ["🎲 LUDO · REALISTIC v23","#f59e0b","rgba(245,158,11,.55)","radial-gradient(ellipse at 50% 0%,rgba(254,243,199,.4),transparent 60%)","🎲","🔴","🟢","🔵","🟡"],
-      chess: ["♞ CHESS · REALISTIC v23","#d6a35c","rgba(214,163,92,.55)","radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.38),transparent 58%)","♞","♟","♜","♝","♛"],
-      carrom: ["🎯 CARROM · REALISTIC v23","#f97316","rgba(249,115,22,.55)","radial-gradient(ellipse at 50% 18%,rgba(255,237,213,.4),transparent 55%)","🎯","⚪","⚫","🔴","🟠"],
-      snake: ["🐍 SNAKE · REALISTIC v23","#22c55e","rgba(34,197,94,.55)","linear-gradient(180deg,rgba(187,247,208,.3),transparent 45%)","🐍","🍎","🍓","🌿","⭐"],
-      candy: ["🍬 CANDY · REALISTIC v23","#ec4899","rgba(236,72,153,.55)","linear-gradient(135deg,rgba(255,255,255,.35),transparent 45%)","🍬","🍭","🧁","🍩","💎"],
-      flappy: ["🐤 FLAPPY · REALISTIC v23","#38bdf8","rgba(56,189,248,.55)","linear-gradient(180deg,rgba(186,230,253,.42),transparent 50%)","🐤","☁️","🪶","⭐","🌤️"],
-      tetris: ["🧱 TETRIS · REALISTIC v23","#a78bfa","rgba(167,139,250,.55)","linear-gradient(180deg,rgba(221,214,254,.32),transparent 45%)","🟦","🟪","🟥","🟨","🟩"],
-      bubble: ["🫧 BUBBLE · REALISTIC v23","#22d3ee","rgba(34,211,238,.55)","radial-gradient(ellipse at 50% 0%,rgba(207,250,254,.42),transparent 58%)","🫧","🔵","🟣","🟢","🟠"],
-      fruit: ["🍉 FRUIT · REALISTIC v23","#84cc16","rgba(132,204,22,.55)","linear-gradient(180deg,rgba(236,252,203,.34),transparent 45%)","🍉","🍍","🥭","🍓","⚔️"],
-      runner: ["🏃 RUNNER · REALISTIC v23","#fb7185","rgba(251,113,133,.55)","linear-gradient(180deg,rgba(254,205,211,.34),transparent 45%)","🏃","🪙","🌴","🔥","⭐"],
-      shoot: ["🎯 ACTION · REALISTIC v23","#ef4444","rgba(239,68,68,.55)","radial-gradient(ellipse at 50% 0%,rgba(254,226,226,.3),transparent 55%)","🎯","💥","🔥","⭐","🏆"],
-      cricket: ["🏏 CRICKET · REALISTIC v23","#4ade80","rgba(74,222,128,.55)","radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.4),transparent 58%)","🏏","🏏","⚾","🏟️","🏆"],
-      football: ["⚽ FOOTBALL · REALISTIC v23","#22c55e","rgba(34,197,94,.55)","radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.4),transparent 58%)","⚽","🥅","🏟️","⭐","🏆"],
-      sports: ["🏀 SPORTS · REALISTIC v23","#f97316","rgba(249,115,22,.55)","radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.38),transparent 58%)","🏀","🏆","⭐","🔥","🎽"],
-      card: ["🃏 CARDS · REALISTIC v23","#34d399","rgba(52,211,153,.55)","radial-gradient(ellipse at 50% 18%,rgba(167,243,208,.36),transparent 55%)","🂡","🂱","🃁","🃑","♠️"],
-      spin: ["🎡 SPIN · REALISTIC v23","#eab308","rgba(234,179,8,.6)","radial-gradient(ellipse at 50% 0%,rgba(254,249,195,.42),transparent 58%)","🎡","🪙","💎","⭐","🎁"],
-      dice: ["🎲 DICE · REALISTIC v23","#fbbf24","rgba(251,191,36,.55)","radial-gradient(ellipse at 50% 0%,rgba(253,230,138,.38),transparent 58%)","🎲","🎲","⭐","🪙","🏆"],
-      puzzle: ["💎 PUZZLE · REALISTIC v23","#818cf8","rgba(129,140,248,.55)","linear-gradient(135deg,rgba(255,255,255,.32),transparent 45%)","💎","🧩","🔢","⭐","🧠"],
-      quiz: ["🧠 QUIZ · REALISTIC v23","#38bdf8","rgba(56,189,248,.55)","linear-gradient(180deg,rgba(186,230,253,.34),transparent 45%)","🧠","❓","💡","⭐","🏆"],
-      board: ["🪵 BOARD · REALISTIC v23","#d6a35c","rgba(214,163,92,.55)","radial-gradient(ellipse at 50% 0%,rgba(254,243,199,.36),transparent 58%)","♟","🎲","⭐","🏆","🪵"],
-      racing: ["🏎 RACING · REALISTIC v23","#f97316","rgba(249,115,22,.55)","linear-gradient(180deg,rgba(56,189,248,.3),transparent 42%)","🏎️","🏁","🔥","⭐","🏆"],
-      generic: ["✨ REALISTIC HD v23","#38bdf8","rgba(56,189,248,.5)","linear-gradient(180deg,rgba(186,230,253,.32),transparent 48%)","🎮","⭐","🔥","💎","🏆"]
+      ludo: ["🎲 LUDO · REALISTIC v24","#f59e0b","rgba(245,158,11,.55)","radial-gradient(ellipse at 50% 0%,rgba(254,243,199,.4),transparent 60%)","🎲","🔴","🟢","🔵","🟡"],
+      chess: ["♞ CHESS · REALISTIC v24","#d6a35c","rgba(214,163,92,.55)","radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.38),transparent 58%)","♞","♟","♜","♝","♛"],
+      carrom: ["🎯 CARROM · REALISTIC v24","#f97316","rgba(249,115,22,.55)","radial-gradient(ellipse at 50% 18%,rgba(255,237,213,.4),transparent 55%)","🎯","⚪","⚫","🔴","🟠"],
+      snake: ["🐍 SNAKE · REALISTIC v24","#22c55e","rgba(34,197,94,.55)","linear-gradient(180deg,rgba(187,247,208,.3),transparent 45%)","🐍","🍎","🍓","🌿","⭐"],
+      candy: ["🍬 CANDY · REALISTIC v24","#ec4899","rgba(236,72,153,.55)","linear-gradient(135deg,rgba(255,255,255,.35),transparent 45%)","🍬","🍭","🧁","🍩","💎"],
+      flappy: ["🐤 FLAPPY · REALISTIC v24","#38bdf8","rgba(56,189,248,.55)","linear-gradient(180deg,rgba(186,230,253,.42),transparent 50%)","🐤","☁️","🪶","⭐","🌤️"],
+      tetris: ["🧱 TETRIS · REALISTIC v24","#a78bfa","rgba(167,139,250,.55)","linear-gradient(180deg,rgba(221,214,254,.32),transparent 45%)","🟦","🟪","🟥","🟨","🟩"],
+      bubble: ["🫧 BUBBLE · REALISTIC v24","#22d3ee","rgba(34,211,238,.55)","radial-gradient(ellipse at 50% 0%,rgba(207,250,254,.42),transparent 58%)","🫧","🔵","🟣","🟢","🟠"],
+      fruit: ["🍉 FRUIT · REALISTIC v24","#84cc16","rgba(132,204,22,.55)","linear-gradient(180deg,rgba(236,252,203,.34),transparent 45%)","🍉","🍍","🥭","🍓","⚔️"],
+      runner: ["🏃 RUNNER · REALISTIC v24","#fb7185","rgba(251,113,133,.55)","linear-gradient(180deg,rgba(254,205,211,.34),transparent 45%)","🏃","🪙","🌴","🔥","⭐"],
+      shoot: ["🎯 ACTION · REALISTIC v24","#ef4444","rgba(239,68,68,.55)","radial-gradient(ellipse at 50% 0%,rgba(254,226,226,.3),transparent 55%)","🎯","💥","🔥","⭐","🏆"],
+      cricket: ["🏏 CRICKET · REALISTIC v24","#4ade80","rgba(74,222,128,.55)","radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.4),transparent 58%)","🏏","🏏","⚾","🏟️","🏆"],
+      football: ["⚽ FOOTBALL · REALISTIC v24","#22c55e","rgba(34,197,94,.55)","radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.4),transparent 58%)","⚽","🥅","🏟️","⭐","🏆"],
+      sports: ["🏀 SPORTS · REALISTIC v24","#f97316","rgba(249,115,22,.55)","radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.38),transparent 58%)","🏀","🏆","⭐","🔥","🎽"],
+      card: ["🃏 CARDS · REALISTIC v24","#34d399","rgba(52,211,153,.55)","radial-gradient(ellipse at 50% 18%,rgba(167,243,208,.36),transparent 55%)","🂡","🂱","🃁","🃑","♠️"],
+      spin: ["🎡 SPIN · REALISTIC v24","#eab308","rgba(234,179,8,.6)","radial-gradient(ellipse at 50% 0%,rgba(254,249,195,.42),transparent 58%)","🎡","🪙","💎","⭐","🎁"],
+      dice: ["🎲 DICE · REALISTIC v24","#fbbf24","rgba(251,191,36,.55)","radial-gradient(ellipse at 50% 0%,rgba(253,230,138,.38),transparent 58%)","🎲","🎲","⭐","🪙","🏆"],
+      puzzle: ["💎 PUZZLE · REALISTIC v24","#818cf8","rgba(129,140,248,.55)","linear-gradient(135deg,rgba(255,255,255,.32),transparent 45%)","💎","🧩","🔢","⭐","🧠"],
+      quiz: ["🧠 QUIZ · REALISTIC v24","#38bdf8","rgba(56,189,248,.55)","linear-gradient(180deg,rgba(186,230,253,.34),transparent 45%)","🧠","❓","💡","⭐","🏆"],
+      board: ["🪵 BOARD · REALISTIC v24","#d6a35c","rgba(214,163,92,.55)","radial-gradient(ellipse at 50% 0%,rgba(254,243,199,.36),transparent 58%)","♟","🎲","⭐","🏆","🪵"],
+      racing: ["🏎 RACING · REALISTIC v24","#f97316","rgba(249,115,22,.55)","linear-gradient(180deg,rgba(56,189,248,.3),transparent 42%)","🏎️","🏁","🔥","⭐","🏆"],
+      generic: ["✨ REALISTIC HD v24","#38bdf8","rgba(56,189,248,.5)","linear-gradient(180deg,rgba(186,230,253,.32),transparent 48%)","🎮","⭐","🔥","💎","🏆"]
     };
     var a = T[cat] || T.generic;
     return { id: cat || "generic", chip: a[0], accent: a[1], glow: a[2],
@@ -1086,6 +1086,16 @@
     return (+w || 0) >= Math.max(1, +vw || 0) * 0.8
       && (+h || 0) >= Math.max(1, +vh || 0) * 0.55;
   }
+  // v24 pure helper: turbo finished/menu screen — car+engine
+  // active race ma matra, Finished panel mathi kahile hoina
+  function ngf24TurboFinished(t) {
+    t = String(t || "").toLowerCase();
+    if (/finished|race\s*again|new\s*rival|mission\s*done/.test(t))
+      return true;
+    // Garage/Menu: finished/pause panel ma duitai sangai aauchha;
+    // euta matra (site nav "Menu" jasto) le active race nahataune
+    return /\bgarage\b/.test(t) && /\bmenu\b/.test(t);
+  }
   /*NGF5-PURE-END*/
 
   var me = { points: 0, coins: 0, wins: 0, losses: 0, plays: 0, xp: 0, level: 1, bestScore: 0, lastDaily: "", badges: [],
@@ -1149,12 +1159,12 @@
 
   var root = document.createElement("section"); root.id = "ngf-root"; root.setAttribute("aria-label","Neshan Games Points ra FM");
   root.innerHTML =
-    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v23 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
+    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v24 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
     + '<button id="ngf-fm-btn" type="button">📻 FM</button></div>'
     + '<div id="ngf-record-card" role="status">🏆 0 wins · 🎮 0 plays · 🪙 0 · ⭐ 0 pts · 🔥 0<span class="ngf-rc-recent"></span></div>' 
     + '<div id="ngf-entry" role="status"></div>'
     + '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v23</span></h3>'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v24</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
     + (ON_GAME ? '' : '<div style="font-size:12px;color:#fbbf24;margin-top:4px">🎮 Game kholnus — record dialog bhitra dekhinchha</div>')
     + '<div class="ngf-grid">'
@@ -1259,6 +1269,13 @@
     } catch (e) { return true; }
   }
   function ngfElText(el) { return (el.textContent || "").replace(/\s+/g, " ").trim(); }
+  function ngf24VisibleText(el) { // v24: dekhine text matra (hidden panel hoina)
+    if (!el) return "";
+    var t = "";
+    try { t = el.innerText || ""; } catch (e) {}
+    if (!t) t = el.textContent || "";
+    return String(t).replace(/\s+/g, " ").trim();
+  }
   function ngf23InArticle(el) { // v23: post/article/header bhitra kahile hoina
     return !!(el && el.closest && el.closest(
       "article,header,nav,footer,aside,.post-body,.post-outer,"
@@ -3866,8 +3883,18 @@
     var game = ngf21GameFor(txt); // v21 ALL games (turbo/pool cue sahit)
     if (!game) { ngf19Remove(); return; } // list/homepage = no touch
     if (game === "turbo") { // race canvas nai media (cue gate, title hoina)
+      var done24 = ngf24TurboFinished(ngf24VisibleText(dlg).slice(0, 8000));
       var ctx16 = ngf16RaceCtx();
       if (ctx16 && ctx16.canvas) { media = ctx16.canvas; dlg = ctx16.dialog || dlg; }
+      // v24: Finished/Race again/Garage+Menu/Mission done dekhiye
+      // supercar+engine hataune — active race ma matra basne
+      // (original dialog ra race-ctx dialog duitai check)
+      if (done24
+          || ngf24TurboFinished(ngf24VisibleText(dlg).slice(0, 8000))) {
+        if (ngf19Game === "turbo" && ngf19EvWas !== "finish")
+          ngf19Play("finish"); // ekchoti finish sound, engine banda
+        ngf19Remove(); return;
+      }
     }
     var r = media.getBoundingClientRect(), dr = dlg.getBoundingClientRect();
     if (!ngf19Gate({ dialog: true, game: game, mediaW: r.width, mediaH: r.height,
@@ -3948,6 +3975,10 @@
     ngf19EvWas = ev;
   }
   document.addEventListener("pointerdown", function (e) { // dialog bhitra matra
+    if (ngf19Game === "turbo" && ngf19Dlg && ngf19Dlg.contains(e.target)
+        && ngf24TurboFinished(ngf24VisibleText(ngf19Dlg).slice(0, 8000))) {
+      ngf19Remove(); return; // v24 finished screen: car/engine chhaina
+    }
     if (ngf19Game === "turbo" && ngf19Dlg && ngf19Dlg.contains(e.target)
         && e.clientX >= ngf19Dlg.getBoundingClientRect().left
              + ngf19Dlg.getBoundingClientRect().width * 0.38
