@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v22 (ADDITIVE ONLY)
+   NeshanRai Website Games — Firebase overlay v23 (ADDITIVE ONLY)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v22";
+  var NGF_VERSION = "v23";
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
   var GAME_WORDS = ["game","ludo","quiz","snake","chess","carrom","cricket",
@@ -967,32 +967,36 @@
     if (/tic[-\s]?tac|connect\s*4|checkers|backgammon|board game/.test(t)) return "board";
     if (/racing|hill rider|bike|car game|drive/.test(t)) return "racing";
     if (/pool|billiard|snooker/.test(t)) return "pool8";
-    return "generic"; // dialog bhitra bhaye sabai game le frame paucha
+    // v23: generic lai pani game cues chahinchha — blog post/homepage
+    // text (GIMP post leak) kahile game hoina
+    if (/(score|points?|\bpts\b|level|\bplay\b|pause|game\s*over|you\s*(win|won|lose|lost)|tap to|start game|restart|high\s*score|best\s*\d|moves?|lives|timer|\bround\b)/.test(t))
+      return "generic";
+    return null;
   }
   function ngf21Theme(cat) { // chip/accent/glow/light/edge/icons
     var T = {
-      ludo: ["🎲 LUDO · REALISTIC v22","#f59e0b","rgba(245,158,11,.55)","radial-gradient(ellipse at 50% 0%,rgba(254,243,199,.4),transparent 60%)","🎲","🔴","🟢","🔵","🟡"],
-      chess: ["♞ CHESS · REALISTIC v22","#d6a35c","rgba(214,163,92,.55)","radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.38),transparent 58%)","♞","♟","♜","♝","♛"],
-      carrom: ["🎯 CARROM · REALISTIC v22","#f97316","rgba(249,115,22,.55)","radial-gradient(ellipse at 50% 18%,rgba(255,237,213,.4),transparent 55%)","🎯","⚪","⚫","🔴","🟠"],
-      snake: ["🐍 SNAKE · REALISTIC v22","#22c55e","rgba(34,197,94,.55)","linear-gradient(180deg,rgba(187,247,208,.3),transparent 45%)","🐍","🍎","🍓","🌿","⭐"],
-      candy: ["🍬 CANDY · REALISTIC v22","#ec4899","rgba(236,72,153,.55)","linear-gradient(135deg,rgba(255,255,255,.35),transparent 45%)","🍬","🍭","🧁","🍩","💎"],
-      flappy: ["🐤 FLAPPY · REALISTIC v22","#38bdf8","rgba(56,189,248,.55)","linear-gradient(180deg,rgba(186,230,253,.42),transparent 50%)","🐤","☁️","🪶","⭐","🌤️"],
-      tetris: ["🧱 TETRIS · REALISTIC v22","#a78bfa","rgba(167,139,250,.55)","linear-gradient(180deg,rgba(221,214,254,.32),transparent 45%)","🟦","🟪","🟥","🟨","🟩"],
-      bubble: ["🫧 BUBBLE · REALISTIC v22","#22d3ee","rgba(34,211,238,.55)","radial-gradient(ellipse at 50% 0%,rgba(207,250,254,.42),transparent 58%)","🫧","🔵","🟣","🟢","🟠"],
-      fruit: ["🍉 FRUIT · REALISTIC v22","#84cc16","rgba(132,204,22,.55)","linear-gradient(180deg,rgba(236,252,203,.34),transparent 45%)","🍉","🍍","🥭","🍓","⚔️"],
-      runner: ["🏃 RUNNER · REALISTIC v22","#fb7185","rgba(251,113,133,.55)","linear-gradient(180deg,rgba(254,205,211,.34),transparent 45%)","🏃","🪙","🌴","🔥","⭐"],
-      shoot: ["🎯 ACTION · REALISTIC v22","#ef4444","rgba(239,68,68,.55)","radial-gradient(ellipse at 50% 0%,rgba(254,226,226,.3),transparent 55%)","🎯","💥","🔥","⭐","🏆"],
-      cricket: ["🏏 CRICKET · REALISTIC v22","#4ade80","rgba(74,222,128,.55)","radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.4),transparent 58%)","🏏","🏏","⚾","🏟️","🏆"],
-      football: ["⚽ FOOTBALL · REALISTIC v22","#22c55e","rgba(34,197,94,.55)","radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.4),transparent 58%)","⚽","🥅","🏟️","⭐","🏆"],
-      sports: ["🏀 SPORTS · REALISTIC v22","#f97316","rgba(249,115,22,.55)","radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.38),transparent 58%)","🏀","🏆","⭐","🔥","🎽"],
-      card: ["🃏 CARDS · REALISTIC v22","#34d399","rgba(52,211,153,.55)","radial-gradient(ellipse at 50% 18%,rgba(167,243,208,.36),transparent 55%)","🂡","🂱","🃁","🃑","♠️"],
-      spin: ["🎡 SPIN · REALISTIC v22","#eab308","rgba(234,179,8,.6)","radial-gradient(ellipse at 50% 0%,rgba(254,249,195,.42),transparent 58%)","🎡","🪙","💎","⭐","🎁"],
-      dice: ["🎲 DICE · REALISTIC v22","#fbbf24","rgba(251,191,36,.55)","radial-gradient(ellipse at 50% 0%,rgba(253,230,138,.38),transparent 58%)","🎲","🎲","⭐","🪙","🏆"],
-      puzzle: ["💎 PUZZLE · REALISTIC v22","#818cf8","rgba(129,140,248,.55)","linear-gradient(135deg,rgba(255,255,255,.32),transparent 45%)","💎","🧩","🔢","⭐","🧠"],
-      quiz: ["🧠 QUIZ · REALISTIC v22","#38bdf8","rgba(56,189,248,.55)","linear-gradient(180deg,rgba(186,230,253,.34),transparent 45%)","🧠","❓","💡","⭐","🏆"],
-      board: ["🪵 BOARD · REALISTIC v22","#d6a35c","rgba(214,163,92,.55)","radial-gradient(ellipse at 50% 0%,rgba(254,243,199,.36),transparent 58%)","♟","🎲","⭐","🏆","🪵"],
-      racing: ["🏎 RACING · REALISTIC v22","#f97316","rgba(249,115,22,.55)","linear-gradient(180deg,rgba(56,189,248,.3),transparent 42%)","🏎️","🏁","🔥","⭐","🏆"],
-      generic: ["✨ REALISTIC HD v22","#38bdf8","rgba(56,189,248,.5)","linear-gradient(180deg,rgba(186,230,253,.32),transparent 48%)","🎮","⭐","🔥","💎","🏆"]
+      ludo: ["🎲 LUDO · REALISTIC v23","#f59e0b","rgba(245,158,11,.55)","radial-gradient(ellipse at 50% 0%,rgba(254,243,199,.4),transparent 60%)","🎲","🔴","🟢","🔵","🟡"],
+      chess: ["♞ CHESS · REALISTIC v23","#d6a35c","rgba(214,163,92,.55)","radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.38),transparent 58%)","♞","♟","♜","♝","♛"],
+      carrom: ["🎯 CARROM · REALISTIC v23","#f97316","rgba(249,115,22,.55)","radial-gradient(ellipse at 50% 18%,rgba(255,237,213,.4),transparent 55%)","🎯","⚪","⚫","🔴","🟠"],
+      snake: ["🐍 SNAKE · REALISTIC v23","#22c55e","rgba(34,197,94,.55)","linear-gradient(180deg,rgba(187,247,208,.3),transparent 45%)","🐍","🍎","🍓","🌿","⭐"],
+      candy: ["🍬 CANDY · REALISTIC v23","#ec4899","rgba(236,72,153,.55)","linear-gradient(135deg,rgba(255,255,255,.35),transparent 45%)","🍬","🍭","🧁","🍩","💎"],
+      flappy: ["🐤 FLAPPY · REALISTIC v23","#38bdf8","rgba(56,189,248,.55)","linear-gradient(180deg,rgba(186,230,253,.42),transparent 50%)","🐤","☁️","🪶","⭐","🌤️"],
+      tetris: ["🧱 TETRIS · REALISTIC v23","#a78bfa","rgba(167,139,250,.55)","linear-gradient(180deg,rgba(221,214,254,.32),transparent 45%)","🟦","🟪","🟥","🟨","🟩"],
+      bubble: ["🫧 BUBBLE · REALISTIC v23","#22d3ee","rgba(34,211,238,.55)","radial-gradient(ellipse at 50% 0%,rgba(207,250,254,.42),transparent 58%)","🫧","🔵","🟣","🟢","🟠"],
+      fruit: ["🍉 FRUIT · REALISTIC v23","#84cc16","rgba(132,204,22,.55)","linear-gradient(180deg,rgba(236,252,203,.34),transparent 45%)","🍉","🍍","🥭","🍓","⚔️"],
+      runner: ["🏃 RUNNER · REALISTIC v23","#fb7185","rgba(251,113,133,.55)","linear-gradient(180deg,rgba(254,205,211,.34),transparent 45%)","🏃","🪙","🌴","🔥","⭐"],
+      shoot: ["🎯 ACTION · REALISTIC v23","#ef4444","rgba(239,68,68,.55)","radial-gradient(ellipse at 50% 0%,rgba(254,226,226,.3),transparent 55%)","🎯","💥","🔥","⭐","🏆"],
+      cricket: ["🏏 CRICKET · REALISTIC v23","#4ade80","rgba(74,222,128,.55)","radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.4),transparent 58%)","🏏","🏏","⚾","🏟️","🏆"],
+      football: ["⚽ FOOTBALL · REALISTIC v23","#22c55e","rgba(34,197,94,.55)","radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.4),transparent 58%)","⚽","🥅","🏟️","⭐","🏆"],
+      sports: ["🏀 SPORTS · REALISTIC v23","#f97316","rgba(249,115,22,.55)","radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.38),transparent 58%)","🏀","🏆","⭐","🔥","🎽"],
+      card: ["🃏 CARDS · REALISTIC v23","#34d399","rgba(52,211,153,.55)","radial-gradient(ellipse at 50% 18%,rgba(167,243,208,.36),transparent 55%)","🂡","🂱","🃁","🃑","♠️"],
+      spin: ["🎡 SPIN · REALISTIC v23","#eab308","rgba(234,179,8,.6)","radial-gradient(ellipse at 50% 0%,rgba(254,249,195,.42),transparent 58%)","🎡","🪙","💎","⭐","🎁"],
+      dice: ["🎲 DICE · REALISTIC v23","#fbbf24","rgba(251,191,36,.55)","radial-gradient(ellipse at 50% 0%,rgba(253,230,138,.38),transparent 58%)","🎲","🎲","⭐","🪙","🏆"],
+      puzzle: ["💎 PUZZLE · REALISTIC v23","#818cf8","rgba(129,140,248,.55)","linear-gradient(135deg,rgba(255,255,255,.32),transparent 45%)","💎","🧩","🔢","⭐","🧠"],
+      quiz: ["🧠 QUIZ · REALISTIC v23","#38bdf8","rgba(56,189,248,.55)","linear-gradient(180deg,rgba(186,230,253,.34),transparent 45%)","🧠","❓","💡","⭐","🏆"],
+      board: ["🪵 BOARD · REALISTIC v23","#d6a35c","rgba(214,163,92,.55)","radial-gradient(ellipse at 50% 0%,rgba(254,243,199,.36),transparent 58%)","♟","🎲","⭐","🏆","🪵"],
+      racing: ["🏎 RACING · REALISTIC v23","#f97316","rgba(249,115,22,.55)","linear-gradient(180deg,rgba(56,189,248,.3),transparent 42%)","🏎️","🏁","🔥","⭐","🏆"],
+      generic: ["✨ REALISTIC HD v23","#38bdf8","rgba(56,189,248,.5)","linear-gradient(180deg,rgba(186,230,253,.32),transparent 48%)","🎮","⭐","🔥","💎","🏆"]
     };
     var a = T[cat] || T.generic;
     return { id: cat || "generic", chip: a[0], accent: a[1], glow: a[2],
@@ -1049,10 +1053,38 @@
     if (/game\s*over|you\s*(lost|lose)|defeat/.test(t)) return "lose";
     return "";
   }
-  function ngf21Css() { // static, infinite animation CHHAINA
-    return "#ngf19-frame:not([data-game='turbo']):not([data-game='pool8']) #ngf20-art{"
-      + "bottom:1.2%!important;width:92%!important;max-width:520px!important}"
-      + "#ngf19-frame .ngf19-light{opacity:.9!important}";
+  function ngf21Css() { // v23 NO FRAME: chip/strip/icons sabai banda
+    return "#ngf19-frame{border:none!important;box-shadow:none!important;"
+      + "background:transparent!important;overflow:visible!important}"
+      + "#ngf19-chip,.ngf19-light,.ngf19-vig,#ngf19-pockets,#ngf22-car,"
+      + "#ngf17-frame,#ngf15-bar,#ngf-race-hd,.ngf-race-hd,#ngf-race-bar,"
+      + "#ngf-hd-car,#ngf-ludo-bar,.ngf-ludo-confetti,#ngf13-panel,"
+      + "#ngf13-hud,#ngf13-weather,#ngf13-particles,#ngf14-race"
+      + "{display:none!important}"
+      + "#ngf19-frame:not([data-game='turbo']):not([data-game='pool8']) #ngf20-art"
+      + "{display:none!important}"
+      + "#ngf19-frame[data-game='pool8'] #ngf20-art{opacity:.85!important}"
+      + ".ngf18-card{box-shadow:none!important}"
+      + ".ngf18-live{box-shadow:none!important}";
+  }
+  // v23 pure helpers: leak gate — open games dialog + game cues
+  // BOTH nabhai frame/bar kahile basdaina (post/homepage/list null)
+  function ngf23Gate(ctx) {
+    ctx = ctx || {};
+    if (!ctx.dialog || !ctx.game || ctx.list || ctx.inArticle) return false;
+    var vw = Math.max(1, +ctx.vw || 0), vh = Math.max(1, +ctx.vh || 0);
+    var dw = +ctx.dialogW || 0, dh = +ctx.dialogH || 0;
+    if (dw < vw * 0.55 || dh < vh * 0.4) return false; // sano box dialog hoina
+    var tag = String(ctx.mediaTag || "").toLowerCase();
+    if (ctx.game === "generic" && tag !== "canvas" && tag !== "div"
+        && tag !== "section") return false; // generic img/svg = hero
+    if (tag === "img" && !(dw >= vw * 0.75 && dh >= vh * 0.55))
+      return false; // hero/thumbnail img leak band
+    return true;
+  }
+  function ngf23FixedDialogOk(w, h, vw, vh) { // fixed-only = thulo matra
+    return (+w || 0) >= Math.max(1, +vw || 0) * 0.8
+      && (+h || 0) >= Math.max(1, +vh || 0) * 0.55;
   }
   /*NGF5-PURE-END*/
 
@@ -1117,12 +1149,12 @@
 
   var root = document.createElement("section"); root.id = "ngf-root"; root.setAttribute("aria-label","Neshan Games Points ra FM");
   root.innerHTML =
-    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v22 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
+    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v23 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
     + '<button id="ngf-fm-btn" type="button">📻 FM</button></div>'
     + '<div id="ngf-record-card" role="status">🏆 0 wins · 🎮 0 plays · 🪙 0 · ⭐ 0 pts · 🔥 0<span class="ngf-rc-recent"></span></div>' 
     + '<div id="ngf-entry" role="status"></div>'
     + '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v22</span></h3>'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v23</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
     + (ON_GAME ? '' : '<div style="font-size:12px;color:#fbbf24;margin-top:4px">🎮 Game kholnus — record dialog bhitra dekhinchha</div>')
     + '<div class="ngf-grid">'
@@ -1227,6 +1259,11 @@
     } catch (e) { return true; }
   }
   function ngfElText(el) { return (el.textContent || "").replace(/\s+/g, " ").trim(); }
+  function ngf23InArticle(el) { // v23: post/article/header bhitra kahile hoina
+    return !!(el && el.closest && el.closest(
+      "article,header,nav,footer,aside,.post-body,.post-outer,"
+      + ".entry-content,.post,.blog-posts"));
+  }
   function ngfLineContainer(el) { // inline span bhaye eutai line ko block container samma
     var t = ngfElText(el), up = el;
     while (up.parentElement && up.parentElement !== document.body
@@ -2736,6 +2773,7 @@
       var el = els[i];
       if (el.closest && el.closest("#ngf-root,#ngf14-race,.ngf13-panel,.ngf13-hud,"
           + ".ngf-hd-car,.ngf15-bar,header,footer,nav")) continue;
+      if (ngf23InArticle(el)) continue; // v23 post hero leak band
       if (!ngfVisibleEl(el)) continue;
       var r = el.getBoundingClientRect();
       var dlg = ngf15DialogLike(el);
@@ -2748,6 +2786,12 @@
         var dr17 = dlg17.getBoundingClientRect();
         if (!ngf17Gate({ dialog: true, mediaW: r.width, mediaH: r.height,
             dialogW: dr17.width, dialogH: dr17.height,
+            list: ngf17IsListText(ngfElText(dlg17).slice(0, 900)) })) continue;
+        // v23: open games dialog + game cues BOTH chahinchha
+        var g23 = ngf21GameFor(ngfElText(dlg17).slice(0, 8000));
+        if (!ngf23Gate({ dialog: true, game: g23, mediaTag: el.tagName,
+            inArticle: ngf23InArticle(el), dialogW: dr17.width,
+            dialogH: dr17.height, vw: innerWidth, vh: innerHeight,
             list: ngf17IsListText(ngfElText(dlg17).slice(0, 900)) })) continue;
       } catch (e18) { continue; }
       var score = r.width * r.height * (dlg ? 2 : 1);
@@ -2818,8 +2862,7 @@
     var dupes = document.querySelectorAll(".ngf15-bar,#ngf15-bar");
     for (var i = 0; i < dupes.length; i++)
       if (dupes[i] !== ngf15Bar) dupes[i].remove(); // dedupe
-    if (ngf15Bar.previousElementSibling !== media) // move change ma matra
-      media.parentNode.insertBefore(ngf15Bar, media.nextSibling);
+    if (ngf15Bar.isConnected) ngf15Bar.remove(); // v23 bar chhaina
     ngf15MuteLabel();
     ngf15EventScan(box);
   }
@@ -2918,6 +2961,7 @@
   var ngf17SeenMedia = null, ngf17SeenSince = 0; // v18 stability
   function ngf17DialogFor(media) { // strict: fixed/dialog/modal ancestor matra
     if (!media || !media.isConnected || !ngfVisibleEl(media)) return null;
+    if (ngf23InArticle(media)) return null; // v23 post/article kahile hoina
     var up = media.parentElement;
     for (var u = 0; u < 14 && up && up !== document.body
         && up !== document.documentElement; u++) {
@@ -2928,7 +2972,10 @@
       var dlg = up.tagName === "DIALOG" || up.getAttribute("role") === "dialog"
         || /(^|[-_ ])(modal|dialog|game[-_]?box|game[-_]?wrap|overlay)([-_ ]|$)/i
              .test(String(up.className || "") + " " + String(up.id || ""));
-      if ((fixed || dlg) && ngfVisibleEl(up)
+      // v23: modal/dialog class nabhai fixed matra bhaye thulo
+      // (80%vw x 55%vh) hunu parchha — post ko fixed bar/hero hoina
+      if (((dlg) || (fixed && ngf23FixedDialogOk(ur.width, ur.height,
+              innerWidth, innerHeight))) && ngfVisibleEl(up)
           && ur.width >= Math.min(300, innerWidth * 0.55)
           && ur.height >= Math.min(300, innerHeight * 0.4)
           && ur.bottom > 0 && ur.top < innerHeight)
@@ -2958,7 +3005,8 @@
     try { ngfSyncV17Inner(); }
     catch (e) { try { ngf17RemoveFrame(); } catch (e2) {} }
   }
-  function ngfSyncV17Inner() {
+  function ngfSyncV17Inner() { // v23 frame removed, sound v19 bata
+    ngf17RemoveFrame(); return;
     if (document.hidden) return;
     if (typeof ngf19Game !== "undefined" && ngf19Game) { // v21 frame matra, double hoina
       ngf17RemoveFrame(); return; }
@@ -3641,7 +3689,8 @@
   var ngf18Style = document.createElement("style"); ngf18Style.id = "ngf18-style";
   ngf18Style.textContent = ngf18CardCss();
   (document.head || document.documentElement).appendChild(ngf18Style);
-  function ngf18PolishList() {
+  function ngf18PolishList() { // v23 list frame/glow removed
+    return;
     if (document.hidden) return;
     var bodyTxt = document.body ? ngfElText(document.body).slice(0, 4000) : "";
     if (!ngf17IsListText(bodyTxt) && !/games\s*&\s*fun/i.test(bodyTxt)) return;
@@ -3688,10 +3737,8 @@
   (document.head || document.documentElement).appendChild(ngf19Style);
   var ngf19Frame = document.createElement("div");
   ngf19Frame.id = "ngf19-frame"; ngf19Frame.setAttribute("aria-hidden", "true");
-  ngf19Frame.innerHTML = '<div class="ngf19-light"></div><div class="ngf19-vig"></div>'
-    + '<span id="ngf19-chip"></span><div id="ngf19-pockets"></div>'
-    + '<div id="ngf20-art"></div>'
-    + '<button id="ngf22-car" type="button">🚗 Car · tap change</button>';
+  // v23: frame/chip/strip chhaina — art matra (turbo car / pool balls)
+  ngf19Frame.innerHTML = '<div id="ngf20-art"></div>';
   var ngf19Game = null, ngf19Media = null, ngf19Dlg = null, ngf19Key = "";
   var ngf19Seen = null, ngf19SeenSince = 0, ngf19LastAt = {}, ngf19EvWas = "";
   var ngf20Eng = null, ngf20Steer = 0, ngf20NitroUntil = 0, ngf20ArtGame = "";
@@ -3765,18 +3812,27 @@
     for (var i = 0; i < els.length && i < 900; i++) {
       var el = els[i];
       if (el.closest && el.closest("#ngf-root,#ngf19-frame,#ngf17-frame,header,footer,nav")) continue;
+      if (ngf23InArticle(el)) continue; // v23 post container dialog hoina
       if (!ngfVisibleEl(el)) continue;
       var r = el.getBoundingClientRect();
       if (r.width < Math.min(300, innerWidth * 0.55)
           || r.height < Math.min(300, innerHeight * 0.4)) continue;
       var pos = ""; try { pos = getComputedStyle(el).position; } catch (e) {}
-      var dlgLike = pos === "fixed" || el.tagName === "DIALOG"
+      var modalLike = el.tagName === "DIALOG"
         || el.getAttribute("role") === "dialog"
-        || /(modal|dialog|game[-_]?box|game[-_]?wrap|overlay)/i
+        || /(modal|dialog|game[-_]?box|game[-_]?wrap)/i
              .test(String(el.className || "") + " " + String(el.id || ""));
+      // v23: "overlay" class / fixed matra pugena — fixed bhaye thulo
+      var dlgLike = modalLike || (pos === "fixed"
+        && ngf23FixedDialogOk(r.width, r.height, innerWidth, innerHeight));
       if (!dlgLike) continue;
-      var txt = ngfElText(el).slice(0, 2000);
-      if (!ngf21GameFor(txt)) continue; // list/homepage = null
+      var txt = ngfElText(el).slice(0, 8000);
+      var gfb = ngf21GameFor(txt);
+      if (!gfb) continue; // list/homepage/post = null (game cues chahinchha)
+      if (!ngf23Gate({ dialog: true, game: gfb, mediaTag: "canvas",
+          inArticle: false, dialogW: r.width, dialogH: r.height,
+          vw: innerWidth, vh: innerHeight,
+          list: ngf17IsListText(txt.slice(0, 900)) })) continue;
       var area = r.width * r.height;
       if (area < bestArea) { bestArea = area; best = el; } // sabaibhanda sano dialog
     }
@@ -3785,6 +3841,8 @@
     for (var j = 0; j < kids.length && j < 500; j++) {
       var k = kids[j];
       if (k.closest && k.closest("#ngf-root,#ngf19-frame,#ngf17-frame,.ngf15-bar")) continue;
+      if (ngf23InArticle(k)) continue; // v23
+      if (k.tagName === "IMG") continue; // v23 hero img stage hoina
       if (!ngfVisibleEl(k)) continue;
       var kr = k.getBoundingClientRect();
       if (kr.width < 200 || kr.height < 140) continue;
@@ -3816,6 +3874,12 @@
         dialogW: dr.width, dialogH: dr.height, list: ngf17IsListText(txt) })) {
       ngf19Remove(); return;
     }
+    // v23 leak gate: post/homepage/list ma frame kahile basdaina
+    if (!ngf23Gate({ dialog: true, game: game, mediaTag: media.tagName,
+        inArticle: ngf23InArticle(media) || ngf23InArticle(dlg),
+        dialogW: dr.width, dialogH: dr.height,
+        vw: innerWidth, vh: innerHeight,
+        list: ngf17IsListText(txt) })) { ngf19Remove(); return; }
     if (ngf19Seen !== media) { // stability: init bichma nachhune
       if (ngf19Frame.isConnected) ngf19Remove();
       ngf19Seen = media; ngf19SeenSince = Date.now(); return;
@@ -3848,31 +3912,17 @@
       ngf19Frame.style.top = (r.top - pr.top + host.scrollTop) + "px";
       ngf19Frame.style.width = r.width + "px";
       ngf19Frame.style.height = r.height + "px";
-      ngf19Frame.style.border = "3px solid " + th.accent;
+      ngf19Frame.style.border = "none"; // v23 frame chhaina
       ngf19Frame.style.background = "transparent";
-      ngf19Frame.style.boxShadow = "0 18px 44px " + th.glow + ", " + th.edge;
+      ngf19Frame.style.boxShadow = "none";
       ngf19Frame.dataset.game = game;
-      ngf19Frame.querySelector(".ngf19-light").style.background = th.light;
-      var chip = ngf19Frame.querySelector("#ngf19-chip");
-      if (chip.textContent !== th.chip) chip.textContent = th.chip;
-      var pk = ngf19Frame.querySelector("#ngf19-pockets");
-      pk.innerHTML = game === "pool8"
-        ? ["left:2px;top:2px","left:calc(50% - 11px);top:2px","right:2px;top:2px",
-           "left:2px;bottom:2px","left:calc(50% - 11px);bottom:2px","right:2px;bottom:2px"]
-          .map(function (s) { return '<span class="ngf19-pocket" style="' + s + '"></span>'; }).join("")
-        : "";
     }
     if (ngf20ArtGame !== game) { // visible realistic art, ekchoti
       ngf20ArtGame = game;
+      // v23: turbo supercar / pool balls-cue matra; aru game sound only
       ngf19Frame.querySelector("#ngf20-art").innerHTML =
         game === "turbo" ? ngf20CarSvg(ngf22CarIdx)
-        : game === "pool8" ? ngf20PoolSvg() : ngf21ArtSvg(game);
-      var chip20 = ngf19Frame.querySelector("#ngf19-chip");
-      chip20.textContent = game === "turbo"
-        ? "🏎 TURBO RACER 3D · REALISTIC v22"
-        : game === "pool8" ? "🎱 8 BALL PRO · REALISTIC v22"
-        : ngf21Theme(game).chip;
-      ngf22CarLabel();
+        : game === "pool8" ? ngf20PoolSvg() : "";
     }
     var speed20 = ngf20Speed(txt);
     var art20 = ngf19Frame.querySelector("#ngf20-art");
@@ -3898,8 +3948,13 @@
     ngf19EvWas = ev;
   }
   document.addEventListener("pointerdown", function (e) { // dialog bhitra matra
-    if (e.target && e.target.closest && e.target.closest("#ngf22-car")
-        && ngf19Game === "turbo") { // v22 car style change
+    if (ngf19Game === "turbo" && ngf19Dlg && ngf19Dlg.contains(e.target)
+        && e.clientX >= ngf19Dlg.getBoundingClientRect().left
+             + ngf19Dlg.getBoundingClientRect().width * 0.38
+        && e.clientX <= ngf19Dlg.getBoundingClientRect().left
+             + ngf19Dlg.getBoundingClientRect().width * 0.62
+        && !/nitro|n2o|brake/i.test((e.target.textContent || ""))) {
+      // v23 center tap = next realistic car (chip chhaina)
       ngf22CarIdx = ngf22CarNext(ngf22CarIdx);
       try { localStorage.setItem("ngf22_car", String(ngf22CarIdx)); } catch (err) {}
       ngf19Frame.querySelector("#ngf20-art").innerHTML = ngf20CarSvg(ngf22CarIdx);
@@ -3928,8 +3983,6 @@
     }
   }, { capture: true, passive: true });
   document.addEventListener("click", function (e) {
-    if (e.target && e.target.closest && e.target.closest("#ngf22-car"))
-      e.stopPropagation(); // car tap le game nachhune
     setTimeout(ngfSyncV19, 30); setTimeout(ngfSyncV19, 300); }, true);
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") setTimeout(ngfSyncV19, 30); }, true);
