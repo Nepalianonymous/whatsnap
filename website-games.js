@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v19 (ADDITIVE ONLY)
+   NeshanRai Website Games — Firebase overlay v20 (ADDITIVE ONLY)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v19";
+  var NGF_VERSION = "v20";
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
   var GAME_WORDS = ["game","ludo","quiz","snake","chess","carrom","cricket",
@@ -826,6 +826,100 @@
       + "@media (max-width:560px){#ngf19-frame{border-radius:12px!important}#ngf19-chip{font-size:9px!important}}"
       + "@media (prefers-reduced-motion:reduce){#ngf19-frame{transition:none!important}}";
   }
+
+  // v20 pure helpers: cue-gate (title Pumpkin Pass bhaye pani), speed,
+  // visible realistic supercar / pool art (dialog bhitra matra)
+  function ngf20GameFor(t) {
+    t = String(t || "").toLowerCase();
+    if (/search\s+\d+\s+games|game\s+folders/.test(t)) return null;
+    var race = /\bpos\b/.test(t) && /brake/.test(t)
+      && /(n2o|nitro)/.test(t);
+    if (race || (/km\/h/.test(t) && /\bpos\b/.test(t) && /brake/.test(t)))
+      return "turbo";
+    if (/8\s*ball/.test(t)
+        && /(cue|aim|shoot|power|rack|solids|stripes|pool|physics|online|computer)/.test(t))
+      return "pool8";
+    if (/turbo\s*racer/.test(t)) return "turbo";
+    return null;
+  }
+  function ngf20Speed(t) { // "120 KM/H" bata, nabhe 0
+    var m = String(t || "").match(/(\d{1,3})\s*km\/h/i);
+    return m ? Math.min(320, +m[1]) : 0;
+  }
+  function ngf20EngineHz(speed, nitro) {
+    return Math.round(58 + Math.min(320, Math.max(0, +speed || 0)) * 1.15
+      + (nitro ? 55 : 0));
+  }
+  function ngf20CarSvg() { // detailed rear supercar, blocky car chhopne
+    return '<svg viewBox="0 0 420 230" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+    + '<defs><linearGradient id="ngf20body" x1="0" y1="0" x2="0" y2="1">'
+    + '<stop offset="0" stop-color="#fde047"/><stop offset=".45" stop-color="#facc15"/>'
+    + '<stop offset="1" stop-color="#a16207"/></linearGradient>'
+    + '<linearGradient id="ngf20glass" x1="0" y1="0" x2="0" y2="1">'
+    + '<stop offset="0" stop-color="#334155"/><stop offset="1" stop-color="#020617"/></linearGradient>'
+    + '<radialGradient id="ngf20tyre"><stop offset=".55" stop-color="#111827"/>'
+    + '<stop offset="1" stop-color="#000"/></radialGradient></defs>'
+    + '<ellipse cx="210" cy="212" rx="185" ry="16" fill="rgba(0,0,0,.55)"/>'
+    + '<rect x="38" y="52" width="344" height="14" rx="7" fill="#111827"/>'
+    + '<rect x="38" y="52" width="344" height="5" rx="2" fill="#475569"/>'
+    + '<path d="M92 66 L118 104 M328 66 L302 104" stroke="#111827" stroke-width="13"/>'
+    + '<path d="M70 196 L58 128 Q62 102 105 94 L132 58 Q140 44 168 42 L252 42 Q280 44 288 58 L315 94 Q358 102 362 128 L350 196 Q348 208 332 208 L88 208 Q72 208 70 196Z" fill="url(#ngf20body)"/>'
+    + '<path d="M132 92 L152 56 Q156 50 168 50 L252 50 Q264 50 268 56 L288 92 Q210 104 132 92Z" fill="url(#ngf20glass)"/>'
+    + '<path d="M150 58 L196 54 L168 92 L140 90Z" fill="rgba(255,255,255,.28)"/>'
+    + '<path d="M196 42 L210 42 L214 208 L198 208Z M224 42 L238 42 L246 208 L230 208Z" fill="#111827" opacity=".85"/>'
+    + '<path d="M62 132 Q120 118 210 122 Q300 118 358 132 L354 150 Q210 136 66 150Z" fill="rgba(255,255,255,.35)"/>'
+    + '<rect x="76" y="140" width="104" height="15" rx="7" fill="#7f1d1d"/>'
+    + '<rect x="240" y="140" width="104" height="15" rx="7" fill="#7f1d1d"/>'
+    + '<rect x="80" y="143" width="96" height="6" rx="3" fill="#ef4444"/>'
+    + '<rect x="244" y="143" width="96" height="6" rx="3" fill="#ef4444"/>'
+    + '<circle cx="92" cy="146" r="4" fill="#fecaca"/><circle cx="112" cy="146" r="4" fill="#fecaca"/>'
+    + '<circle cx="308" cy="146" r="4" fill="#fecaca"/><circle cx="328" cy="146" r="4" fill="#fecaca"/>'
+    + '<rect x="168" y="162" width="84" height="24" rx="4" fill="#f8fafc" stroke="#94a3b8"/>'
+    + '<text x="210" y="179" text-anchor="middle" font-size="15" font-weight="900" fill="#0f172a">VDJ·HD</text>'
+    + '<path d="M84 208 L104 184 L316 184 L336 208Z" fill="#111827"/>'
+    + '<path d="M140 206 L152 188 M180 206 L186 188 M240 206 L234 188 M280 206 L268 188" stroke="#475569" stroke-width="6"/>'
+    + '<circle cx="118" cy="198" r="9" fill="#1f2937" stroke="#cbd5e1" stroke-width="3"/>'
+    + '<circle cx="302" cy="198" r="9" fill="#1f2937" stroke="#cbd5e1" stroke-width="3"/>'
+    + '<ellipse class="ngf20-flame" cx="118" cy="214" rx="10" ry="6" fill="#38bdf8"/>'
+    + '<ellipse class="ngf20-flame" cx="302" cy="214" rx="10" ry="6" fill="#38bdf8"/>'
+    + '<rect x="42" y="150" width="42" height="58" rx="12" fill="url(#ngf20tyre)"/>'
+    + '<rect x="336" y="150" width="42" height="58" rx="12" fill="url(#ngf20tyre)"/>'
+    + '<path d="M48 158 L78 158 M48 172 L78 172 M48 186 L78 186 M342 158 L372 158 M342 172 L372 172 M342 186 L372 186" stroke="#374151" stroke-width="4"/>'
+    + '<circle cx="63" cy="196" r="10" fill="#1f2937" stroke="#e5e7eb" stroke-width="3"/>'
+    + '<circle cx="357" cy="196" r="10" fill="#1f2937" stroke="#e5e7eb" stroke-width="3"/>'
+    + '<path d="M84 104 Q60 112 56 132 L84 128Z M336 104 Q360 112 364 132 L336 128Z" fill="#eab308"/>'
+    + '</svg>';
+  }
+  function ngf20PoolSvg() { // realistic balls + cue strip (frame edge)
+    function ball(x, c, n) {
+      return '<circle cx="' + x + '" cy="34" r="17" fill="' + c + '"/>'
+        + '<circle cx="' + x + '" cy="34" r="9" fill="#fff"/>'
+        + '<text x="' + x + '" y="38" text-anchor="middle" font-size="10" font-weight="900" fill="#111">' + n + '</text>'
+        + '<ellipse cx="' + (x - 6) + '" cy="26" rx="6" ry="4" fill="rgba(255,255,255,.75)"/>';
+    }
+    return '<svg viewBox="0 0 420 68" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+    + '<defs><linearGradient id="ngf20cue" x1="0" y1="0" x2="1" y2="0">'
+    + '<stop offset="0" stop-color="#451a03"/><stop offset=".7" stop-color="#d6a35c"/>'
+    + '<stop offset="1" stop-color="#fde68a"/></linearGradient></defs>'
+    + '<rect x="0" y="52" width="420" height="9" rx="4" fill="url(#ngf20cue)" transform="rotate(-3 210 56)"/>'
+    + '<rect x="404" y="40" width="14" height="9" rx="3" fill="#38bdf8" transform="rotate(-3 210 56)"/>'
+    + ball(52, "#facc15", "1") + ball(96, "#2563eb", "2") + ball(140, "#dc2626", "3")
+    + ball(210, "#111827", "8") + ball(280, "#f59e0b", "9") + ball(324, "#16a34a", "6")
+    + ball(368, "#7c3aed", "4")
+    + '<circle cx="176" cy="34" r="16" fill="#f8fafc"/><ellipse cx="170" cy="27" rx="6" ry="4" fill="#fff"/>'
+    + '</svg>';
+  }
+  function ngf20Css() {
+    return "#ngf20-art{position:absolute!important;left:50%!important;pointer-events:none!important;"
+      + "z-index:5!important;will-change:transform!important;transition:transform .18s ease-out!important}"
+      + "#ngf20-art svg{width:100%!important;height:auto!important;display:block!important;"
+      + "filter:drop-shadow(0 14px 18px rgba(0,0,0,.55))!important}"
+      + "#ngf19-frame[data-game='turbo'] #ngf20-art{bottom:5%!important;width:68%!important;max-width:430px!important}"
+      + "#ngf19-frame[data-game='pool8'] #ngf20-art{bottom:1.5%!important;width:88%!important;max-width:520px!important}"
+      + "#ngf20-art .ngf20-flame{opacity:0!important;transition:opacity .15s!important}"
+      + "#ngf19-frame.ngf20-nitro #ngf20-art .ngf20-flame{opacity:.95!important}"
+      + "@media (prefers-reduced-motion:reduce){#ngf20-art{transition:none!important}}";
+  }
   /*NGF5-PURE-END*/
 
   var me = { points: 0, coins: 0, wins: 0, losses: 0, plays: 0, xp: 0, level: 1, bestScore: 0, lastDaily: "", badges: [],
@@ -889,12 +983,12 @@
 
   var root = document.createElement("section"); root.id = "ngf-root"; root.setAttribute("aria-label","Neshan Games Points ra FM");
   root.innerHTML =
-    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v19 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
+    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v20 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
     + '<button id="ngf-fm-btn" type="button">📻 FM</button></div>'
     + '<div id="ngf-record-card" role="status">🏆 0 wins · 🎮 0 plays · 🪙 0 · ⭐ 0 pts · 🔥 0<span class="ngf-rc-recent"></span></div>' 
     + '<div id="ngf-entry" role="status"></div>'
     + '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v19</span></h3>'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v20</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
     + (ON_GAME ? '' : '<div style="font-size:12px;color:#fbbf24;margin-top:4px">🎮 Game kholnus — record dialog bhitra dekhinchha</div>')
     + '<div class="ngf-grid">'
@@ -3453,15 +3547,39 @@
      ma frame kahile basdaina, banda = turuntai remove. Canvas art/
      logic/backing NO TOUCH — perceived-HD satya limit README ma. */
   var ngf19Style = document.createElement("style"); ngf19Style.id = "ngf19-style";
-  ngf19Style.textContent = ngf19Css();
+  ngf19Style.textContent = ngf19Css() + ngf20Css();
   (document.head || document.documentElement).appendChild(ngf19Style);
   var ngf19Frame = document.createElement("div");
   ngf19Frame.id = "ngf19-frame"; ngf19Frame.setAttribute("aria-hidden", "true");
   ngf19Frame.innerHTML = '<div class="ngf19-light"></div><div class="ngf19-vig"></div>'
-    + '<span id="ngf19-chip"></span><div id="ngf19-pockets"></div>';
+    + '<span id="ngf19-chip"></span><div id="ngf19-pockets"></div>'
+    + '<div id="ngf20-art"></div>';
   var ngf19Game = null, ngf19Media = null, ngf19Dlg = null, ngf19Key = "";
   var ngf19Seen = null, ngf19SeenSince = 0, ngf19LastAt = {}, ngf19EvWas = "";
+  var ngf20Eng = null, ngf20Steer = 0, ngf20NitroUntil = 0, ngf20ArtGame = "";
+  function ngf20EngineStop() { try { if (ngf20Eng) { ngf20Eng.g.gain.value = 0;
+    ngf20Eng.o.stop(); ngf20Eng.o2.stop(); } } catch (e) {} ngf20Eng = null; }
+  function ngf20Engine(speed) { // continuous rev, gesture pachhi matra start
+    if (ngf19Game !== "turbo" || ngfRaceMuted) { ngf20EngineStop(); return; }
+    var ac = ngf12Audio(); if (!ac) return;
+    try {
+      if (!ngf20Eng) {
+        var o = ac.createOscillator(), o2 = ac.createOscillator();
+        var f = ac.createBiquadFilter(), g = ac.createGain();
+        o.type = "sawtooth"; o2.type = "square"; f.type = "lowpass";
+        f.frequency.value = 900; g.gain.value = 0;
+        o.connect(f); o2.connect(f); f.connect(g); g.connect(ac.destination);
+        o.start(); o2.start(); ngf20Eng = { o: o, o2: o2, f: f, g: g };
+      }
+      var hz = ngf20EngineHz(speed, Date.now() < ngf20NitroUntil), t = ac.currentTime;
+      ngf20Eng.o.frequency.setTargetAtTime(hz, t, 0.08);
+      ngf20Eng.o2.frequency.setTargetAtTime(hz * 2.02, t, 0.08);
+      ngf20Eng.f.frequency.setTargetAtTime(700 + hz * 4, t, 0.1);
+      ngf20Eng.g.gain.setTargetAtTime(0.035 + Math.min(0.05, speed / 4000), t, 0.12);
+    } catch (e) {}
+  }
   function ngf19Remove() {
+    ngf20EngineStop(); ngf20ArtGame = "";
     if (ngf19Frame.isConnected) ngf19Frame.remove();
     if (ngf19Media && ngf19Media.classList) ngf19Media.classList.remove("ngf19-media");
     ngf19Game = null; ngf19Media = null; ngf19Dlg = null; ngf19Key = "";
@@ -3501,12 +3619,12 @@
     var media = ngf15FindMedia();
     var dlg = media ? ngf17DialogFor(media) : null;
     if (!media || !dlg) { ngf19Remove(); return; }
-    var txt = ngfElText(dlg).slice(0, 900);
-    var game = ngf19GameFor(txt + " " + document.title);
+    var txt = ngfElText(dlg).slice(0, 2000);
+    var game = ngf20GameFor(txt) || ngf19GameFor(txt);
     if (!game) { ngf19Remove(); return; } // aru game = no touch
-    if (game === "turbo") { // v16 strict race gate ustai
+    if (game === "turbo") { // race canvas nai media (cue gate, title hoina)
       var ctx16 = ngf16RaceCtx();
-      if (!ctx16 || ctx16.canvas !== media) { ngf19Remove(); return; }
+      if (ctx16 && ctx16.canvas) { media = ctx16.canvas; dlg = ctx16.dialog || dlg; }
     }
     var r = media.getBoundingClientRect(), dr = dlg.getBoundingClientRect();
     if (!ngf19Gate({ dialog: true, game: game, mediaW: r.width, mediaH: r.height,
@@ -3559,6 +3677,25 @@
           .map(function (s) { return '<span class="ngf19-pocket" style="' + s + '"></span>'; }).join("")
         : "";
     }
+    if (ngf20ArtGame !== game) { // visible realistic art, ekchoti
+      ngf20ArtGame = game;
+      ngf19Frame.querySelector("#ngf20-art").innerHTML =
+        game === "turbo" ? ngf20CarSvg() : ngf20PoolSvg();
+      var chip20 = ngf19Frame.querySelector("#ngf19-chip");
+      chip20.textContent = game === "turbo"
+        ? "🏎 TURBO RACER 3D · REALISTIC v20" : "🎱 8 BALL PRO · REALISTIC v20";
+    }
+    var speed20 = ngf20Speed(txt);
+    var art20 = ngf19Frame.querySelector("#ngf20-art");
+    if (art20) {
+      var bob = game === "turbo" ? Math.min(6, speed20 / 40) : 0;
+      art20.style.transform = "translate(-50%,0) translateX("
+        + (ngf20Steer * 26) + "px) translateY(" + (-bob) + "px) rotate("
+        + (ngf20Steer * 2.2) + "deg) scale(" + (1 + Math.min(.06, speed20 / 5000)) + ")";
+    }
+    ngf19Frame.classList.toggle("ngf20-nitro", Date.now() < ngf20NitroUntil);
+    if (ngf20Eng) ngf20Engine(speed20); // rev speed sanga
+    ngf20Steer *= 0.55;
     // event transition sound (pocket/win/crash/finish), scan cap
     var ev = "", els = dlg.querySelectorAll("div,span,p,h1,h2,h3");
     for (var j = 0; j < els.length && j < 250; j++) {
@@ -3574,11 +3711,18 @@
     var t = e.target, txt = ((t.textContent || "") + " "
       + (t.getAttribute && t.getAttribute("aria-label") || "")).toLowerCase().slice(0, 60);
     if (ngf19Game === "pool8") {
-      if (/shoot|strike|power|aim|🎱/.test(txt) || t === ngf19Media) ngf19Play("cue");
+      ngf19Play("cue"); // tap = cue strike + ball clack
     } else {
-      if (/nitro|n2o|boost/.test(txt)) ngf19Play("nitro");
-      else if (/brake/.test(txt)) ngf19Play("brake");
-      else if (/gas|accel|▲|⬆/.test(txt) || t === ngf19Media) ngf19Play("rev");
+      var rr = ngf19Dlg.getBoundingClientRect();
+      if (e.clientX < rr.left + rr.width * 0.38) ngf20Steer = -1;
+      else if (e.clientX > rr.left + rr.width * 0.62) ngf20Steer = 1;
+      ngf20Engine(ngf20Speed(ngfElText(ngf19Dlg).slice(0, 2000)) || 40);
+      if (/nitro|n2o|boost/.test(txt)) {
+        ngf20NitroUntil = Date.now() + 1400; ngf19Play("nitro");
+        ngf19Frame.classList.add("ngf20-nitro");
+      } else if (/brake/.test(txt)) ngf19Play("brake");
+      else ngf19Play("rev");
+      setTimeout(ngfSyncV19, 60);
     }
   }, { capture: true, passive: true });
   document.addEventListener("click", function () {
