@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v40 (v39 + unified Games entry + cold supervisor arm fix)
+   NeshanRai Website Games — Firebase overlay v41 (v40 regressions fixed: nav-click entry, strict supervisor)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,17 +14,17 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v40";
+  var NGF_VERSION = "v41";
   /* v39 earliest: vxgame stripped by vx8 before Retry -> preserve
      target + reload count in sessionStorage at script load. */
-  var ngf40Target = "", ngf40OpenId = "", ngf40Reloads = 0;
+  var ngf41Target = "", ngf41OpenId = "", ngf41Reloads = 0;
   try {
-    var ngf40M = /[?&](?:vxgame|ngfopen)=([a-z0-9]+)/.exec(location.search)
+    var ngf41M = /[?&](?:vxgame|ngfopen)=([a-z0-9]+)/.exec(location.search)
       || /^#game-([a-z0-9]+)$/.exec(location.hash || "");
-    if (/[?&]ngfopen=/.test(location.search) && ngf40M) ngf40OpenId = ngf40M[1];
-    if (ngf40M) sessionStorage.setItem("ngf40target", ngf40M[1]);
-    ngf40Target = sessionStorage.getItem("ngf40target") || "";
-    ngf40Reloads = parseInt(sessionStorage.getItem("ngf40reloads") || "0", 10) || 0;
+    if (/[?&]ngfopen=/.test(location.search) && ngf41M) ngf41OpenId = ngf41M[1];
+    if (ngf41M) sessionStorage.setItem("ngf41target", ngf41M[1]);
+    ngf41Target = sessionStorage.getItem("ngf41target") || "";
+    ngf41Reloads = parseInt(sessionStorage.getItem("ngf41reloads") || "0", 10) || 0;
   } catch (e) {}
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
@@ -816,12 +816,12 @@
 
   var root = document.createElement("section"); root.id = "ngf-root"; root.setAttribute("aria-label","Neshan Games Points ra FM");
   root.innerHTML =
-    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v40 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
+    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v41 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
     + '<button id="ngf-fm-btn" type="button">📻 FM</button></div>'
     + '<div id="ngf-record-card" role="status">🏆 0 wins · 🎮 0 plays · 🪙 0 · ⭐ 0 pts · 🔥 0<span class="ngf-rc-recent"></span></div>' 
     + '<div id="ngf-entry" role="status"></div>'
     + '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v40</span></h3>'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v41</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
     + (ON_GAME ? '' : '<div style="font-size:12px;color:#fbbf24;margin-top:4px">🎮 Game kholnus — record dialog bhitra dekhinchha</div>')
     + '<div class="ngf-grid">'
@@ -3702,73 +3702,99 @@
   }catch(e){}
   ngf18Every(ngf31Sync, 2000); ngf31Sync();
 
-  /* ---------- v38: deep-link TAKEOVER + independent overlay ----------
-     Why v37 Retry never appeared live: it was appended inside .gm
-     (the hub scroll container, below .gv/.v9lbbar -- below the fold
-     or hidden in-game), and its blank clock was reset by the
-     modal/tiles branches, so the 10s branch often never ran.
-     v38 different approach, own 400ms interval from script load
-     (not the shared scheduler, not blank-clock branches):
-     1) vxgame deep-link: wait hub tiles actually rendered, then
-        click the tile element itself = exact manual tap path
-        (.gm delegated click -> ve(id)), once.
-     2) Broken auto-play already in-game blank: re-open hub list
-        (vx9Hub.open), next tick click tile. Never vx8OpenGames(id).
-     3) Independent fixed overlay in body, z-index max, after 8s
-        with no lobby/board in .gv ONLY (header/Back/Login/badge/
-        toast excluded). Removed when content visible / dialog
-        closed / user Back to tiles. No homepage/post/manual leak:
-        armed only by vxgame/#game- param, or in-game blank known
-        title seen before any user tile tap (vxgame consumed by
-        vx8 replaceState before this script loaded). */
-  /*NGF38-PURE-START*/
-  function ngf38ShouldOverlay(armed, dialogOn, hasContent, blankMs) {
-    return !!(armed && dialogOn && !hasContent && blankMs >= 8000);
+  /* ---------- v41: simplified entry + supervisor ----------
+     v40 regressions (live): intercept matched top-nav too and
+     prevent+stopImmediate killed vx8's own lazy-load sequence;
+     replacement loaded g9.js alone cache-bust (hub DOM/globals
+     not initialised by vx8) so vx9Hub.open() did nothing ->
+     Games & Fun button dead, overlay Retry re-ran same dead
+     load. Supervisor armed on any dialog title and hub tiles
+     did not count as content -> overlay leaked over hub/home.
+     v41 simplify:
+     1) Games & Fun button -> simulate exact top-nav Games click
+        (proven instant new hub). Nav itself never intercepted.
+        No nav + no vx9Hub -> do not prevent (old behaviour).
+     2) Supervisor arms ONLY dialog open with target title, or
+        ngfopen param. Overlay only dialog open + blank >=10s;
+        hidden immediately when tiles/lobby/board/guest visible;
+        never homepage/post.
+     3) Cold deep-link blank dialog: auto sequence at 6s =
+        close/reset dialog, simulate nav Games click, wait tiles,
+        click target tile. Retry = same sequence visibly. */
+  /*NGF41-PURE-START*/
+  function ngf41ShouldOverlay(armed, dialogOn, visible, blankMs) {
+    return !!(armed && dialogOn && !visible && blankMs >= 10000);
   }
-  function ngf38PickTile(tiles, id) {
+  function ngf41IsButtonEntry(href, cls, hasData, inHub, isNav) {
+    if (inHub || isNav) return false;
+    return href === "#games" || !!hasData
+      || /(^|\s)(v31gm|vx8-tool)(\s|$)/.test(cls || "");
+  }
+  function ngf41PickTile(tiles, id) {
     for (var i = 0; i < (tiles || []).length; i++) {
       var t = tiles[i];
       if (t && t.id === id && t.visible && t.text) return t.el || t;
     }
     return null;
   }
-  /*NGF38-PURE-END*/
-  var ngf38Start = Date.now();
-  /* v40: stored target alone must NOT arm on plain homepage
-     (leak after spent budget); param/hash arms, stripped-param
-     case arms via known dialog title in tick. */
-  var ngf38Id = ngf37DeepId || ngf40OpenId
-    || (function () {
+  /*NGF41-PURE-END*/
+  var ngf41Id = ngf37DeepId || ngf41OpenId || (function () {
     var m = /^#game-([a-z0-9]+)$/.exec(location.hash || "");
     return m && ngf31Games.indexOf(m[1]) >= 0 ? m[1] : "";
   })();
-  var ngf38Armed = !!ngf38Id, ngf38Took = false, ngf38Retries = 0,
-      ngf38BlankSince = 0, ngf38Overlay = null, ngf38UserTile = false,
-      ngf38HubOpenedAt = 0, ngf38SeenContent = false, ngf40DialogSeen = false;
+  var ngf41Armed = !!ngf41OpenId, ngf41BlankSince = 0,
+      ngf41Overlay = null, ngf41UserTile = false,
+      ngf41SeqAt = 0, ngf41SeqCount = 0, ngf41TileClicked = false,
+      ngf41Simulating = false;
   try {
     document.addEventListener("click", function (e) {
       var t = e.target;
       if (t && t.closest && t.closest("#vx8G .gc[data-g]")
-          && e.isTrusted) ngf38UserTile = true;
+          && e.isTrusted) ngf41UserTile = true;
     }, true);
   } catch (e) {}
-  function ngf38Hub() { return document.getElementById("vx8G"); }
-  function ngf38ModalVisible(hub) {
+  function ngf41Hub() { return document.getElementById("vx8G"); }
+  function ngf41Cls(el) {
+    return el && el.className && el.className.baseVal !== undefined
+      ? el.className.baseVal : (el && el.className) || "";
+  }
+  function ngf41NavEl(exclude) {
+    var els = [];
+    try {
+      els = document.querySelectorAll(
+        '.vx8-nav, a[href="#games"], [data-vx8-games]');
+    } catch (e) {}
+    var fallback = null;
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el === exclude) continue;
+      if (el.closest && el.closest("#vx8G")) continue;
+      var cls = ngf41Cls(el);
+      if (/(^|\s)vx8-nav(\s|$)/.test(cls)) return el;
+      if (!fallback && !/(^|\s)(v31gm|vx8-tool)(\s|$)/.test(cls)
+          && /game/i.test(el.textContent || "")) fallback = el;
+    }
+    return fallback;
+  }
+  function ngf41SimulateNav(exclude) {
+    var nav = ngf41NavEl(exclude);
+    if (nav) {
+      ngf41Simulating = true;
+      try { nav.click(); } catch (e) {}
+      ngf41Simulating = false;
+      return true;
+    }
+    if (window.vx9Hub && window.vx9Hub.open) {
+      try { window.vx9Hub.open(); return true; } catch (e) {}
+    }
+    return false;
+  }
+  function ngf41ModalVisible(hub) {
     var md = hub && hub.querySelector(".v9modal");
     return !!(md && ngf37Visible(md)
       && (md.textContent || "").replace(/\s+/g, " ").trim().length > 10);
   }
-  function ngf38Content(hub) {
-    if (!hub || !hub.classList.contains("on")) return false;
-    if (ngf38ModalVisible(hub)) return true; /* guest card */
-    /* v40: hub list/tiles text false-OKed v39 content check and
-       cleared flags, so supervisor never fired. Game content only
-       counts in-game (lobby/board/guest modal). */
-    if (!hub.classList.contains("in-game")) return false;
-    var gv = hub.querySelector(".gv");
-    return !!(gv && ngf36HasContent(gv)); /* game body ONLY */
-  }
-  function ngf38Tiles(hub) {
+  function ngf41Tiles(hub) {
     var out = [];
     if (!hub) return out;
     var els = hub.querySelectorAll(".gc[data-g]");
@@ -3781,52 +3807,61 @@
     }
     return out;
   }
-  function ngf38RemoveOverlay() {
-    if (ngf38Overlay) { try { ngf38Overlay.remove(); } catch (e) {} }
-    ngf38Overlay = null;
-    var old = document.getElementById("ngf38-overlay");
+  function ngf41GameContent(hub) {
+    if (!hub || !hub.classList.contains("on")) return false;
+    if (ngf41ModalVisible(hub)) return true; /* guest card */
+    if (!hub.classList.contains("in-game")) return false;
+    var gv = hub.querySelector(".gv");
+    return !!(gv && ngf36HasContent(gv));
+  }
+  function ngf41RemoveOverlay() {
+    if (ngf41Overlay) { try { ngf41Overlay.remove(); } catch (e) {} }
+    ngf41Overlay = null;
+    var old = document.getElementById("ngf41-overlay");
     if (old) old.remove();
   }
-  function ngf38OpenHub() {
-    ngf38HubOpenedAt = Date.now();
+  function ngf41CloseDialog(hub) {
+    if (!hub) return;
+    var btn = null;
+    try { btn = hub.querySelector(".gx,.gclose,[data-close]"); } catch (e) {}
+    if (btn) { try { btn.click(); return; } catch (e) {} }
     try {
-      if (window.vx9Hub && window.vx9Hub.open) window.vx9Hub.open();
-      else if (window.vx8OpenGames) window.vx8OpenGames();
-      else ngf36LoadHub("", function () {
-        try { window.vx9Hub && window.vx9Hub.open(); } catch (e) {}
-      });
+      hub.classList.remove("on");
+      hub.classList.remove("in-game");
     } catch (e) {}
   }
-  /* v39: in-place Retry on poisoned cold deep-link never recovers
-     (v38 live: tap Retry blank 16s). Reload to homepage manual
-     flow with own ngfopen param (not vxgame, no broken race);
-     that load waits tiles then clicks tile = exact manual path.
-     Max 2 reloads, then visible manual Retry only (no loop). */
-  function ngf40Reload() {
-    if (!ngf38Id || ngf40Reloads >= 2) return false;
-    ngf40Reloads++;
-    try {
-      sessionStorage.setItem("ngf40target", ngf38Id);
-      sessionStorage.setItem("ngf40reloads", String(ngf40Reloads));
-    } catch (e) {}
-    location.href = location.pathname + "?m=1&ngfopen=" + ngf38Id
-      + "&cb=" + Date.now() + "#games";
-    return true;
+  function ngf41Sequence() {
+    ngf41SeqCount++;
+    ngf41SeqAt = Date.now();
+    ngf41TileClicked = false;
+    ngf41RemoveOverlay();
+    var hub = ngf41Hub();
+    if (ngf41NavEl(null) && hub && hub.classList.contains("on")
+        && !ngf41GameContent(hub)
+        && !ngf41Tiles(hub).some(function (t) {
+             return t.visible && t.text; })) {
+      ngf41CloseDialog(hub); /* reset poisoned blank dialog */
+    }
+    ngf41SimulateNav(null);
   }
-  function ngf38Retry() {
-    ngf38Retries++;
-    if (ngf40Reload()) return; /* cold + ngfopen blank: reload */
-    /* reload budget spent: manual in-place attempt, overlay back
-       via tick if still blank */
-    ngf38RemoveOverlay();
-    ngf38Took = false;
-    ngf38BlankSince = Date.now();
-    ngf38OpenHub();
+  function ngf41Retry() {
+    if (ngf41SeqCount >= 3 && ngf41Id && ngf41Reloads < 1) {
+      ngf41Reloads++;
+      try {
+        sessionStorage.setItem("ngf41target", ngf41Id);
+        sessionStorage.setItem("ngf41reloads", String(ngf41Reloads));
+      } catch (e) {}
+      location.href = location.pathname + "?m=1&ngfopen=" + ngf41Id
+        + "&cb=" + Date.now() + "#games";
+      return;
+    }
+    ngf41BlankSince = Date.now() - 6000;
+    ngf41Sequence();
   }
-  function ngf38ShowOverlay() {
-    if (ngf38Overlay || document.getElementById("ngf38-overlay")) return;
+  function ngf41ShowOverlay() {
+    if (ngf41Overlay || document.getElementById("ngf41-overlay")) return;
     var d = document.createElement("div");
-    d.id = "ngf38-overlay";
+    d.id = "ngf41-overlay";
     d.style.cssText = "position:fixed;left:50%;bottom:84px;"
       + "transform:translateX(-50%);z-index:2147483647;display:flex;"
       + "align-items:center;gap:12px;background:rgba(17,24,39,.96);"
@@ -3841,132 +3876,98 @@
     b.style.cssText = "border:0;border-radius:999px;background:#f59e0b;"
       + "color:#111827;font-weight:900;font-size:14px;padding:9px 18px;"
       + "cursor:pointer";
-    b.onclick = ngf38Retry;
+    b.onclick = ngf41Retry;
     d.appendChild(span); d.appendChild(b);
     (document.body || document.documentElement).appendChild(d);
-    ngf38Overlay = d;
+    ngf41Overlay = d;
   }
-  function ngf38Tick() {
+  function ngf41Tick() {
     try {
-      var hub = ngf38Hub();
+      var hub = ngf41Hub();
       var dialogOn = !!(hub && hub.classList.contains("on"));
-      if (dialogOn) ngf40DialogSeen = true;
-      /* vxgame consumed before we loaded: in-game blank known title,
-         no user tile tap yet, early in page life -> arm as deep. */
-      if (!ngf38Armed && dialogOn && !ngf38UserTile) {
-        var hid = ngf33GameId(hub);
-        if (hid && !ngf38Content(hub)) { ngf38Id = hid; ngf38Armed = true;
-          try { sessionStorage.setItem("ngf40target", hid); } catch (e) {} }
+      if (!ngf41Armed) {
+        if (ngf41OpenId) ngf41Armed = true;
+        else if (dialogOn && !ngf41UserTile) {
+          var hid = ngf33GameId(hub);
+          if (hid) { ngf41Id = hid; ngf41Armed = true; }
+        }
       }
-      if (!ngf38Armed) return;
-      if (ngf38Content(hub)) {
-        ngf38SeenContent = true;
-        try { sessionStorage.removeItem("ngf40target");
-              sessionStorage.removeItem("ngf40reloads"); } catch (e) {}
-        ngf40Reloads = 0;
-        ngf38BlankSince = 0;
-        ngf38RemoveOverlay();
+      if (!ngf41Armed || !dialogOn) {
+        ngf41RemoveOverlay(); /* never homepage/post/closed */
+        if (!dialogOn) ngf41BlankSince = 0;
         return;
       }
-      var tiles = ngf38Tiles(hub);
-      var tile = ngf38PickTile(tiles, ngf38Id);
-      var anyTile = tiles.some(function (t) { return t.visible && t.text; });
-      if (ngf37UserBack && anyTile) { /* user chose hub list */
-        ngf38BlankSince = 0;
-        ngf38RemoveOverlay();
+      var tiles = ngf41Tiles(hub);
+      var anyTile = tiles.some(function (t) {
+        return t.visible && t.text; });
+      var game = ngf41GameContent(hub);
+      if (game || anyTile) ngf41RemoveOverlay();
+      if (game) {
+        try { sessionStorage.removeItem("ngf41target");
+              sessionStorage.removeItem("ngf41reloads"); } catch (e) {}
+        ngf41Reloads = 0;
+        ngf41BlankSince = 0;
+        ngf41Armed = !!ngf41OpenId && false;
         return;
       }
-      if (!dialogOn && ngf40DialogSeen && !ngf40OpenId) {
-        /* user closed dialog: no leak/hijack. Dialog NEVER seen
-           (cold deep-link) supervisor still arms/fires below. */
-        ngf38RemoveOverlay();
-        return;
-      }
-      if (!ngf38BlankSince) ngf38BlankSince = ngf38SeenContent ? Date.now() : ngf38Start;
-      var blankMs = Date.now() - ngf38BlankSince;
-      /* 1) tiles rendered -> exact manual tap, once */
-      if (tile && dialogOn && !ngf38Took && !ngf37UserBack) {
-        ngf38Took = true;
-        ngf38BlankSince = Date.now();
-        try { tile.click(); } catch (e) {
-          try { window.vx9Hub && window.vx9Hub.play(ngf38Id); } catch (e2) {}
+      if (anyTile) {
+        if (ngf37UserBack) { ngf41Armed = false; return; }
+        var tile = ngf41PickTile(tiles, ngf41Id);
+        if (tile && !ngf41TileClicked) {
+          ngf41TileClicked = true;
+          ngf41BlankSince = Date.now();
+          try { tile.click(); } catch (e) {}
+        } else if (!tile) {
+          /* hub visible but target tile absent: overlay stays
+             hidden (tiles visible); sequence once after 6s */
+          if (!ngf41BlankSince) ngf41BlankSince = Date.now();
+          if (Date.now() - ngf41BlankSince >= 6000
+              && ngf41SeqCount < 2
+              && Date.now() - ngf41SeqAt >= 6000) ngf41Sequence();
         }
         return;
       }
-      /* 2) no tiles (broken auto-play / hub absent): re-open hub
-            list only, then tick 1 clicks the tile */
-      if (!anyTile && blankMs >= 3500
-          && Date.now() - ngf38HubOpenedAt >= 5000
-          && !ngf38ModalVisible(hub)) {
-        ngf38Took = false;
-        ngf38OpenHub();
+      /* dialog open, no tiles, no game content: blank */
+      if (!ngf41BlankSince) ngf41BlankSince = Date.now();
+      var blankMs = Date.now() - ngf41BlankSince;
+      if (blankMs >= 6000 && ngf41SeqCount < 2
+          && Date.now() - ngf41SeqAt >= 6000
+          && !ngf37UserBack) {
+        ngf41Sequence();
+        return;
       }
-      /* v39 auto-recover: cold deep-link (not ngfopen) blank 10s
-         -> reload manual flow once; ngfopen blank -> overlay
-         Retry reloads once more, max 2 total. */
-      if (blankMs >= 10000 && ngf40Reloads < 2
-          && !ngf37UserBack) { ngf40Reload(); return; }
-      /* 3) independent overlay after 8s blank game body */
-      if (ngf38ShouldOverlay(ngf38Armed, dialogOn || blankMs >= 8000,
-            false, blankMs) && (dialogOn || blankMs >= 8000)) {
-        ngf38ShowOverlay();
-      }
+      if (ngf41ShouldOverlay(ngf41Armed, dialogOn, false, blankMs))
+        ngf41ShowOverlay();
     } catch (e) {}
   }
-  setInterval(ngf38Tick, 400);
-  ngf38Tick();
+  setInterval(ngf41Tick, 400);
+  ngf41Tick();
 
-  /* v40 unify Games entries: homepage 'Games & Fun' button and
-     top-nav 'Games' both call vx8OpenGames(), which falls back to
-     OLD hub (no Ludo) if g9.js takes >9s cold, permanently for
-     that click. Intercept on window capture (before vx8 document
-     capture handler), load NEW hub cache-bust, then vx9Hub.open().
-     Button look untouched. */
-  /*NGF40-PURE-START*/
-  function ngf40IsGamesEntry(href, cls, hasData, inHub) {
-    if (inHub) return false;
-    return href === "#games" || !!hasData
-      || /(^|\s)(v31gm|vx8-tool|vx8-nav)(\s|$)/.test(cls || "");
-  }
-  /*NGF40-PURE-END*/
-  var ngf40EntryBusy = false;
-  function ngf40OpenNewHub() {
-    if (window.vx9Hub && window.vx9Hub.open) {
-      try { window.vx9Hub.open(); return; } catch (e) {}
-    }
-    if (ngf40EntryBusy) return;
-    ngf40EntryBusy = true;
-    ngf36LoadHub("", function (ok) {
-      ngf40EntryBusy = false;
-      if (ok && window.vx9Hub && window.vx9Hub.open) {
-        try { window.vx9Hub.open(); return; } catch (e) {}
-      }
-      /* g9 truly unreachable: visible Retry, never silent old hub */
-      ngf38ShowOverlay();
-      var ov = document.getElementById("ngf38-overlay");
-      var rb = ov && ov.querySelector("button");
-      if (rb) rb.onclick = function () {
-        ngf38RemoveOverlay(); ngf40OpenNewHub();
-      };
-    });
-  }
+  /* v41 entry: homepage Games & Fun button simulates top-nav
+     Games click; nav itself untouched (proven instant hub). */
   try {
     window.addEventListener("click", function (e) {
+      if (ngf41Simulating || !e.isTrusted) return;
       var t = e.target;
       if (!t || !t.closest) return;
-      var el = t.closest('a[href="#games"],[data-vx8-games],.v31gm,.vx8-tool,.vx8-nav');
+      var el = t.closest(
+        'a[href="#games"],[data-vx8-games],.v31gm,.vx8-tool');
       if (!el) return;
-      if (!ngf40IsGamesEntry(el.getAttribute && el.getAttribute("href"),
-            el.className && el.className.baseVal !== undefined
-              ? el.className.baseVal : el.className,
+      var isNav = /(^|\s)vx8-nav(\s|$)/.test(ngf41Cls(el))
+        || !!(el.closest && el.closest(".vx8-nav"));
+      if (!ngf41IsButtonEntry(
+            el.getAttribute && el.getAttribute("href"),
+            ngf41Cls(el),
             el.hasAttribute && el.hasAttribute("data-vx8-games"),
-            !!el.closest("#vx8G"))) return;
+            !!(el.closest && el.closest("#vx8G")), isNav)) return;
+      var nav = ngf41NavEl(el);
+      if (!nav && !(window.vx9Hub && window.vx9Hub.open))
+        return; /* cannot do better: old behaviour, no dead button */
       e.preventDefault(); e.stopPropagation();
       if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-      ngf40OpenNewHub();
+      ngf41SimulateNav(el);
     }, true);
   } catch (e) {}
-
 
 
   /* ---------- 9. Start ---------- */
