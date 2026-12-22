@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v34 (v33 + blank body deep fix)
+   NeshanRai Website Games — Firebase overlay v35 (v34 + stuck-loader watchdog fix)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v34";
+  var NGF_VERSION = "v35";
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
   var GAME_WORDS = ["game","ludo","quiz","snake","chess","carrom","cricket",
@@ -805,12 +805,12 @@
 
   var root = document.createElement("section"); root.id = "ngf-root"; root.setAttribute("aria-label","Neshan Games Points ra FM");
   root.innerHTML =
-    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v34 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
+    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v35 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
     + '<button id="ngf-fm-btn" type="button">📻 FM</button></div>'
     + '<div id="ngf-record-card" role="status">🏆 0 wins · 🎮 0 plays · 🪙 0 · ⭐ 0 pts · 🔥 0<span class="ngf-rc-recent"></span></div>' 
     + '<div id="ngf-entry" role="status"></div>'
     + '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v34</span></h3>'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v35</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
     + (ON_GAME ? '' : '<div style="font-size:12px;color:#fbbf24;margin-top:4px">🎮 Game kholnus — record dialog bhitra dekhinchha</div>')
     + '<div class="ngf-grid">'
@@ -3439,9 +3439,6 @@
   }
   function ngf33ContentH(gv) {
     var host = gv.querySelector(".v9sh");
-    var gvH = 0;
-    try { gvH = gv.getBoundingClientRect().height || 0; } catch (e) {}
-    if (gvH >= 80 && host) return gvH; // body dekhirahechha
     if (host && host.shadowRoot) {
       var kids = host.shadowRoot.children, h = 0;
       for (var i = 0; i < kids.length; i++) {
@@ -3454,7 +3451,8 @@
     if (host) return host.getBoundingClientRect().height;
     var ch = gv.children, mh = 0; // old games: light DOM children
     for (var j = 0; j < ch.length; j++) {
-      if (ch[j].id === "ngf33-retry") continue;
+      if (ch[j].id === "ngf33-retry" || ch[j].id === "ngf31-retry"
+          || (ch[j].classList && ch[j].classList.contains("v9load"))) continue;
       mh = Math.max(mh, ch[j].getBoundingClientRect().height || 0);
     }
     return mh;
@@ -3464,7 +3462,7 @@
       var gv = hub && hub.querySelector(".gv");
       var inGame = !!(hub && hub.classList.contains("in-game") && gv);
       var hasLoad = !!(gv && gv.querySelector(".v9load"));
-      if (!inGame || hasLoad || document.hidden) {
+      if (!inGame || document.hidden) {
         ngf33BlankSince = 0; ngf33BlankId = ""; return;
       }
       var id = ngf33GameId(hub);
@@ -3477,12 +3475,15 @@
       if (ngf33BlankId !== id || !ngf33BlankSince) {
         ngf33BlankId = id; ngf33BlankSince = Date.now(); return;
       }
-      if (Date.now() - ngf33BlankSince < 4000) return;
-      var key = "ngf34auto_" + (id || "game");
+      if (Date.now() - ngf33BlankSince < (hasLoad ? 6000 : 4000)) return;
+      var key = "ngf35auto_" + (id || "game");
       var tried = false;
-      try { tried = sessionStorage.getItem(key) === "1"; } catch (e) {}
+      try {
+        var lastTry = +(sessionStorage.getItem(key) || 0);
+        tried = lastTry > 0 && Date.now() - lastTry < 60000;
+      } catch (e) {}
       if (id && !tried) { // pahila in-place re-open (reload hoina)
-        try { sessionStorage.setItem(key, "1"); } catch (e) {}
+        try { sessionStorage.setItem(key, String(Date.now())); } catch (e) {}
         ngf33BlankSince = Date.now(); // feri check 4s pachhi
         var reopen = function () {
           try {
@@ -3509,7 +3510,7 @@
   }
   try {
     var ngf33Style = document.createElement("style");
-    ngf33Style.id = "ngf34-style";
+    ngf33Style.id = "ngf35-style";
     ngf33Style.textContent =
       "#vx8G.in-game .gv{width:100%!important;max-width:560px!important;"
       + "margin:0 auto!important;min-height:0!important;height:auto!important;"
