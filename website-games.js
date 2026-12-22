@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v49 (Ludo deep-link blunt vx8/vx22 kill)
+   NeshanRai Website Games — Firebase overlay v50 (Ludo deep-link immediate own shell)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v49";
+  var NGF_VERSION = "v50";
   /* v39 earliest: vxgame stripped by vx8 before Retry -> preserve
      target + reload count in sessionStorage at script load. */
   var ngf41Target = "", ngf41OpenId = "", ngf41Reloads = 0;
@@ -41,6 +41,165 @@
       var ngf48H = (location.hash || "").replace(/#game-ludo.*$/, "");
       history.replaceState(null, "",
         location.pathname + ngf48Q + ngf48H);
+    }
+  } catch (e) {}
+
+  /* v50 deep-link immediate shell: script start mai kill CSS +
+     own dialog spinner + guard, mirror load pachhi matra.
+     vx8 blank cover le kahilei jitdaina, mirror slow/fail bhaye
+     pani spinner/Retry dekhchha. Pachhi ngf46OpenLudo le yo
+     shell adopt garera lobby render garchha. */
+  try {
+    if (ngf48DeepLudo && !window.__ngf46Open) {
+      window.__ngf46Open = true;
+      window.__ngf50Shell = true;
+      window.__ngf50Adopted = false;
+      var ngf50Hub = null, ngf50Attempt = 0, ngf50Loading = false;
+      var ngf50Kill = function () {
+        try {
+          if (!document.getElementById("ngf49-kill")) {
+            var st = document.createElement("style");
+            st.id = "ngf49-kill";
+            st.textContent =
+              "body #vx8G,body #vx22Load,body [id^=\"vx8\"],"
+              + "body [id^=\"vx22\"],body [class*=\"vx8\"]"
+              + "{display:none!important;visibility:hidden!important;"
+              + "pointer-events:none!important}"
+              + "body #ngf46-ludo{display:block!important;"
+              + "visibility:visible!important;pointer-events:auto!important}";
+            (document.head || document.documentElement).appendChild(st);
+          }
+          try { window.__vx22Deep = null; } catch (e) {}
+          var ld = document.getElementById("vx22Load");
+          if (ld) ld.remove();
+          var hub = document.getElementById("vx8G");
+          if (hub) { ngf50Hub = hub; hub.remove(); }
+          var own = document.getElementById("ngf46-ludo");
+          if (own && document.body
+              && document.body.lastElementChild !== own)
+            document.body.appendChild(own);
+        } catch (e) {}
+      };
+      window.__ngf50StopGuard = function () {
+        try {
+          if (window.__ngf50GuardTimer)
+            clearInterval(window.__ngf50GuardTimer);
+          window.__ngf50GuardTimer = null;
+          var st = document.getElementById("ngf49-kill");
+          if (st) st.remove();
+          if (ngf50Hub && !document.getElementById("vx8G")
+              && document.body) {
+            ngf50Hub.classList.remove("on", "in-game");
+            document.body.appendChild(ngf50Hub);
+          }
+          ngf50Hub = null;
+        } catch (e) {}
+      };
+      var ngf50Close = function () {
+        window.__ngf46Open = false;
+        window.__ngf50Shell = false;
+        window.__ngf50Adopted = false;
+        window.__ngf50StopGuard();
+        try {
+          var own = document.getElementById("ngf46-ludo");
+          if (own) own.remove();
+        } catch (e) {}
+      };
+      var ngf50D = document.createElement("div");
+      ngf50D.id = "ngf46-ludo";
+      ngf50D.style.cssText = "position:fixed;inset:0;z-index:2147483647;"
+        + "overflow-y:auto;-webkit-overflow-scrolling:touch;color:#fff;"
+        + "background:linear-gradient(160deg,#12082e,#071426 60%,#04101f);"
+        + "font-family:system-ui,-apple-system,Roboto,sans-serif";
+      ngf50D.innerHTML =
+        '<style>@keyframes ngf50spin{to{transform:rotate(360deg)}}'
+        + '.ngf50-spinner{width:52px;height:52px;margin:18px auto;'
+        + 'border:6px solid rgba(255,255,255,.25);border-top-color:#f59e0b;'
+        + 'border-radius:50%;animation:ngf50spin .8s linear infinite}</style>'
+        + '<div style="display:flex;align-items:center;gap:10px;'
+        + 'padding:14px 16px;position:sticky;top:0;z-index:2;'
+        + 'background:rgba(10,8,40,.92)"><div style="font-size:20px;'
+        + 'font-weight:900">🎲 VDJ Ludo</div>'
+        + '<div style="opacity:.75;font-size:13px">Free · play with real visitors</div>'
+        + '<button type="button" id="ngf46-x" aria-label="Close" style="margin-left:auto;'
+        + 'width:44px;height:44px;border:0;border-radius:50%;background:#f43f5e;'
+        + 'color:#fff;font-size:20px;font-weight:900;cursor:pointer">✕</button></div>'
+        + '<div id="ngf46-body" style="padding:6px 8px 40px">'
+        + '<div id="ngf50-loading" style="text-align:center;padding:48px 16px;'
+        + 'font-weight:800"><div class="ngf50-spinner"></div>'
+        + 'Loading VDJ Ludo…</div></div>';
+      (document.body || document.documentElement).appendChild(ngf50D);
+      ngf50D.querySelector("#ngf46-x").onclick = ngf50Close;
+      ngf50Kill();
+      window.__ngf50GuardTimer = setInterval(function () {
+        if (window.__ngf46Open) ngf50Kill();
+      }, 150);
+      /* mirror GitHub first, tab.bot alternating, register nabhai
+         samma retry (cache-bust pachhilla attempt ma) */
+      var ngf50Ready = function () {
+        try { return !!(window.vx9G && window.vx9G.ludo); }
+        catch (e) { return false; }
+      };
+      var ngf50LoadNext = function () {
+        if (!window.__ngf46Open || ngf50Ready()) {
+          ngf50Loading = false; return;
+        }
+        ngf50Loading = true;
+        var mirror = ngf50Attempt % 2 === 0;
+        var bust = ngf50Attempt > 1 ? "&r=" + Date.now() : "";
+        var url = mirror
+          ? "https://nepalianonymous.github.io/whatsnap/games-mirror/"
+            + "g9-ludo.js?v=50" + bust
+          : "https://vdjneshan-media.sites.tab.bot/m/g9-ludo.js?v="
+            + (window.__vx9V || "29.0") + "&r=" + Date.now();
+        ngf50Attempt++;
+        var sc = document.createElement("script");
+        sc.async = true; sc.src = url;
+        sc.setAttribute("data-ngf50-ludo", "1");
+        var fin = false;
+        var next = function () {
+          if (fin) return; fin = true;
+          if (ngf50Ready()) { ngf50Loading = false; return; }
+          setTimeout(ngf50LoadNext, 400);
+        };
+        var to = setTimeout(next, 6000);
+        sc.onload = function () { clearTimeout(to); next(); };
+        sc.onerror = function () {
+          clearTimeout(to);
+          try { sc.remove(); } catch (e) {}
+          next();
+        };
+        (document.body || document.documentElement).appendChild(sc);
+      };
+      window.__ngf50LoadRetry = function () {
+        /* Retry tap = turuntai feri load, pending attempt parkhai chhaina */
+        ngf50Attempt = 0;
+        ngf50LoadNext();
+      };
+      ngf50LoadNext();
+      /* 15s load bhayena: own dialog bhitra Retry, blank hoina */
+      var ngf50ShowRetry = function () {
+        try {
+          if (!window.__ngf46Open || ngf50Ready()) return;
+          var body = document.getElementById("ngf46-body");
+          if (!body || body.querySelector(".ngf46-host")
+              || document.getElementById("ngf50-retry")) return;
+          var box = document.createElement("div");
+          box.id = "ngf50-retry-box";
+          box.style.cssText = "text-align:center;padding:8px 16px 32px";
+          box.innerHTML = "Ludo load dhilo bhayo (internet/VPN check garnus). "
+            + '<button type="button" id="ngf50-retry" style="padding:12px 22px;'
+            + 'border:0;border-radius:999px;background:#f59e0b;'
+            + 'font-weight:900;cursor:pointer">Retry</button>';
+          body.appendChild(box);
+          box.querySelector("#ngf50-retry").onclick = function () {
+            try { box.remove(); } catch (e) {}
+            window.__ngf50LoadRetry();
+            setTimeout(ngf50ShowRetry, window.__ngf50RetryMs || 15000);
+          };
+        } catch (e) {}
+      };
+      setTimeout(ngf50ShowRetry, window.__ngf50RetryMs || 15000);
     }
   } catch (e) {}
 
@@ -833,12 +992,12 @@
 
   var root = document.createElement("section"); root.id = "ngf-root"; root.setAttribute("aria-label","Neshan Games Points ra FM");
   root.innerHTML =
-    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v49 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
+    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v50 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
     + '<button id="ngf-fm-btn" type="button">📻 FM</button></div>'
     + '<div id="ngf-record-card" role="status">🏆 0 wins · 🎮 0 plays · 🪙 0 · ⭐ 0 pts · 🔥 0<span class="ngf-rc-recent"></span></div>' 
     + '<div id="ngf-entry" role="status"></div>'
     + '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v49</span></h3>'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v50</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
     + (ON_GAME ? '' : '<div style="font-size:12px;color:#fbbf24;margin-top:4px">🎮 Game kholnus — record dialog bhitra dekhinchha</div>')
     + '<div class="ngf-grid">'
@@ -3454,7 +3613,7 @@
       w.forEach(function (cb) { try { cb(ok); } catch (e) {} });
     };
     done = finish;
-    var urls = [NGF44_MIRROR + file + "?v=49",
+    var urls = [NGF44_MIRROR + file + "?v=50",
                 NGF44_TAB + file + "?v=" + (window.__vx9V || "29.0")
                   + "&r=" + Date.now()];
     var i = 0;
@@ -3488,7 +3647,7 @@
       if (document.querySelector('link[data-ngf46-css]')) return;
       var l = document.createElement("link");
       l.rel = "stylesheet"; l.setAttribute("data-ngf46-css", "1");
-      l.href = NGF44_MIRROR + "g9.css?v=49";
+      l.href = NGF44_MIRROR + "g9.css?v=50";
       l.onerror = function () {
         l.href = NGF44_TAB + "g9.css?v=" + (window.__vx9V || "29.0");
       };
@@ -4515,6 +4674,9 @@
   }
   function ngf46Close() {
     window.__ngf46Open = false; ngf46Opening = false;
+    window.__ngf50Shell = false; window.__ngf50Adopted = false;
+    try { window.__ngf50StopGuard && window.__ngf50StopGuard(); }
+    catch (e) {}
     ngf47HubGuard(false);
     try { ngf46Stop && ngf46Stop.stop && ngf46Stop.stop(); } catch (e) {}
     ngf46Stop = null;
@@ -4546,7 +4708,11 @@
     try { ngf44PreloadVoice(); } catch (e) {}
   }
   function ngf46OpenLudo() {
-    if (window.__ngf46Open || ngf46Opening) return;
+    /* v50: script-start shell chha bhane adopt, feri banaune hoina */
+    var ngf50Adopt = !!(window.__ngf50Shell && !window.__ngf50Adopted
+      && document.getElementById("ngf46-ludo"));
+    if ((window.__ngf46Open || ngf46Opening) && !ngf50Adopt) return;
+    if (ngf50Adopt) window.__ngf50Adopted = true;
     ngf46Opening = true; window.__ngf46Open = true;
     ngf47HubGuard(true);
     /* hub dialog banda: blank body mathi own dialog matra */
@@ -4558,13 +4724,14 @@
       var ov = document.getElementById("ngf46-overlay");
       if (ov) ov.remove();
     } catch (e) {}
-    var d = document.createElement("div");
+    var d = ngf50Adopt ? document.getElementById("ngf46-ludo")
+      : document.createElement("div");
     d.id = "ngf46-ludo";
     d.style.cssText = "position:fixed;inset:0;z-index:2147483647;overflow-y:auto;"
       + "-webkit-overflow-scrolling:touch;color:#fff;"
       + "background:linear-gradient(160deg,#12082e,#071426 60%,#04101f);"
       + "font-family:system-ui,-apple-system,Roboto,sans-serif";
-    d.innerHTML = '<div style="display:flex;align-items:center;gap:10px;'
+    if (!ngf50Adopt) d.innerHTML = '<div style="display:flex;align-items:center;gap:10px;'
       + 'padding:14px 16px;position:sticky;top:0;z-index:2;'
       + 'background:rgba(10,8,40,.92)"><div style="font-size:20px;'
       + 'font-weight:900">🎲 VDJ Ludo</div>'
@@ -4575,7 +4742,8 @@
       + '<div id="ngf46-body" style="padding:6px 8px 40px">'
       + '<div style="text-align:center;padding:48px 16px;font-weight:800">'
       + 'Loading VDJ Ludo…</div></div>';
-    (document.body || document.documentElement).appendChild(d);
+    if (!ngf50Adopt || !d.parentNode)
+      (document.body || document.documentElement).appendChild(d);
     ngf46El = d;
     d.querySelector("#ngf46-x").onclick = ngf46Close;
     var body = d.querySelector("#ngf46-body");
@@ -4601,17 +4769,34 @@
     ngf44Load("g9.js", function () { return !!window.vx9Hub; },
       function () { g9Done = true; maybe(); });
     setTimeout(function () { g9Done = true; maybe(); }, 2500);
-    setTimeout(function () {
-      if (!rendered && window.__ngf46Open && !ludoOk) {
-        body.innerHTML = '<div style="text-align:center;padding:40px 16px">'
-          + 'Ludo load bhayena (internet/VPN check garnus). '
-          + '<button type="button" id="ngf46-retry2" style="padding:12px 22px;'
-          + 'border:0;border-radius:999px;background:#f59e0b;font-weight:900;'
-          + 'cursor:pointer">Retry</button></div>';
-        var rb = body.querySelector("#ngf46-retry2");
-        if (rb) rb.onclick = function () { ngf46Close(); ngf46OpenLudo(); };
+    var ngf50Poll = setInterval(function () {
+      if (rendered || !window.__ngf46Open) {
+        clearInterval(ngf50Poll); return;
       }
-    }, 14000);
+      if (window.vx9Hub) g9Done = true;
+      if (ngf31Ready("ludo")) { ludoOk = true; maybe(); }
+    }, 400);
+    setTimeout(function () {
+      if (!rendered && window.__ngf46Open && !ludoOk
+          && !body.querySelector("#ngf50-retry")) {
+        var box = document.createElement("div");
+        box.id = "ngf50-retry-box";
+        box.style.cssText = "text-align:center;padding:8px 16px 32px";
+        box.innerHTML = "Ludo load dhilo bhayo (internet/VPN check garnus). "
+          + '<button type="button" id="ngf50-retry" style="padding:12px 22px;'
+          + 'border:0;border-radius:999px;background:#f59e0b;'
+          + 'font-weight:900;cursor:pointer">Retry</button>';
+        body.appendChild(box);
+        box.querySelector("#ngf50-retry").onclick = function () {
+          try { box.remove(); } catch (e) {}
+          try { window.__ngf50LoadRetry && window.__ngf50LoadRetry(); }
+          catch (e) {}
+          ngf44Load("g9-ludo.js",
+            function () { return ngf31Ready("ludo"); },
+            function (ok) { ludoOk = ok; maybe(); });
+        };
+      }
+    }, window.__ngf50RetryMs || 15000);
   }
   window.__ngf46OpenLudo = ngf46OpenLudo;
   /* tile click: hub bhanda agadi capture, own dialog */
@@ -4639,7 +4824,9 @@
     try {
       if ((ngf48DeepLudo
            || ngf45DeepId(location.search, location.hash) === "ludo")
-          && !window.__ngf46Open) ngf46OpenLudo();
+          && (!window.__ngf46Open
+              || (window.__ngf50Shell && !window.__ngf50Adopted)))
+        ngf46OpenLudo();
     } catch (e) {}
   }
   try { window.addEventListener("hashchange", ngf46DeepCheck); } catch (e) {}
