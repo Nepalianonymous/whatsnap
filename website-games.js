@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v41 (v40 regressions fixed: nav-click entry, strict supervisor)
+   NeshanRai Website Games — Firebase overlay v42 (g9 preload after vx8 ready; button/deep-link new hub)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v41";
+  var NGF_VERSION = "v42";
   /* v39 earliest: vxgame stripped by vx8 before Retry -> preserve
      target + reload count in sessionStorage at script load. */
   var ngf41Target = "", ngf41OpenId = "", ngf41Reloads = 0;
@@ -22,9 +22,9 @@
     var ngf41M = /[?&](?:vxgame|ngfopen)=([a-z0-9]+)/.exec(location.search)
       || /^#game-([a-z0-9]+)$/.exec(location.hash || "");
     if (/[?&]ngfopen=/.test(location.search) && ngf41M) ngf41OpenId = ngf41M[1];
-    if (ngf41M) sessionStorage.setItem("ngf41target", ngf41M[1]);
-    ngf41Target = sessionStorage.getItem("ngf41target") || "";
-    ngf41Reloads = parseInt(sessionStorage.getItem("ngf41reloads") || "0", 10) || 0;
+    if (ngf41M) sessionStorage.setItem("ngf42target", ngf41M[1]);
+    ngf41Target = sessionStorage.getItem("ngf42target") || "";
+    ngf41Reloads = parseInt(sessionStorage.getItem("ngf42reloads") || "0", 10) || 0;
   } catch (e) {}
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
@@ -816,12 +816,12 @@
 
   var root = document.createElement("section"); root.id = "ngf-root"; root.setAttribute("aria-label","Neshan Games Points ra FM");
   root.innerHTML =
-    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v41 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
+    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v42 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
     + '<button id="ngf-fm-btn" type="button">📻 FM</button></div>'
     + '<div id="ngf-record-card" role="status">🏆 0 wins · 🎮 0 plays · 🪙 0 · ⭐ 0 pts · 🔥 0<span class="ngf-rc-recent"></span></div>' 
     + '<div id="ngf-entry" role="status"></div>'
     + '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v41</span></h3>'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v42</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
     + (ON_GAME ? '' : '<div style="font-size:12px;color:#fbbf24;margin-top:4px">🎮 Game kholnus — record dialog bhitra dekhinchha</div>')
     + '<div class="ngf-grid">'
@@ -3742,7 +3742,7 @@
     var m = /^#game-([a-z0-9]+)$/.exec(location.hash || "");
     return m && ngf31Games.indexOf(m[1]) >= 0 ? m[1] : "";
   })();
-  var ngf41Armed = !!ngf41OpenId, ngf41BlankSince = 0,
+  var ngf41ParamId = ngf41Id, ngf41Armed = !!ngf41Id, ngf41ArmAt = Date.now(), ngf41BlankSince = 0,
       ngf41Overlay = null, ngf41UserTile = false,
       ngf41SeqAt = 0, ngf41SeqCount = 0, ngf41TileClicked = false,
       ngf41Simulating = false;
@@ -3817,7 +3817,7 @@
   function ngf41RemoveOverlay() {
     if (ngf41Overlay) { try { ngf41Overlay.remove(); } catch (e) {} }
     ngf41Overlay = null;
-    var old = document.getElementById("ngf41-overlay");
+    var old = document.getElementById("ngf42-overlay");
     if (old) old.remove();
   }
   function ngf41CloseDialog(hub) {
@@ -3829,6 +3829,60 @@
       hub.classList.remove("on");
       hub.classList.remove("in-game");
     } catch (e) {}
+  }
+  /* v42 ensure g9: only after vx8 init (__vx8G), exact URL
+     vx8 itself loads, so vx9Hub exists before any tap and the
+     9s old-hub fallback never fires. */
+  var ngf42G9Waiters = [], ngf42G9Loading = false;
+  function ngf42EnsureG9(cb) {
+    if (window.vx9Hub && window.vx9Hub.open) { cb(true); return; }
+    ngf42G9Waiters.push(cb);
+    if (ngf42G9Loading) return;
+    ngf42G9Loading = true;
+    var tries = 0;
+    (function waitVx8() {
+      if (window.vx9Hub && window.vx9Hub.open) return ngf42G9Done(true);
+      if (!(window.__vx8G && window.vx8OpenGames)) {
+        if (++tries > 75) return ngf42G9Done(false); /* 30s */
+        return setTimeout(waitVx8, 400);
+      }
+      var a = "https://vdjneshan-media.sites.tab.bot/m/";
+      var v = window.__vx9V || "29.0";
+      try {
+        var l = document.createElement("link");
+        l.rel = "stylesheet"; l.href = a + "g9.css?v=" + v;
+        document.head.appendChild(l);
+      } catch (e) {}
+      var sc = document.createElement("script");
+      sc.async = true; sc.src = a + "g9.js?v=" + v;
+      sc.onload = function () {
+        ngf42G9Done(!!(window.vx9Hub && window.vx9Hub.open)); };
+      sc.onerror = function () { ngf42G9Done(false); };
+      (document.body || document.documentElement).appendChild(sc);
+      setTimeout(function () {
+        ngf42G9Done(!!(window.vx9Hub && window.vx9Hub.open));
+      }, 20000);
+    })();
+  }
+  function ngf42G9Done(ok) {
+    if (!ngf42G9Loading && !ngf42G9Waiters.length) return;
+    ngf42G9Loading = false;
+    var w = ngf42G9Waiters; ngf42G9Waiters = [];
+    w.forEach(function (cb) { try { cb(ok); } catch (e) {} });
+  }
+  /* preload on homepage/games pages so tap is instant new hub */
+  try {
+    if (location.pathname === "/" || ngf41Id)
+      setTimeout(function () { ngf42EnsureG9(function () {}); }, 600);
+  } catch (e) {}
+  function ngf42Open(id, exclude) {
+    ngf42EnsureG9(function (ok) {
+      if (ok) {
+        try { window.vx9Hub.open(id || undefined); return; }
+        catch (e) {}
+      }
+      ngf41SimulateNav(exclude); /* fallback: old behaviour */
+    });
   }
   function ngf41Sequence() {
     ngf41SeqCount++;
@@ -3842,14 +3896,18 @@
              return t.visible && t.text; })) {
       ngf41CloseDialog(hub); /* reset poisoned blank dialog */
     }
-    ngf41SimulateNav(null);
+    if (hub && hub.classList.contains("on")
+        && !ngf41GameContent(hub)) {
+      ngf41CloseDialog(hub); /* close, never remove: g9 caches #vx8G */
+    }
+    ngf42Open(ngf41Id || undefined, null);
   }
   function ngf41Retry() {
     if (ngf41SeqCount >= 3 && ngf41Id && ngf41Reloads < 1) {
       ngf41Reloads++;
       try {
-        sessionStorage.setItem("ngf41target", ngf41Id);
-        sessionStorage.setItem("ngf41reloads", String(ngf41Reloads));
+        sessionStorage.setItem("ngf42target", ngf41Id);
+        sessionStorage.setItem("ngf42reloads", String(ngf41Reloads));
       } catch (e) {}
       location.href = location.pathname + "?m=1&ngfopen=" + ngf41Id
         + "&cb=" + Date.now() + "#games";
@@ -3859,9 +3917,9 @@
     ngf41Sequence();
   }
   function ngf41ShowOverlay() {
-    if (ngf41Overlay || document.getElementById("ngf41-overlay")) return;
+    if (ngf41Overlay || document.getElementById("ngf42-overlay")) return;
     var d = document.createElement("div");
-    d.id = "ngf41-overlay";
+    d.id = "ngf42-overlay";
     d.style.cssText = "position:fixed;left:50%;bottom:84px;"
       + "transform:translateX(-50%);z-index:2147483647;display:flex;"
       + "align-items:center;gap:12px;background:rgba(17,24,39,.96);"
@@ -3892,9 +3950,15 @@
           if (hid) { ngf41Id = hid; ngf41Armed = true; }
         }
       }
-      if (!ngf41Armed || !dialogOn) {
-        ngf41RemoveOverlay(); /* never homepage/post/closed */
-        if (!dialogOn) ngf41BlankSince = 0;
+      if (!ngf41Armed) { ngf41RemoveOverlay(); return; }
+      if (!dialogOn) {
+        ngf41RemoveOverlay(); /* overlay dialog-only */
+        /* cold deep-link: arm from param regardless dialog;
+           5s no dialog/game -> sequence (nav-equivalent open) */
+        if (ngf41ParamId && !ngf37UserBack
+            && Date.now() - ngf41ArmAt >= 5000
+            && ngf41SeqCount < 2
+            && Date.now() - ngf41SeqAt >= 6000) ngf41Sequence();
         return;
       }
       var tiles = ngf41Tiles(hub);
@@ -3903,8 +3967,8 @@
       var game = ngf41GameContent(hub);
       if (game || anyTile) ngf41RemoveOverlay();
       if (game) {
-        try { sessionStorage.removeItem("ngf41target");
-              sessionStorage.removeItem("ngf41reloads"); } catch (e) {}
+        try { sessionStorage.removeItem("ngf42target");
+              sessionStorage.removeItem("ngf42reloads"); } catch (e) {}
         ngf41Reloads = 0;
         ngf41BlankSince = 0;
         ngf41Armed = !!ngf41OpenId && false;
@@ -3930,7 +3994,7 @@
       /* dialog open, no tiles, no game content: blank */
       if (!ngf41BlankSince) ngf41BlankSince = Date.now();
       var blankMs = Date.now() - ngf41BlankSince;
-      if (blankMs >= 6000 && ngf41SeqCount < 2
+      if (blankMs >= 5000 && ngf41SeqCount < 2
           && Date.now() - ngf41SeqAt >= 6000
           && !ngf37UserBack) {
         ngf41Sequence();
@@ -3960,12 +4024,13 @@
             ngf41Cls(el),
             el.hasAttribute && el.hasAttribute("data-vx8-games"),
             !!(el.closest && el.closest("#vx8G")), isNav)) return;
-      var nav = ngf41NavEl(el);
-      if (!nav && !(window.vx9Hub && window.vx9Hub.open))
-        return; /* cannot do better: old behaviour, no dead button */
+      var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+      var exactBtn = /Games\s*&\s*Fun/i.test(txt)
+        || /(^|\s)(v31gm|vx8-tool)(\s|$)/.test(ngf41Cls(el));
+      if (!exactBtn) return;
       e.preventDefault(); e.stopPropagation();
       if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-      ngf41SimulateNav(el);
+      ngf42Open(undefined, el);
     }, true);
   } catch (e) {}
 
