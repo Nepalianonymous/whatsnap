@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v48 (Ludo deep-link stacked blank dialog guard)
+   NeshanRai Website Games — Firebase overlay v49 (Ludo deep-link blunt vx8/vx22 kill)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v48";
+  var NGF_VERSION = "v49";
   /* v39 earliest: vxgame stripped by vx8 before Retry -> preserve
      target + reload count in sessionStorage at script load. */
   var ngf41Target = "", ngf41OpenId = "", ngf41Reloads = 0;
@@ -833,12 +833,12 @@
 
   var root = document.createElement("section"); root.id = "ngf-root"; root.setAttribute("aria-label","Neshan Games Points ra FM");
   root.innerHTML =
-    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v48 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
+    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v49 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
     + '<button id="ngf-fm-btn" type="button">📻 FM</button></div>'
     + '<div id="ngf-record-card" role="status">🏆 0 wins · 🎮 0 plays · 🪙 0 · ⭐ 0 pts · 🔥 0<span class="ngf-rc-recent"></span></div>' 
     + '<div id="ngf-entry" role="status"></div>'
     + '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v48</span></h3>'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v49</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
     + (ON_GAME ? '' : '<div style="font-size:12px;color:#fbbf24;margin-top:4px">🎮 Game kholnus — record dialog bhitra dekhinchha</div>')
     + '<div class="ngf-grid">'
@@ -3454,7 +3454,7 @@
       w.forEach(function (cb) { try { cb(ok); } catch (e) {} });
     };
     done = finish;
-    var urls = [NGF44_MIRROR + file + "?v=48",
+    var urls = [NGF44_MIRROR + file + "?v=49",
                 NGF44_TAB + file + "?v=" + (window.__vx9V || "29.0")
                   + "&r=" + Date.now()];
     var i = 0;
@@ -3488,7 +3488,7 @@
       if (document.querySelector('link[data-ngf46-css]')) return;
       var l = document.createElement("link");
       l.rel = "stylesheet"; l.setAttribute("data-ngf46-css", "1");
-      l.href = NGF44_MIRROR + "g9.css?v=48";
+      l.href = NGF44_MIRROR + "g9.css?v=49";
       l.onerror = function () {
         l.href = NGF44_TAB + "g9.css?v=" + (window.__vx9V || "29.0");
       };
@@ -4368,6 +4368,48 @@
     };
   }
   var ngf47HubTimer = null, ngf47HubObs = null;
+  /* v49 blunt kill: guard scan live ma match bhayena. Exact
+     culprits #vx8G.vx9 (g9 dialog) + #vx22Load (vx22 deep
+     loading overlay). Own dialog open huda CSS !important le
+     sabai vx8/vx22 overlay hide; element outright remove pani.
+     Hub ref rakhinchha, close ma re-append (g9 le element cache
+     garchha, tile route hub feri khulchha). */
+  var ngf49RemovedHub = null;
+  function ngf49KillCss(on) {
+    try {
+      var st = document.getElementById("ngf49-kill");
+      if (on) {
+        if (!st) {
+          st = document.createElement("style");
+          st.id = "ngf49-kill";
+          st.textContent =
+            "body #vx8G,body #vx22Load,body [id^=\"vx8\"],"
+            + "body [id^=\"vx22\"],body [class*=\"vx8\"]"
+            + "{display:none!important;visibility:hidden!important;"
+            + "pointer-events:none!important}"
+            + "body #ngf46-ludo{display:block!important;"
+            + "visibility:visible!important;pointer-events:auto!important}";
+          (document.head || document.documentElement).appendChild(st);
+        }
+        try { window.__vx22Deep = null; } catch (e) {}
+        var load = document.getElementById("vx22Load");
+        if (load) load.remove();
+        var hub = document.getElementById("vx8G");
+        if (hub) { ngf49RemovedHub = hub; hub.remove(); }
+      } else {
+        if (st) st.remove();
+        if (ngf49RemovedHub && !document.getElementById("vx8G")
+            && document.body) {
+          ngf49RemovedHub.classList.remove("on", "in-game");
+          ngf49RemovedHub.style.removeProperty("display");
+          ngf49RemovedHub.style.removeProperty("visibility");
+          ngf49RemovedHub.style.removeProperty("pointer-events");
+          document.body.appendChild(ngf49RemovedHub);
+        }
+        ngf49RemovedHub = null;
+      }
+    } catch (e) {}
+  }
   function ngf47HideHub() {
     try {
       var hub = document.getElementById("vx8G");
@@ -4392,6 +4434,7 @@
     if (ngf48GuardBusy) return;
     ngf48GuardBusy = true;
     try {
+      ngf49KillCss(true);
       ngf47HideHub();
       var own = document.getElementById("ngf46-ludo");
       var els = document.querySelectorAll("body > *, body > * > *");
@@ -4438,6 +4481,7 @@
   }
   function ngf47HubGuard(on) {
     if (on) {
+      ngf49KillCss(true);
       ngf48HideStacked();
       if (!ngf47HubTimer)
         ngf47HubTimer = setInterval(function () {
@@ -4457,6 +4501,7 @@
       if (ngf47HubTimer) { clearInterval(ngf47HubTimer); ngf47HubTimer = null; }
       try { ngf47HubObs && ngf47HubObs.disconnect(); } catch (e) {}
       ngf47HubObs = null;
+      ngf49KillCss(false);
       try {
         var hub2 = document.getElementById("vx8G");
         if (hub2) {
