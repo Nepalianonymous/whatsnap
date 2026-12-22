@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v47 (Ludo board pid fix + hub cover hide)
+   NeshanRai Website Games — Firebase overlay v48 (Ludo deep-link stacked blank dialog guard)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v47";
+  var NGF_VERSION = "v48";
   /* v39 earliest: vxgame stripped by vx8 before Retry -> preserve
      target + reload count in sessionStorage at script load. */
   var ngf41Target = "", ngf41OpenId = "", ngf41Reloads = 0;
@@ -25,6 +25,23 @@
     if (ngf41M) sessionStorage.setItem("ngf46target", ngf41M[1]);
     ngf41Target = sessionStorage.getItem("ngf46target") || "";
     ngf41Reloads = parseInt(sessionStorage.getItem("ngf46reloads") || "0", 10) || 0;
+  } catch (e) {}
+  /* v48: ludo deep-link markers strip immediately (target saved
+     above) -> vx8/g9 auto-open blank dialog hudaina; own dialog
+     ngf48DeepLudo flag bata khulchha, reload chhaina */
+  var ngf48DeepLudo = false;
+  try {
+    if (/[?&](?:vxgame|ngfopen)=ludo(?:&|$)/.test(location.search)
+        || /#game-ludo/.test(location.hash || "")) {
+      ngf48DeepLudo = true;
+      var ngf48Q = location.search
+        .replace(/([?&])(?:vxgame|ngfopen)=ludo(&|$)/g,
+                 function (m, a, b) { return b === "&" ? a : ""; })
+        .replace(/[?&]$/, "");
+      var ngf48H = (location.hash || "").replace(/#game-ludo.*$/, "");
+      history.replaceState(null, "",
+        location.pathname + ngf48Q + ngf48H);
+    }
   } catch (e) {}
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
@@ -816,12 +833,12 @@
 
   var root = document.createElement("section"); root.id = "ngf-root"; root.setAttribute("aria-label","Neshan Games Points ra FM");
   root.innerHTML =
-    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v47 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
+    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v48 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
     + '<button id="ngf-fm-btn" type="button">📻 FM</button></div>'
     + '<div id="ngf-record-card" role="status">🏆 0 wins · 🎮 0 plays · 🪙 0 · ⭐ 0 pts · 🔥 0<span class="ngf-rc-recent"></span></div>' 
     + '<div id="ngf-entry" role="status"></div>'
     + '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v47</span></h3>'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v48</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
     + (ON_GAME ? '' : '<div style="font-size:12px;color:#fbbf24;margin-top:4px">🎮 Game kholnus — record dialog bhitra dekhinchha</div>')
     + '<div class="ngf-grid">'
@@ -3437,7 +3454,7 @@
       w.forEach(function (cb) { try { cb(ok); } catch (e) {} });
     };
     done = finish;
-    var urls = [NGF44_MIRROR + file + "?v=47",
+    var urls = [NGF44_MIRROR + file + "?v=48",
                 NGF44_TAB + file + "?v=" + (window.__vx9V || "29.0")
                   + "&r=" + Date.now()];
     var i = 0;
@@ -3471,7 +3488,7 @@
       if (document.querySelector('link[data-ngf46-css]')) return;
       var l = document.createElement("link");
       l.rel = "stylesheet"; l.setAttribute("data-ngf46-css", "1");
-      l.href = NGF44_MIRROR + "g9.css?v=47";
+      l.href = NGF44_MIRROR + "g9.css?v=48";
       l.onerror = function () {
         l.href = NGF44_TAB + "g9.css?v=" + (window.__vx9V || "29.0");
       };
@@ -4366,21 +4383,74 @@
         hub.style.setProperty("pointer-events", "none", "important");
     } catch (e) {}
   }
+  /* v48: #vx8G matra hoina, stacked blank dialogs sabai.
+     Fixed overlay, Games/VDJ Ludo header, Play Online chhaina,
+     own dialog hoina -> hide (#vx8G, g9 cache) / remove (aru).
+     Idempotent: observer loop rokne. */
+  var ngf48GuardBusy = false;
+  function ngf48HideStacked() {
+    if (ngf48GuardBusy) return;
+    ngf48GuardBusy = true;
+    try {
+      ngf47HideHub();
+      var own = document.getElementById("ngf46-ludo");
+      var els = document.querySelectorAll("body > *, body > * > *");
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        if (!el || el === own) continue;
+        if (own && (el.contains(own) || own.contains(el))) continue;
+        var id = el.id || "";
+        if (id.indexOf("ngf") === 0) continue;
+        var txt = (el.textContent || "").slice(0, 4000);
+        if (!/Games|VDJ Ludo/.test(txt)) continue;
+        if (/Play Online/.test(txt)) continue; /* real lobby chhodne */
+        var pos = "";
+        try { pos = window.getComputedStyle(el).position; } catch (e) {}
+        if (pos !== "fixed" && id !== "vx8G"
+            && !(el.classList && (el.classList.contains("on")
+                                  || el.classList.contains("in-game"))))
+          continue;
+        /* fullscreen-cover matra: site fixed header (Games link)
+           kahile remove nagarne */
+        var big = id === "vx8G";
+        try {
+          var r = el.getBoundingClientRect();
+          if (r.width >= window.innerWidth * 0.8
+              && r.height >= window.innerHeight * 0.5) big = true;
+          var stl = el.getAttribute("style") || "";
+          if (/inset:\s*0|height:\s*100(%|vh|dvh)/.test(stl)) big = true;
+        } catch (e) {}
+        if (!big) continue;
+        if (id === "vx8G") { ngf47HideHub(); continue; }
+        try { el.remove(); } catch (e) {
+          el.style.setProperty("display", "none", "important");
+        }
+      }
+      /* own dialog topmost + body ko last child */
+      if (own) {
+        if (own.style.zIndex !== "2147483647")
+          own.style.zIndex = "2147483647";
+        if (document.body && document.body.lastElementChild !== own)
+          document.body.appendChild(own);
+      }
+    } catch (e) {}
+    ngf48GuardBusy = false;
+  }
   function ngf47HubGuard(on) {
     if (on) {
-      ngf47HideHub();
+      ngf48HideStacked();
       if (!ngf47HubTimer)
         ngf47HubTimer = setInterval(function () {
-          if (window.__ngf46Open) ngf47HideHub();
+          if (window.__ngf46Open) ngf48HideStacked();
         }, 150);
       try {
-        var hub = document.getElementById("vx8G");
-        if (hub && window.MutationObserver && !ngf47HubObs) {
+        if (document.body && window.MutationObserver && !ngf47HubObs) {
           ngf47HubObs = new MutationObserver(function () {
-            if (window.__ngf46Open) ngf47HideHub();
+            if (window.__ngf46Open) ngf48HideStacked();
           });
-          ngf47HubObs.observe(hub,
-            { attributes: true, attributeFilter: ["class", "style"] });
+          ngf47HubObs.observe(document.body,
+            { childList: true, attributes: true,
+              attributeFilter: ["class", "style"] });
         }
       } catch (e) {}
     } else {
@@ -4445,7 +4515,7 @@
     } catch (e) {}
     var d = document.createElement("div");
     d.id = "ngf46-ludo";
-    d.style.cssText = "position:fixed;inset:0;z-index:2147483646;overflow-y:auto;"
+    d.style.cssText = "position:fixed;inset:0;z-index:2147483647;overflow-y:auto;"
       + "-webkit-overflow-scrolling:touch;color:#fff;"
       + "background:linear-gradient(160deg,#12082e,#071426 60%,#04101f);"
       + "font-family:system-ui,-apple-system,Roboto,sans-serif";
@@ -4522,7 +4592,8 @@
   /* deep-link: hub parkhai chhaina, sidhai own dialog */
   function ngf46DeepCheck() {
     try {
-      if (ngf45DeepId(location.search, location.hash) === "ludo"
+      if ((ngf48DeepLudo
+           || ngf45DeepId(location.search, location.hash) === "ludo")
           && !window.__ngf46Open) ngf46OpenLudo();
     } catch (e) {}
   }
