@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v38 (v37 + deep-link takeover + fixed overlay)
+   NeshanRai Website Games — Firebase overlay v39 (v38 + reload-to-manual-flow recovery)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,7 +14,18 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v38";
+  var NGF_VERSION = "v39";
+  /* v39 earliest: vxgame stripped by vx8 before Retry -> preserve
+     target + reload count in sessionStorage at script load. */
+  var ngf39Target = "", ngf39OpenId = "", ngf39Reloads = 0;
+  try {
+    var ngf39M = /[?&](?:vxgame|ngfopen)=([a-z0-9]+)/.exec(location.search)
+      || /^#game-([a-z0-9]+)$/.exec(location.hash || "");
+    if (/[?&]ngfopen=/.test(location.search) && ngf39M) ngf39OpenId = ngf39M[1];
+    if (ngf39M) sessionStorage.setItem("ngf39target", ngf39M[1]);
+    ngf39Target = sessionStorage.getItem("ngf39target") || "";
+    ngf39Reloads = parseInt(sessionStorage.getItem("ngf39reloads") || "0", 10) || 0;
+  } catch (e) {}
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
   var GAME_WORDS = ["game","ludo","quiz","snake","chess","carrom","cricket",
@@ -805,12 +816,12 @@
 
   var root = document.createElement("section"); root.id = "ngf-root"; root.setAttribute("aria-label","Neshan Games Points ra FM");
   root.innerHTML =
-    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v38 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
+    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v39 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
     + '<button id="ngf-fm-btn" type="button">📻 FM</button></div>'
     + '<div id="ngf-record-card" role="status">🏆 0 wins · 🎮 0 plays · 🪙 0 · ⭐ 0 pts · 🔥 0<span class="ngf-rc-recent"></span></div>' 
     + '<div id="ngf-entry" role="status"></div>'
     + '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v38</span></h3>'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v39</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
     + (ON_GAME ? '' : '<div style="font-size:12px;color:#fbbf24;margin-top:4px">🎮 Game kholnus — record dialog bhitra dekhinchha</div>')
     + '<div class="ngf-grid">'
@@ -3723,7 +3734,9 @@
   }
   /*NGF38-PURE-END*/
   var ngf38Start = Date.now();
-  var ngf38Id = ngf37DeepId || (function () {
+  var ngf38Id = ngf37DeepId || ngf39OpenId
+    || (ngf31Games.indexOf(ngf39Target) >= 0 ? ngf39Target : "")
+    || (function () {
     var m = /^#game-([a-z0-9]+)$/.exec(location.hash || "");
     return m && ngf31Games.indexOf(m[1]) >= 0 ? m[1] : "";
   })();
@@ -3778,17 +3791,31 @@
       });
     } catch (e) {}
   }
+  /* v39: in-place Retry on poisoned cold deep-link never recovers
+     (v38 live: tap Retry blank 16s). Reload to homepage manual
+     flow with own ngfopen param (not vxgame, no broken race);
+     that load waits tiles then clicks tile = exact manual path.
+     Max 2 reloads, then visible manual Retry only (no loop). */
+  function ngf39Reload() {
+    if (!ngf38Id || ngf39Reloads >= 2) return false;
+    ngf39Reloads++;
+    try {
+      sessionStorage.setItem("ngf39target", ngf38Id);
+      sessionStorage.setItem("ngf39reloads", String(ngf39Reloads));
+    } catch (e) {}
+    location.href = location.pathname + "?m=1&ngfopen=" + ngf38Id
+      + "&cb=" + Date.now() + "#games";
+    return true;
+  }
   function ngf38Retry() {
     ngf38Retries++;
+    if (ngf39Reload()) return; /* cold + ngfopen blank: reload */
+    /* reload budget spent: manual in-place attempt, overlay back
+       via tick if still blank */
     ngf38RemoveOverlay();
     ngf38Took = false;
     ngf38BlankSince = Date.now();
-    if (ngf38Retries >= 3 && ngf38Id) {
-      location.href = location.pathname + "?vxgame=" + ngf38Id
-        + "&cb=" + Date.now() + "#games";
-      return;
-    }
-    ngf38OpenHub(); /* tiles render -> tick clicks tile */
+    ngf38OpenHub();
   }
   function ngf38ShowOverlay() {
     if (ngf38Overlay || document.getElementById("ngf38-overlay")) return;
@@ -3823,11 +3850,15 @@
           && Date.now() - ngf38Start < 20000
           && hub.classList.contains("in-game")) {
         var hid = ngf33GameId(hub);
-        if (hid && !ngf38Content(hub)) { ngf38Id = hid; ngf38Armed = true; }
+        if (hid && !ngf38Content(hub)) { ngf38Id = hid; ngf38Armed = true;
+          try { sessionStorage.setItem("ngf39target", hid); } catch (e) {} }
       }
       if (!ngf38Armed) return;
       if (ngf38Content(hub)) {
         ngf38SeenContent = true;
+        try { sessionStorage.removeItem("ngf39target");
+              sessionStorage.removeItem("ngf39reloads"); } catch (e) {}
+        ngf39Reloads = 0;
         ngf38BlankSince = 0;
         ngf38RemoveOverlay();
         return;
@@ -3865,6 +3896,11 @@
         ngf38Took = false;
         ngf38OpenHub();
       }
+      /* v39 auto-recover: cold deep-link (not ngfopen) blank 10s
+         -> reload manual flow once; ngfopen blank -> overlay
+         Retry reloads once more, max 2 total. */
+      if (!ngf39OpenId && blankMs >= 10000 && ngf39Reloads < 2
+          && dialogOn && !ngf37UserBack) { ngf39Reload(); return; }
       /* 3) independent overlay after 8s blank game body */
       if (ngf38ShouldOverlay(ngf38Armed, dialogOn || blankMs >= 8000,
             false, blankMs) && (dialogOn || blankMs >= 8000)) {
