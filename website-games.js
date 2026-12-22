@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v51 (hub mirror preload + shell documentElement)
+   NeshanRai Website Games — Firebase overlay v52 (multi-host mirror + shell stays until X)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v51";
+  var NGF_VERSION = "v52";
   /* v39 earliest: vxgame stripped by vx8 before Retry -> preserve
      target + reload count in sessionStorage at script load. */
   var ngf41Target = "", ngf41OpenId = "", ngf41Reloads = 0;
@@ -136,6 +136,14 @@
           if (hub) { ngf50Hub = hub; hub.remove(); }
           ngf51BlankSweep();
           var own = document.getElementById("ngf46-ludo");
+          /* v52 shell stays until user X: kasaile remove gare
+             guard le feri halchha (spinner/Retry visible) */
+          if (!own && window.__ngf46Open
+              && !window.__ngf52UserClosed
+              && typeof ngf52ReviveShell === "function") {
+            ngf52ReviveShell();
+            own = document.getElementById("ngf46-ludo");
+          }
           if (own && document.documentElement
               && document.documentElement.lastElementChild !== own)
             document.documentElement.appendChild(own);
@@ -161,6 +169,7 @@
         } catch (e) {}
       };
       var ngf50Close = function () {
+        window.__ngf52UserClosed = true;
         window.__ngf46Open = false;
         window.__ngf50Shell = false;
         window.__ngf50Adopted = false;
@@ -195,6 +204,20 @@
         + 'Loading VDJ Ludo…</div></div>';
       document.documentElement.appendChild(ngf50D);
       ngf50D.querySelector("#ngf46-x").onclick = ngf50Close;
+      var ngf52ReviveShell = function () {
+        try {
+          if (document.getElementById("ngf46-ludo")) return;
+          var d = ngf50D.cloneNode(true);
+          document.documentElement.appendChild(d);
+          var x = d.querySelector("#ngf46-x");
+          if (x) x.onclick = ngf50Close;
+          var rb = d.querySelector("#ngf50-retry");
+          if (rb) rb.onclick = function () {
+            window.__ngf50LoadRetry && window.__ngf50LoadRetry();
+          };
+        } catch (e) {}
+      };
+      window.__ngf52ReviveShell = ngf52ReviveShell;
       ngf50Kill();
       try {
         if (window.MutationObserver && !window.__ngf51Obs) {
@@ -219,13 +242,12 @@
           ngf50Loading = false; return;
         }
         ngf50Loading = true;
-        var mirror = ngf50Attempt % 2 === 0;
-        var bust = ngf50Attempt > 1 ? "&r=" + Date.now() : "";
-        var url = mirror
-          ? "https://nepalianonymous.github.io/whatsnap/games-mirror/"
-            + "g9-ludo.js?v=51" + bust
-          : "https://vdjneshan-media.sites.tab.bot/m/g9-ludo.js?v="
-            + (window.__vx9V || "29.0") + "&r=" + Date.now();
+        /* v52 multi-host: jsdelivr -> github.io -> githack ->
+           tab.bot, device/VPN ma euta host block bhaye arko */
+        var ngf52Hosts = ["https://cdn.jsdelivr.net/gh/Nepalianonymous/whatsnap@main/games-mirror/","https://nepalianonymous.github.io/whatsnap/games-mirror/","https://rawcdn.githack.com/Nepalianonymous/whatsnap/main/games-mirror/","https://vdjneshan-media.sites.tab.bot/m/"];
+        var ngf52Host = ngf52Hosts[ngf50Attempt % ngf52Hosts.length];
+        var bust = ngf50Attempt > 3 ? "&r=" + Date.now() : "";
+        var url = ngf52Host + "g9-ludo.js?v=52" + bust;
         ngf50Attempt++;
         var sc = document.createElement("script");
         sc.async = true; sc.src = url;
@@ -1066,12 +1088,12 @@
 
   var root = document.createElement("section"); root.id = "ngf-root"; root.setAttribute("aria-label","Neshan Games Points ra FM");
   root.innerHTML =
-    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v51 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
+    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v52 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
     + '<button id="ngf-fm-btn" type="button">📻 FM</button></div>'
     + '<div id="ngf-record-card" role="status">🏆 0 wins · 🎮 0 plays · 🪙 0 · ⭐ 0 pts · 🔥 0<span class="ngf-rc-recent"></span></div>' 
     + '<div id="ngf-entry" role="status"></div>'
     + '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v51</span></h3>'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v52</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
     + (ON_GAME ? '' : '<div style="font-size:12px;color:#fbbf24;margin-top:4px">🎮 Game kholnus — record dialog bhitra dekhinchha</div>')
     + '<div class="ngf-grid">'
@@ -3687,9 +3709,10 @@
       w.forEach(function (cb) { try { cb(ok); } catch (e) {} });
     };
     done = finish;
-    var urls = [NGF44_MIRROR + file + "?v=51",
-                NGF44_TAB + file + "?v=" + (window.__vx9V || "29.0")
-                  + "&r=" + Date.now()];
+    var ngf52Bases = ["https://cdn.jsdelivr.net/gh/Nepalianonymous/whatsnap@main/games-mirror/","https://nepalianonymous.github.io/whatsnap/games-mirror/","https://rawcdn.githack.com/Nepalianonymous/whatsnap/main/games-mirror/","https://vdjneshan-media.sites.tab.bot/m/"];
+    var urls = ngf52Bases.map(function (b, bi) {
+      return b + file + "?v=52" + (bi === 3 ? "&r=" + Date.now() : "");
+    });
     var i = 0;
     (function next() {
       if (check()) { done(true); return; }
@@ -3721,9 +3744,14 @@
       if (document.querySelector('link[data-ngf46-css]')) return;
       var l = document.createElement("link");
       l.rel = "stylesheet"; l.setAttribute("data-ngf46-css", "1");
-      l.href = NGF44_MIRROR + "g9.css?v=51";
+      var ngf52CssBases = ["https://cdn.jsdelivr.net/gh/Nepalianonymous/whatsnap@main/games-mirror/","https://nepalianonymous.github.io/whatsnap/games-mirror/","https://rawcdn.githack.com/Nepalianonymous/whatsnap/main/games-mirror/","https://vdjneshan-media.sites.tab.bot/m/"];
+      var ngf52CssI = 0;
+      l.href = ngf52CssBases[0] + "g9.css?v=52";
       l.onerror = function () {
-        l.href = NGF44_TAB + "g9.css?v=" + (window.__vx9V || "29.0");
+        ngf52CssI++;
+        if (ngf52CssI < ngf52CssBases.length)
+          l.href = ngf52CssBases[ngf52CssI] + "g9.css?v=52"
+            + (ngf52CssI === 3 ? "&r=" + Date.now() : "");
       };
       document.head.appendChild(l);
     } catch (e) {}
@@ -4804,6 +4832,7 @@
     }
   }
   function ngf46Close() {
+    window.__ngf52UserClosed = true;
     window.__ngf46Open = false; ngf46Opening = false;
     window.__ngf50Shell = false; window.__ngf50Adopted = false;
     try { window.__ngf50StopGuard && window.__ngf50StopGuard(); }
