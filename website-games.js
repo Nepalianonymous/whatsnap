@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v45 (early mirror preload + registration watcher; #game- hash arm)
+   NeshanRai Website Games — Firebase overlay v46 (Ludo own-dialog hub bypass; mirror render direct)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -22,9 +22,9 @@
     var ngf41M = /[?&](?:vxgame|ngfopen)=([a-z0-9]+)/.exec(location.search)
       || /^#game-([a-z0-9]+)$/.exec(location.hash || "");
     if (/[?&]ngfopen=/.test(location.search) && ngf41M) ngf41OpenId = ngf41M[1];
-    if (ngf41M) sessionStorage.setItem("ngf45target", ngf41M[1]);
-    ngf41Target = sessionStorage.getItem("ngf45target") || "";
-    ngf41Reloads = parseInt(sessionStorage.getItem("ngf45reloads") || "0", 10) || 0;
+    if (ngf41M) sessionStorage.setItem("ngf46target", ngf41M[1]);
+    ngf41Target = sessionStorage.getItem("ngf46target") || "";
+    ngf41Reloads = parseInt(sessionStorage.getItem("ngf46reloads") || "0", 10) || 0;
   } catch (e) {}
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
@@ -3437,7 +3437,7 @@
       w.forEach(function (cb) { try { cb(ok); } catch (e) {} });
     };
     done = finish;
-    var urls = [NGF44_MIRROR + file + "?v=45",
+    var urls = [NGF44_MIRROR + file + "?v=46",
                 NGF44_TAB + file + "?v=" + (window.__vx9V || "29.0")
                   + "&r=" + Date.now()];
     var i = 0;
@@ -3468,10 +3468,10 @@
   }
   function ngf44Css() {
     try {
-      if (document.querySelector('link[data-ngf45-css]')) return;
+      if (document.querySelector('link[data-ngf46-css]')) return;
       var l = document.createElement("link");
-      l.rel = "stylesheet"; l.setAttribute("data-ngf45-css", "1");
-      l.href = NGF44_MIRROR + "g9.css?v=45";
+      l.rel = "stylesheet"; l.setAttribute("data-ngf46-css", "1");
+      l.href = NGF44_MIRROR + "g9.css?v=46";
       l.onerror = function () {
         l.href = NGF44_TAB + "g9.css?v=" + (window.__vx9V || "29.0");
       };
@@ -3653,6 +3653,7 @@
   }
   function ngf33BlankCheck(hub) {
     try {
+      if (window.__ngf46Open) return; /* v46 own Ludo dialog */
       if (document.hidden) return;
       var deepId = ngf33GameId(hub);
       var gv = hub && hub.querySelector(".gv");
@@ -3844,7 +3845,7 @@
         ngf41Armed = true; ngf43WantHub = false;
         ngf43Attempts = 0; ngf43LastAttempt = Date.now();
         ngf41BlankSince = Date.now(); ngf41TileClicked = true;
-        try { sessionStorage.setItem("ngf45target", ngf41Id); } catch (e2) {}
+        try { sessionStorage.setItem("ngf46target", ngf41Id); } catch (e2) {}
       } else if (t.closest("#vx8G .gb")) {
         /* Back: hub must re-render; arm hub recovery */
         ngf43WantHub = true; ngf41Armed = true;
@@ -3918,7 +3919,7 @@
   function ngf41RemoveOverlay() {
     if (ngf41Overlay) { try { ngf41Overlay.remove(); } catch (e) {} }
     ngf41Overlay = null;
-    var old = document.getElementById("ngf45-overlay");
+    var old = document.getElementById("ngf46-overlay");
     if (old) old.remove();
   }
   function ngf41CloseDialog(hub) {
@@ -4032,8 +4033,8 @@
     if (ngf41SeqCount >= 3 && ngf41Id && ngf41Reloads < 1) {
       ngf41Reloads++;
       try {
-        sessionStorage.setItem("ngf45target", ngf41Id);
-        sessionStorage.setItem("ngf45reloads", String(ngf41Reloads));
+        sessionStorage.setItem("ngf46target", ngf41Id);
+        sessionStorage.setItem("ngf46reloads", String(ngf41Reloads));
       } catch (e) {}
       location.href = location.pathname + "?m=1&ngfopen=" + ngf41Id
         + "&cb=" + Date.now() + "#games";
@@ -4051,9 +4052,9 @@
     } else ngf43PlayAttempt();
   }
   function ngf41ShowOverlay() {
-    if (ngf41Overlay || document.getElementById("ngf45-overlay")) return;
+    if (ngf41Overlay || document.getElementById("ngf46-overlay")) return;
     var d = document.createElement("div");
-    d.id = "ngf45-overlay";
+    d.id = "ngf46-overlay";
     d.style.cssText = "position:fixed;left:50%;bottom:84px;"
       + "transform:translateX(-50%);z-index:2147483647;display:flex;"
       + "align-items:center;gap:12px;background:rgba(17,24,39,.96);"
@@ -4075,6 +4076,7 @@
   }
   function ngf41Tick() {
     try {
+      if (window.__ngf46Open) return; /* v46 own Ludo dialog */
       var hub = ngf41Hub();
       var dialogOn = !!(hub && hub.classList.contains("on"));
       /* v45: arm continuously from vxgame/ngfopen/#game-<id>
@@ -4126,8 +4128,8 @@
       var game = ngf41GameContent(hub);
       if (game || anyTile) ngf41RemoveOverlay();
       if (game) {
-        try { sessionStorage.removeItem("ngf45target");
-              sessionStorage.removeItem("ngf45reloads"); } catch (e) {}
+        try { sessionStorage.removeItem("ngf46target");
+              sessionStorage.removeItem("ngf46reloads"); } catch (e) {}
         ngf41Reloads = 0;
         ngf41BlankSince = 0;
         ngf43Attempts = 0; ngf43WantHub = false;
@@ -4216,6 +4218,254 @@
       ngf42Open(undefined, el);
     }, true);
   } catch (e) {}
+
+
+
+  /* ---------- v46 LUDO HUB BYPASS ----------
+     User phone v45: hub dialog header on, body completely blank.
+     Stop depending on vx8/g9 hub body for Ludo: own fullscreen
+     dialog, mirror g9-ludo renders straight into own shadow host
+     via vx9G.ludo(el, api) -- same call g9 hub makes. Mirror g9
+     loaded only for real net (online MQTT) + submit; if it hangs,
+     stub net after 4s, lobby/vsComputer still render. Domain
+     lock in mirror allows neshanrai.blogspot.com execution. */
+  /*NGF46-PURE-START*/
+  function ngf46IsLudoTile(dataG, text) {
+    if (dataG) return dataG === "ludo";
+    return /VDJ\s*Ludo/i.test(String(text || ""));
+  }
+  function ngf46Name(acct, saved) {
+    if (acct && acct.n) return String(acct.n).slice(0, 20);
+    if (saved) return String(saved).slice(0, 20);
+    return "";
+  }
+  /*NGF46-PURE-END*/
+  var ngf46El = null, ngf46Stop = null, ngf46Opening = false;
+  function ngf46Ls(k, v) {
+    try {
+      if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null");
+      if (v === null) localStorage.removeItem(k);
+      else localStorage.setItem(k, JSON.stringify(v));
+    } catch (e) { return null; }
+  }
+  function ngf46PlayerName() {
+    var acct = null;
+    try {
+      if (localStorage.getItem("vx24tok"))
+        acct = JSON.parse(localStorage.getItem("vx24me") || "null");
+    } catch (e) {}
+    return ngf46Name(acct, ngf46Ls("vx9Name"))
+      || ("Player" + Math.floor(100 + Math.random() * 900));
+  }
+  function ngf46Toast(msg) {
+    try {
+      var t = document.createElement("div");
+      t.textContent = String(msg || "");
+      t.style.cssText = "position:fixed;left:50%;bottom:84px;transform:translateX(-50%);"
+        + "z-index:2147483001;background:#111827;color:#fff;padding:10px 18px;"
+        + "border-radius:999px;font:700 14px system-ui;max-width:90vw;text-align:center";
+      document.body.appendChild(t);
+      setTimeout(function () { try { t.remove(); } catch (e) {} }, 2600);
+    } catch (e) {}
+  }
+  function ngf46Api() {
+    var hub = window.vx9Hub || {};
+    return {
+      name: function () { return ngf46PlayerName(); },
+      best: function () { return 0; },
+      score: function (t) {
+        try { hub.submit && hub.submit("ludo", t); } catch (e) {}
+      },
+      snd: function () {},
+      toast: ngf46Toast,
+      vibrate: function (p) {
+        try { navigator.vibrate && navigator.vibrate(p || 30); } catch (e) {}
+      },
+      lite: false,
+      esc: function (t) {
+        return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
+          return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+        });
+      },
+      ls: ngf46Ls,
+      net: hub.net || {
+        ready: function (cb) { try { cb(false); } catch (e) {} },
+        ok: function () { return false; },
+        on: function () { return function () {}; },
+        pub: function () {}
+      },
+      announce: function () {}, localLine: function () {},
+      cleanName: function (e) {
+        return String(e || "").replace(/[\u0000-\u001f<>"'`&\\\/{}[\]=]/g, "")
+          .replace(/\s+/g, " ").trim().slice(0, 16);
+      },
+      SI: function (fn, ms) { return setInterval(fn, ms); },
+      pool: function () {
+        try { return (window.__vx8Pool || []).map(function (x) { return x[0]; }); }
+        catch (e) { return []; }
+      },
+      refresh: function () {},
+      ac: function () { return null; },
+      sndOn: function () { var v = ngf46Ls("vx8Sound"); return v == null || !!v; },
+      topic: "neshanrai/vdjg/ludo/",
+      lb: function (cb) { try { cb([]); } catch (e) {} },
+      exit: function () { ngf46Close(); },
+      setTimeout: function (fn, ms) { return setTimeout(fn, ms); },
+      clearTimeout: function (id) { clearTimeout(id); },
+      setInterval: function (fn, ms) { return setInterval(fn, ms); },
+      clearInterval: function (id) { clearInterval(id); },
+      staff: {
+        is: function () {
+          try { return !!(window.vx8IsStaff && window.vx8IsStaff()
+            && window.vx8StaffSign); } catch (e) { return false; }
+        },
+        sign: function (e) {
+          try { return window.vx8StaffSign(e); } catch (err) { return null; }
+        },
+        verify: function () { return false; }
+      },
+      av: { pid: "", peek: function () { return null; },
+            mine: function () { return null; },
+            ref: function () { return null; },
+            ok: function () { return false; },
+            menu: function () {}, on: function () { return function () {}; } },
+      arg: (function () {
+        try {
+          var a = window.__vx9Arg;
+          if (a && a.ludo) { var v = a.ludo; delete a.ludo; return v; }
+        } catch (e) {}
+        return null;
+      })()
+    };
+  }
+  function ngf46Close() {
+    window.__ngf46Open = false; ngf46Opening = false;
+    try { ngf46Stop && ngf46Stop.stop && ngf46Stop.stop(); } catch (e) {}
+    ngf46Stop = null;
+    try { ngf46El && ngf46El.remove(); } catch (e) {}
+    ngf46El = null;
+    try {
+      if (/[?&](vxgame|ngfopen)=ludo/.test(location.search)
+          || /#game-ludo/.test(location.hash))
+        history.replaceState(null, "", location.pathname + "?m=1");
+    } catch (e) {}
+  }
+  function ngf46Render(body) {
+    body.innerHTML = "";
+    var host = document.createElement("div");
+    host.className = "v9sh ngf46-host";
+    host.style.cssText = "width:100%;max-width:560px;margin:0 auto;display:block";
+    var inner = document.createElement("div");
+    inner.style.cssText = 'width:100%;color:#e8eefc;font-family:system-ui,'
+      + '-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.35';
+    body.appendChild(host);
+    try {
+      var sh = host.attachShadow({ mode: "open" });
+      var st = document.createElement("style");
+      st.textContent = ":host{display:block;width:100%}*{box-sizing:border-box}"
+        + "button{font-family:inherit}";
+      sh.appendChild(st); sh.appendChild(inner);
+    } catch (e) { host.appendChild(inner); }
+    ngf46Stop = window.vx9G.ludo(inner, ngf46Api()) || null;
+    try { ngf44PreloadVoice(); } catch (e) {}
+  }
+  function ngf46OpenLudo() {
+    if (window.__ngf46Open || ngf46Opening) return;
+    ngf46Opening = true; window.__ngf46Open = true;
+    /* hub dialog banda: blank body mathi own dialog matra */
+    try { window.vx9Hub && window.vx9Hub.close && window.vx9Hub.close(); }
+    catch (e) {}
+    try {
+      var hub = document.getElementById("vx8G");
+      if (hub) hub.classList.remove("on", "in-game");
+      var ov = document.getElementById("ngf46-overlay");
+      if (ov) ov.remove();
+    } catch (e) {}
+    var d = document.createElement("div");
+    d.id = "ngf46-ludo";
+    d.style.cssText = "position:fixed;inset:0;z-index:2147483000;overflow-y:auto;"
+      + "-webkit-overflow-scrolling:touch;color:#fff;"
+      + "background:linear-gradient(160deg,#12082e,#071426 60%,#04101f);"
+      + "font-family:system-ui,-apple-system,Roboto,sans-serif";
+    d.innerHTML = '<div style="display:flex;align-items:center;gap:10px;'
+      + 'padding:14px 16px;position:sticky;top:0;z-index:2;'
+      + 'background:rgba(10,8,40,.92)"><div style="font-size:20px;'
+      + 'font-weight:900">🎲 VDJ Ludo</div>'
+      + '<div style="opacity:.75;font-size:13px">Free · play with real visitors</div>'
+      + '<button type="button" id="ngf46-x" aria-label="Close" style="margin-left:auto;'
+      + 'width:44px;height:44px;border:0;border-radius:50%;background:#f43f5e;'
+      + 'color:#fff;font-size:20px;font-weight:900;cursor:pointer">✕</button></div>'
+      + '<div id="ngf46-body" style="padding:6px 8px 40px">'
+      + '<div style="text-align:center;padding:48px 16px;font-weight:800">'
+      + 'Loading VDJ Ludo…</div></div>';
+    (document.body || document.documentElement).appendChild(d);
+    ngf46El = d;
+    d.querySelector("#ngf46-x").onclick = ngf46Close;
+    var body = d.querySelector("#ngf46-body");
+    var rendered = false, ludoOk = ngf31Ready("ludo"), g9Done = !!window.vx9Hub;
+    function maybe() {
+      if (rendered || !window.__ngf46Open) return;
+      if (!ludoOk) return;
+      if (!g9Done) return; /* net ko lagi chhoto parkhai, tala timeout */
+      rendered = true; ngf46Opening = false;
+      try { ngf46Render(body); }
+      catch (e) { try { console.warn('[ngf46]', e); } catch (e2) {}
+        body.innerHTML = '<div style="text-align:center;padding:40px 16px">'
+          + 'Ludo start bhayena. <button type="button" id="ngf46-retry" '
+          + 'style="padding:12px 22px;border:0;border-radius:999px;'
+          + 'background:#f59e0b;font-weight:900;cursor:pointer">Retry</button></div>';
+        var rb = body.querySelector("#ngf46-retry");
+        if (rb) rb.onclick = function () { ngf46Close(); ngf46OpenLudo(); };
+      }
+    }
+    ngf44Css();
+    ngf44Load("g9-ludo.js", function () { return ngf31Ready("ludo"); },
+      function (ok) { ludoOk = ok; maybe(); });
+    ngf44Load("g9.js", function () { return !!window.vx9Hub; },
+      function () { g9Done = true; maybe(); });
+    setTimeout(function () { g9Done = true; maybe(); }, 2500);
+    setTimeout(function () {
+      if (!rendered && window.__ngf46Open && !ludoOk) {
+        body.innerHTML = '<div style="text-align:center;padding:40px 16px">'
+          + 'Ludo load bhayena (internet/VPN check garnus). '
+          + '<button type="button" id="ngf46-retry2" style="padding:12px 22px;'
+          + 'border:0;border-radius:999px;background:#f59e0b;font-weight:900;'
+          + 'cursor:pointer">Retry</button></div>';
+        var rb = body.querySelector("#ngf46-retry2");
+        if (rb) rb.onclick = function () { ngf46Close(); ngf46OpenLudo(); };
+      }
+    }, 14000);
+  }
+  window.__ngf46OpenLudo = ngf46OpenLudo;
+  /* tile click: hub bhanda agadi capture, own dialog */
+  try {
+    document.addEventListener("click", function (e) {
+      var t = e.target;
+      if (!t || !t.closest || window.__ngf46Open) return;
+      var tile = t.closest('.gc[data-g], [data-g="ludo"]');
+      var isLudo = tile
+        ? ngf46IsLudoTile(tile.getAttribute("data-g"), tile.textContent)
+        : false;
+      if (!isLudo) {
+        var card = t.closest("#vx8G button, #vx8G a, #vx8G .gc");
+        if (card && ngf46IsLudoTile(null, card.textContent)
+            && (card.textContent || "").length < 120) isLudo = true;
+      }
+      if (!isLudo) return;
+      e.preventDefault(); e.stopPropagation();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      ngf46OpenLudo();
+    }, true);
+  } catch (e) {}
+  /* deep-link: hub parkhai chhaina, sidhai own dialog */
+  function ngf46DeepCheck() {
+    try {
+      if (ngf45DeepId(location.search, location.hash) === "ludo"
+          && !window.__ngf46Open) ngf46OpenLudo();
+    } catch (e) {}
+  }
+  try { window.addEventListener("hashchange", ngf46DeepCheck); } catch (e) {}
+  ngf46DeepCheck();
 
 
   /* ---------- 9. Start ---------- */
