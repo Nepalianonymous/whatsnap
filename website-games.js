@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v46 (Ludo own-dialog hub bypass; mirror render direct)
+   NeshanRai Website Games — Firebase overlay v47 (Ludo board pid fix + hub cover hide)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v45";
+  var NGF_VERSION = "v47";
   /* v39 earliest: vxgame stripped by vx8 before Retry -> preserve
      target + reload count in sessionStorage at script load. */
   var ngf41Target = "", ngf41OpenId = "", ngf41Reloads = 0;
@@ -816,12 +816,12 @@
 
   var root = document.createElement("section"); root.id = "ngf-root"; root.setAttribute("aria-label","Neshan Games Points ra FM");
   root.innerHTML =
-    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v45 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
+    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v47 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
     + '<button id="ngf-fm-btn" type="button">📻 FM</button></div>'
     + '<div id="ngf-record-card" role="status">🏆 0 wins · 🎮 0 plays · 🪙 0 · ⭐ 0 pts · 🔥 0<span class="ngf-rc-recent"></span></div>' 
     + '<div id="ngf-entry" role="status"></div>'
     + '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v45</span></h3>'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v47</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
     + (ON_GAME ? '' : '<div style="font-size:12px;color:#fbbf24;margin-top:4px">🎮 Game kholnus — record dialog bhitra dekhinchha</div>')
     + '<div class="ngf-grid">'
@@ -3437,7 +3437,7 @@
       w.forEach(function (cb) { try { cb(ok); } catch (e) {} });
     };
     done = finish;
-    var urls = [NGF44_MIRROR + file + "?v=46",
+    var urls = [NGF44_MIRROR + file + "?v=47",
                 NGF44_TAB + file + "?v=" + (window.__vx9V || "29.0")
                   + "&r=" + Date.now()];
     var i = 0;
@@ -3471,7 +3471,7 @@
       if (document.querySelector('link[data-ngf46-css]')) return;
       var l = document.createElement("link");
       l.rel = "stylesheet"; l.setAttribute("data-ngf46-css", "1");
-      l.href = NGF44_MIRROR + "g9.css?v=46";
+      l.href = NGF44_MIRROR + "g9.css?v=47";
       l.onerror = function () {
         l.href = NGF44_TAB + "g9.css?v=" + (window.__vx9V || "29.0");
       };
@@ -4324,10 +4324,22 @@
         },
         verify: function () { return false; }
       },
-      av: { pid: "", peek: function () { return null; },
+      av: { pid: function () {
+              var t = ngf46Ls("vx12Pid");
+              if (!(typeof t === "string" && /^p[a-z0-9]{8,12}$/.test(t))) {
+                t = "p" + (Math.random().toString(36).slice(2)
+                  + Math.random().toString(36).slice(2) + "0000000000")
+                  .replace(/[^a-z0-9]/g, "").slice(0, 10);
+                ngf46Ls("vx12Pid", t);
+              }
+              return t;
+            },
+            peek: function () { return null; },
             mine: function () { return null; },
-            ref: function () { return null; },
-            ok: function () { return false; },
+            ref: function () { return ""; },
+            ok: function (t) {
+              return typeof t === "string" && /^p[a-z0-9]{8,12}$/.test(t);
+            },
             menu: function () {}, on: function () { return function () {}; } },
       arg: (function () {
         try {
@@ -4338,8 +4350,57 @@
       })()
     };
   }
+  var ngf47HubTimer = null, ngf47HubObs = null;
+  function ngf47HideHub() {
+    try {
+      var hub = document.getElementById("vx8G");
+      if (!hub) return;
+      /* idempotent: MutationObserver loop rokne (jsdom hang) */
+      if (hub.classList.contains("on")) hub.classList.remove("on");
+      if (hub.classList.contains("in-game")) hub.classList.remove("in-game");
+      if (hub.style.getPropertyValue("display") !== "none")
+        hub.style.setProperty("display", "none", "important");
+      if (hub.style.getPropertyValue("visibility") !== "hidden")
+        hub.style.setProperty("visibility", "hidden", "important");
+      if (hub.style.getPropertyValue("pointer-events") !== "none")
+        hub.style.setProperty("pointer-events", "none", "important");
+    } catch (e) {}
+  }
+  function ngf47HubGuard(on) {
+    if (on) {
+      ngf47HideHub();
+      if (!ngf47HubTimer)
+        ngf47HubTimer = setInterval(function () {
+          if (window.__ngf46Open) ngf47HideHub();
+        }, 150);
+      try {
+        var hub = document.getElementById("vx8G");
+        if (hub && window.MutationObserver && !ngf47HubObs) {
+          ngf47HubObs = new MutationObserver(function () {
+            if (window.__ngf46Open) ngf47HideHub();
+          });
+          ngf47HubObs.observe(hub,
+            { attributes: true, attributeFilter: ["class", "style"] });
+        }
+      } catch (e) {}
+    } else {
+      if (ngf47HubTimer) { clearInterval(ngf47HubTimer); ngf47HubTimer = null; }
+      try { ngf47HubObs && ngf47HubObs.disconnect(); } catch (e) {}
+      ngf47HubObs = null;
+      try {
+        var hub2 = document.getElementById("vx8G");
+        if (hub2) {
+          hub2.classList.remove("on", "in-game");
+          hub2.style.removeProperty("display");
+          hub2.style.removeProperty("visibility");
+          hub2.style.removeProperty("pointer-events");
+        }
+      } catch (e) {}
+    }
+  }
   function ngf46Close() {
     window.__ngf46Open = false; ngf46Opening = false;
+    ngf47HubGuard(false);
     try { ngf46Stop && ngf46Stop.stop && ngf46Stop.stop(); } catch (e) {}
     ngf46Stop = null;
     try { ngf46El && ngf46El.remove(); } catch (e) {}
@@ -4372,6 +4433,7 @@
   function ngf46OpenLudo() {
     if (window.__ngf46Open || ngf46Opening) return;
     ngf46Opening = true; window.__ngf46Open = true;
+    ngf47HubGuard(true);
     /* hub dialog banda: blank body mathi own dialog matra */
     try { window.vx9Hub && window.vx9Hub.close && window.vx9Hub.close(); }
     catch (e) {}
@@ -4383,7 +4445,7 @@
     } catch (e) {}
     var d = document.createElement("div");
     d.id = "ngf46-ludo";
-    d.style.cssText = "position:fixed;inset:0;z-index:2147483000;overflow-y:auto;"
+    d.style.cssText = "position:fixed;inset:0;z-index:2147483646;overflow-y:auto;"
       + "-webkit-overflow-scrolling:touch;color:#fff;"
       + "background:linear-gradient(160deg,#12082e,#071426 60%,#04101f);"
       + "font-family:system-ui,-apple-system,Roboto,sans-serif";
