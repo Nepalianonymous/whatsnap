@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v36 (v35 + stuck-loader/hub watchdog root fix)
+   NeshanRai Website Games — Firebase overlay v37 (v36 + deep-link supervisor fix)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v36";
+  var NGF_VERSION = "v37";
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
   var GAME_WORDS = ["game","ludo","quiz","snake","chess","carrom","cricket",
@@ -805,12 +805,12 @@
 
   var root = document.createElement("section"); root.id = "ngf-root"; root.setAttribute("aria-label","Neshan Games Points ra FM");
   root.innerHTML =
-    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v36 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
+    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v37 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
     + '<button id="ngf-fm-btn" type="button">📻 FM</button></div>'
     + '<div id="ngf-record-card" role="status">🏆 0 wins · 🎮 0 plays · 🪙 0 · ⭐ 0 pts · 🔥 0<span class="ngf-rc-recent"></span></div>' 
     + '<div id="ngf-entry" role="status"></div>'
     + '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v36</span></h3>'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v37</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
     + (ON_GAME ? '' : '<div style="font-size:12px;color:#fbbf24;margin-top:4px">🎮 Game kholnus — record dialog bhitra dekhinchha</div>')
     + '<div class="ngf-grid">'
@@ -3444,6 +3444,17 @@
     for (var k in ngf31Names) if (t.indexOf(k) >= 0) return ngf31Names[k];
     return "";
   }
+  function ngf37Visible(el) {
+    try {
+      if (!el || !el.getBoundingClientRect) return true;
+      var r = el.getBoundingClientRect();
+      if (r.height < 40 || r.width < 40) return false;
+      var cs = window.getComputedStyle ? getComputedStyle(el) : null;
+      if (cs && (cs.display === "none" || cs.visibility === "hidden"
+        || +cs.opacity === 0)) return false;
+      return true;
+    } catch (e) { return true; }
+  }
   function ngf36NodeContent(root) {
     if (!root) return false;
     var kids = root.children || [], txt = "";
@@ -3451,18 +3462,32 @@
       var el = kids[i];
       if (el.tagName === "STYLE" || el.tagName === "SCRIPT") continue;
       if (el.id === "ngf33-retry" || el.id === "ngf31-retry") continue;
-      if (el.classList && el.classList.contains("v9load")) continue;
-      txt += " " + (el.textContent || "");
-      if (el.querySelector && el.querySelector("canvas,button,img,iframe,input"))
+      if (el.classList && (el.classList.contains("v9load")
+        || el.classList.contains("v9adtop"))) continue;
+      var t = (el.textContent || "").replace(/\s+/g, " ").trim();
+      /* Back/Login/Register chrome is NOT game content */
+      if (/^(‹?\s*Back|✕|🔐?\s*Login.*|Register.*|Login\/Register.*)$/i.test(t))
+        continue;
+      txt += " " + t.replace(/‹?\s*Back|✕|🔐?\s*Login(\/Register)?|Register|Retry/gi, " ");
+      if (el.querySelector && el.querySelector("canvas,img,iframe"))
         return true;
+      if (el.querySelector) {
+        var btns = el.querySelectorAll("button");
+        for (var j = 0; j < btns.length; j++) {
+          var bt = (btns[j].textContent || "").trim();
+          if (bt && !/^(‹?\s*Back|✕|.*Login.*|.*Register.*|.*Retry.*)$/i.test(bt))
+            return true;
+        }
+      }
     }
     return txt.replace(/\s+/g, " ").trim().length > 20;
   }
   function ngf36HasContent(gv) {
     if (!gv) return false;
     var host = gv.querySelector(".v9sh");
-    if (host && host.shadowRoot) return ngf36NodeContent(host.shadowRoot);
-    return ngf36NodeContent(gv);
+    if (host && host.shadowRoot)
+      return ngf37Visible(host) && ngf36NodeContent(host.shadowRoot);
+    return ngf37Visible(gv) && ngf36NodeContent(gv);
   }
   function ngf36LoadHub(id, done) {
     if (window.vx9Hub && window.vx9Hub.play) { done(true); return; }
@@ -3508,6 +3533,35 @@
       else play();
     });
   }
+  /* v37 deep-link supervisor state */
+  var ngf37DeepId = (function () {
+    var m = /[?&]vxgame=([a-z0-9]+)/.exec(location.search);
+    return m && ngf31Games.indexOf(m[1]) >= 0 ? m[1] : "";
+  })();
+  var ngf37UserBack = false, ngf37BlankSince = 0, ngf37Tries = 0,
+      ngf37LastTry = 0, ngf37ModalSeen = false;
+  try {
+    document.addEventListener("click", function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest("#vx8G .gb")) ngf37UserBack = true;
+      else if (t.closest("#vx8G .gc[data-g]")) ngf37UserBack = false;
+    }, true);
+  } catch (e) {}
+  function ngf37Recover(state, id) {
+    ngf37Tries++; ngf37LastTry = Date.now();
+    var wantGame = id && id !== "hub" && !ngf37UserBack;
+    if (state === "hub" && !wantGame) {
+      /* Back -> hub blank: re-render hub list, never force play */
+      if (window.vx9Hub && window.vx9Hub.open) {
+        try { window.vx9Hub.open(); } catch (e) {}
+      } else ngf36LoadHub("", function () {
+        try { window.vx9Hub && window.vx9Hub.open(); } catch (e) {}
+      });
+      return;
+    }
+    ngf36Recover(wantGame ? id : (ngf37DeepId || ""));
+  }
   function ngf33BlankCheck(hub) {
     try {
       if (document.hidden) return;
@@ -3518,65 +3572,77 @@
       var inGame = !!(hubOn && hub.classList.contains("in-game") && gv);
       var hasLoad = !!(gv && gv.querySelector(".v9load"));
       var state = "", id = deepId;
+      /* guest player-card: expected, not blank; after it closes
+         deep-link play resumes below (g9 callback-loss fix) */
+      if (hubOn && hub.querySelector(".v9modal")) {
+        var md = hub.querySelector(".v9modal");
+        md.style.display = "flex"; md.style.opacity = "1";
+        md.style.visibility = "visible";
+        ngf37ModalSeen = true;
+        ngf37BlankSince = 0; ngf37Tries = 0; return;
+      }
       if (inGame) {
         if (ngf36HasContent(gv)) state = "";
         else state = hasLoad ? "loader" : "blank";
       } else if (hubOn) {
-        if (hub.querySelector(".v9modal")) {
-          /* guest player-card gate: expected, not blank; keep visible */
-          var md = hub.querySelector(".v9modal");
-          md.style.display = "flex"; md.style.opacity = "1";
-          md.style.visibility = "visible";
-          ngf33BlankSince = 0; ngf33BlankId = ""; return;
+        var tiles = gm ? gm.querySelectorAll(".gc[data-g]").length : 0;
+        if (tiles > 0) {
+          /* hub list OK; deep game still pending (race/modal) */
+          if (ngf37DeepId && !ngf37UserBack
+              && Date.now() - ngf37LastTry > 4000 && ngf37Tries < 3) {
+            ngf37Recover("deep", ngf37DeepId);
+          } else if (!ngf37DeepId || ngf37UserBack) {
+            ngf37BlankSince = 0; ngf37Tries = 0;
+          }
+          var ok0 = document.getElementById("ngf33-retry");
+          if (ok0 && (!ngf37DeepId || ngf37UserBack)) ok0.remove();
+          return;
         }
-        var tiles = gm ? gm.querySelectorAll(".gc[data-g],.gc").length : 0;
-        var gmTxt = gm ? (gm.textContent || "").replace(/\s+/g, " ").trim() : "";
-        if (tiles > 0 || gmTxt.length > 60) state = "";
-        else { state = "hub"; id = deepId || "hub"; }
+        state = "hub"; id = ngf37UserBack ? "hub" : (deepId || "hub");
       } else if (deepId) state = "absent";
       if (!state) {
-        ngf33BlankSince = 0; ngf33BlankId = "";
+        ngf37BlankSince = 0; ngf37Tries = 0;
         var ok = document.getElementById("ngf33-retry");
         if (ok) ok.remove();
         return;
       }
-      var tag = state + ":" + (id || "game");
-      if (ngf33BlankId !== tag || !ngf33BlankSince) {
-        ngf33BlankId = tag; ngf33BlankSince = Date.now(); return;
-      }
-      var wait = state === "absent" ? 12000
-        : state === "loader" ? 6000 : 4000;
-      if (Date.now() - ngf33BlankSince < wait) return;
-      var key = "ngf36auto_" + tag;
-      var tried = false;
-      try {
-        var lastTry = +(sessionStorage.getItem(key) || 0);
-        tried = lastTry > 0 && Date.now() - lastTry < 60000;
-      } catch (e) {}
-      if (!tried) {
-        try { sessionStorage.setItem(key, String(Date.now())); } catch (e) {}
-        ngf33BlankSince = Date.now();
-        ngf36Recover(id === "hub" ? "" : id);
+      /* single blank clock: state-tag flips never reset it */
+      if (!ngf37BlankSince) { ngf37BlankSince = Date.now(); return; }
+      var blankFor = Date.now() - ngf37BlankSince;
+      var firstWait = state === "absent" ? 5000 : 4000;
+      if (blankFor >= firstWait && ngf37Tries < 3
+          && Date.now() - ngf37LastTry >= 4500) {
+        ngf37Recover(state, id);
         return;
       }
-      if (!document.getElementById("ngf33-retry")) {
+      if (blankFor >= 10000
+          && !document.getElementById("ngf33-retry")) {
         var b = document.createElement("button");
         b.id = "ngf33-retry"; b.type = "button";
         b.textContent = "↻ Game feri load garnus (Retry)";
-        b.style.cssText = "display:block;margin:18px auto;padding:13px 24px;border:0;border-radius:999px;background:#f59e0b;color:#111827;font-weight:900;font-size:15px;cursor:pointer;position:relative;z-index:99";
+        b.style.cssText = "display:block;margin:18px auto;padding:13px 24px;border:0;border-radius:999px;background:#f59e0b;color:#111827;font-weight:900;font-size:15px;cursor:pointer;position:relative;z-index:99999";
         b.onclick = function () {
-          try { sessionStorage.removeItem(key); } catch (e) {}
-          location.href = location.pathname
-            + (id && id !== "hub" ? "?vxgame=" + id : "")
-            + "&cb=" + Date.now() + "#games";
+          ngf37Tries = 0; ngf37LastTry = 0; ngf37BlankSince = Date.now();
+          b.remove();
+          ngf37Recover(state, id);
+          setTimeout(function () {
+            var h2 = document.getElementById("vx8G");
+            var gv2 = h2 && h2.querySelector(".gv");
+            var tiles2 = h2 ? h2.querySelectorAll(".gc[data-g]").length : 0;
+            if (!(gv2 && ngf36HasContent(gv2)) && !tiles2)
+              location.href = location.pathname
+                + (id && id !== "hub" ? "?vxgame=" + id : "")
+                + "&cb=" + Date.now() + "#games";
+          }, 6000);
         };
-        (gv || gm || hub || document.body).appendChild(b);
+        /* Retry in .gm (visible), never inside collapsed .gv */
+        (gm || hub || document.body).appendChild(b);
       }
     } catch (e) {}
   }
   try {
     var ngf33Style = document.createElement("style");
-    ngf33Style.id = "ngf36-style";
+    ngf33Style.id = "ngf37-style";
     ngf33Style.textContent =
       "#vx8G.in-game .gv{width:100%!important;max-width:560px!important;"
       + "margin:0 auto!important;min-height:0!important;height:auto!important;"
