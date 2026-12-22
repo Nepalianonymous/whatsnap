@@ -1,5 +1,5 @@
 /* ============================================================
-   NeshanRai Website Games — Firebase overlay v37 (v36 + deep-link supervisor fix)
+   NeshanRai Website Games — Firebase overlay v38 (v37 + deep-link takeover + fixed overlay)
    - Game code / design / website old system: NO TOUCH.
    - Trophy/FM page bhitrai inline section (popup/floating HOOINA); points game page ma matra.
    - VDJNESHAN FM (#radioPlayer) default collapsed, 📻 FM thiche matra khulchha.
@@ -14,7 +14,7 @@
   "use strict";
   if (window.__ngfLoaded) return;
   window.__ngfLoaded = true;
-  var NGF_VERSION = "v37";
+  var NGF_VERSION = "v38";
 
   /* ---------- 1. Game page detection (URL + title matra) ---------- */
   var GAME_WORDS = ["game","ludo","quiz","snake","chess","carrom","cricket",
@@ -805,12 +805,12 @@
 
   var root = document.createElement("section"); root.id = "ngf-root"; root.setAttribute("aria-label","Neshan Games Points ra FM");
   root.innerHTML =
-    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v37 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
+    '<div id="ngf-bar"><button id="ngf-btn" type="button">🏆 v38 · <span id="ngf-btn-points">0</span> pts · 🪙 <span id="ngf-btn-coins">0</span></button>'
     + '<button id="ngf-fm-btn" type="button">📻 FM</button></div>'
     + '<div id="ngf-record-card" role="status">🏆 0 wins · 🎮 0 plays · 🪙 0 · ⭐ 0 pts · 🔥 0<span class="ngf-rc-recent"></span></div>' 
     + '<div id="ngf-entry" role="status"></div>'
     + '<div id="ngf-panel">'
-    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v37</span></h3>'
+    + '<h3>🏆 Neshan Games Points <span style="background:#f59e0b;color:#111;border-radius:6px;padding:1px 6px;font-size:11px">v38</span></h3>'
     + '<div id="ngf-who" style="font-size:13px;color:#cbd5e1"></div>'
     + (ON_GAME ? '' : '<div style="font-size:12px;color:#fbbf24;margin-top:4px">🎮 Game kholnus — record dialog bhitra dekhinchha</div>')
     + '<div class="ngf-grid">'
@@ -3690,6 +3690,191 @@
     /* v33: touch/hover preload pani removed (black/blank karan) */
   }catch(e){}
   ngf18Every(ngf31Sync, 2000); ngf31Sync();
+
+  /* ---------- v38: deep-link TAKEOVER + independent overlay ----------
+     Why v37 Retry never appeared live: it was appended inside .gm
+     (the hub scroll container, below .gv/.v9lbbar -- below the fold
+     or hidden in-game), and its blank clock was reset by the
+     modal/tiles branches, so the 10s branch often never ran.
+     v38 different approach, own 400ms interval from script load
+     (not the shared scheduler, not blank-clock branches):
+     1) vxgame deep-link: wait hub tiles actually rendered, then
+        click the tile element itself = exact manual tap path
+        (.gm delegated click -> ve(id)), once.
+     2) Broken auto-play already in-game blank: re-open hub list
+        (vx9Hub.open), next tick click tile. Never vx8OpenGames(id).
+     3) Independent fixed overlay in body, z-index max, after 8s
+        with no lobby/board in .gv ONLY (header/Back/Login/badge/
+        toast excluded). Removed when content visible / dialog
+        closed / user Back to tiles. No homepage/post/manual leak:
+        armed only by vxgame/#game- param, or in-game blank known
+        title seen before any user tile tap (vxgame consumed by
+        vx8 replaceState before this script loaded). */
+  /*NGF38-PURE-START*/
+  function ngf38ShouldOverlay(armed, dialogOn, hasContent, blankMs) {
+    return !!(armed && dialogOn && !hasContent && blankMs >= 8000);
+  }
+  function ngf38PickTile(tiles, id) {
+    for (var i = 0; i < (tiles || []).length; i++) {
+      var t = tiles[i];
+      if (t && t.id === id && t.visible && t.text) return t.el || t;
+    }
+    return null;
+  }
+  /*NGF38-PURE-END*/
+  var ngf38Start = Date.now();
+  var ngf38Id = ngf37DeepId || (function () {
+    var m = /^#game-([a-z0-9]+)$/.exec(location.hash || "");
+    return m && ngf31Games.indexOf(m[1]) >= 0 ? m[1] : "";
+  })();
+  var ngf38Armed = !!ngf38Id, ngf38Took = false, ngf38Retries = 0,
+      ngf38BlankSince = 0, ngf38Overlay = null, ngf38UserTile = false,
+      ngf38HubOpenedAt = 0, ngf38SeenContent = false;
+  try {
+    document.addEventListener("click", function (e) {
+      var t = e.target;
+      if (t && t.closest && t.closest("#vx8G .gc[data-g]")
+          && e.isTrusted) ngf38UserTile = true;
+    }, true);
+  } catch (e) {}
+  function ngf38Hub() { return document.getElementById("vx8G"); }
+  function ngf38ModalVisible(hub) {
+    var md = hub && hub.querySelector(".v9modal");
+    return !!(md && ngf37Visible(md)
+      && (md.textContent || "").replace(/\s+/g, " ").trim().length > 10);
+  }
+  function ngf38Content(hub) {
+    if (!hub || !hub.classList.contains("on")) return false;
+    if (ngf38ModalVisible(hub)) return true; /* guest card */
+    var gv = hub.querySelector(".gv");
+    return !!(gv && ngf36HasContent(gv)); /* game body ONLY */
+  }
+  function ngf38Tiles(hub) {
+    var out = [];
+    if (!hub) return out;
+    var els = hub.querySelectorAll(".gc[data-g]");
+    for (var i = 0; i < els.length; i++) {
+      var r = null;
+      try { r = els[i].getBoundingClientRect(); } catch (e) {}
+      out.push({ id: els[i].getAttribute("data-g"), el: els[i],
+        visible: !!(r && r.height > 30 && r.width > 30),
+        text: (els[i].textContent || "").replace(/\s+/g, " ").trim() });
+    }
+    return out;
+  }
+  function ngf38RemoveOverlay() {
+    if (ngf38Overlay) { try { ngf38Overlay.remove(); } catch (e) {} }
+    ngf38Overlay = null;
+    var old = document.getElementById("ngf38-overlay");
+    if (old) old.remove();
+  }
+  function ngf38OpenHub() {
+    ngf38HubOpenedAt = Date.now();
+    try {
+      if (window.vx9Hub && window.vx9Hub.open) window.vx9Hub.open();
+      else if (window.vx8OpenGames) window.vx8OpenGames();
+      else ngf36LoadHub("", function () {
+        try { window.vx9Hub && window.vx9Hub.open(); } catch (e) {}
+      });
+    } catch (e) {}
+  }
+  function ngf38Retry() {
+    ngf38Retries++;
+    ngf38RemoveOverlay();
+    ngf38Took = false;
+    ngf38BlankSince = Date.now();
+    if (ngf38Retries >= 3 && ngf38Id) {
+      location.href = location.pathname + "?vxgame=" + ngf38Id
+        + "&cb=" + Date.now() + "#games";
+      return;
+    }
+    ngf38OpenHub(); /* tiles render -> tick clicks tile */
+  }
+  function ngf38ShowOverlay() {
+    if (ngf38Overlay || document.getElementById("ngf38-overlay")) return;
+    var d = document.createElement("div");
+    d.id = "ngf38-overlay";
+    d.style.cssText = "position:fixed;left:50%;bottom:84px;"
+      + "transform:translateX(-50%);z-index:2147483647;display:flex;"
+      + "align-items:center;gap:12px;background:rgba(17,24,39,.96);"
+      + "color:#fff;padding:12px 16px;border-radius:999px;"
+      + "box-shadow:0 8px 30px rgba(0,0,0,.45);font:700 14px system-ui,"
+      + "-apple-system,sans-serif;max-width:92vw";
+    var span = document.createElement("span");
+    span.textContent = "Loading game…";
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = "↻ Retry";
+    b.style.cssText = "border:0;border-radius:999px;background:#f59e0b;"
+      + "color:#111827;font-weight:900;font-size:14px;padding:9px 18px;"
+      + "cursor:pointer";
+    b.onclick = ngf38Retry;
+    d.appendChild(span); d.appendChild(b);
+    (document.body || document.documentElement).appendChild(d);
+    ngf38Overlay = d;
+  }
+  function ngf38Tick() {
+    try {
+      var hub = ngf38Hub();
+      var dialogOn = !!(hub && hub.classList.contains("on"));
+      /* vxgame consumed before we loaded: in-game blank known title,
+         no user tile tap yet, early in page life -> arm as deep. */
+      if (!ngf38Armed && dialogOn && !ngf38UserTile
+          && Date.now() - ngf38Start < 20000
+          && hub.classList.contains("in-game")) {
+        var hid = ngf33GameId(hub);
+        if (hid && !ngf38Content(hub)) { ngf38Id = hid; ngf38Armed = true; }
+      }
+      if (!ngf38Armed) return;
+      if (ngf38Content(hub)) {
+        ngf38SeenContent = true;
+        ngf38BlankSince = 0;
+        ngf38RemoveOverlay();
+        return;
+      }
+      var tiles = ngf38Tiles(hub);
+      var tile = ngf38PickTile(tiles, ngf38Id);
+      var anyTile = tiles.some(function (t) { return t.visible && t.text; });
+      if (ngf37UserBack && anyTile) { /* user chose hub list */
+        ngf38BlankSince = 0;
+        ngf38RemoveOverlay();
+        return;
+      }
+      if (!dialogOn) {
+        /* dialog closed by user after load: no leak */
+        if (Date.now() - ngf38Start > 15000) {
+          ngf38RemoveOverlay();
+          return;
+        }
+      }
+      if (!ngf38BlankSince) ngf38BlankSince = ngf38SeenContent ? Date.now() : ngf38Start;
+      var blankMs = Date.now() - ngf38BlankSince;
+      /* 1) tiles rendered -> exact manual tap, once */
+      if (tile && dialogOn && !ngf38Took && !ngf37UserBack) {
+        ngf38Took = true;
+        try { tile.click(); } catch (e) {
+          try { window.vx9Hub && window.vx9Hub.play(ngf38Id); } catch (e2) {}
+        }
+        return;
+      }
+      /* 2) no tiles (broken auto-play / hub absent): re-open hub
+            list only, then tick 1 clicks the tile */
+      if (!anyTile && blankMs >= 3500
+          && Date.now() - ngf38HubOpenedAt >= 5000
+          && !ngf38ModalVisible(hub)) {
+        ngf38Took = false;
+        ngf38OpenHub();
+      }
+      /* 3) independent overlay after 8s blank game body */
+      if (ngf38ShouldOverlay(ngf38Armed, dialogOn || blankMs >= 8000,
+            false, blankMs) && (dialogOn || blankMs >= 8000)) {
+        ngf38ShowOverlay();
+      }
+    } catch (e) {}
+  }
+  setInterval(ngf38Tick, 400);
+  ngf38Tick();
+
 
 
   /* ---------- 9. Start ---------- */
