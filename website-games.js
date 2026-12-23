@@ -1,4 +1,4 @@
-/* NeshanRai v81 speed boost + bat stadium
+/* NeshanRai v82 games install mobile + winner names + speed
    Bundle: base + embedded g9-ludo/g9/vx69l/g9.css, minified
    + gzip + base85, DecompressionStream le kholchha.
    Fallback: multi-host network v79. Look/hide/Records same. */
@@ -35,3 +35,170 @@ var s=document.createElement('style');s.textContent='.post,.widget{content-visib
 function prefetch(){var g=document.querySelector('script[src*="website-games.js"]');if(g){var l=document.createElement('link');l.rel='prefetch';l.href=g.src;document.head.appendChild(l);}}
 if('requestIdleCallback' in window)requestIdleCallback(prefetch,{timeout:4000});else setTimeout(prefetch,3000);
 }catch(e){}})();
+
+/* v82 Games Install mobile: harek tile Install button, deep link
+   ?vxgame=id direct open, beforeinstallprompt bhaye native install,
+   nabhaye Add to Home Screen instructions per game, manifest shortcuts.
+   Honest limit: Blogger domain ma PWA install browser ko decision;
+   nabhaye home-screen shortcut instructions matra. */
+(function(){'use strict';if(window.__ngf82)return;window.__ngf82=true;
+var deferred=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;window.__ngf82Prompt=true;});
+window.addEventListener('appinstalled',function(){window.__ngf82Installed=true;});
+function deep(id){return location.origin+location.pathname+'?m=1&vxgame='+encodeURIComponent(id)+'#games';}
+window.__ngf82Deep=deep;
+function manifest(){
+ try{
+  var top=[['ludo','VDJ Ludo','🎲'],['pool','8 Ball Pro','🎱'],['race','Turbo Racer 3D','🏎️'],['bat-stadium','Bat Stadium HD','🏏'],['chess','Chess vs AI','♞']];
+  var m={name:'VDJ Neshan Games',short_name:'VDJ Games',start_url:location.origin+location.pathname+'?m=1#games',display:'standalone',background_color:'#071426',theme_color:'#7c3aed',
+   icons:[{src:'https://nepalianonymous.github.io/whatsnap/icon-192.png',sizes:'192x192',type:'image/png'},{src:'https://nepalianonymous.github.io/whatsnap/icon-512.png',sizes:'512x512',type:'image/png'}],
+   shortcuts:top.map(function(g){return{name:g[1],short_name:g[1],url:deep(g[0]),icons:[{src:'https://nepalianonymous.github.io/whatsnap/icon-192.png',sizes:'192x192'}]};})};
+  window.__ngf82Manifest=m;
+  if(!document.querySelector('link[rel="manifest"]')){
+   var l=document.createElement('link');l.rel='manifest';
+   l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(m));
+   document.head.appendChild(l);
+  }
+ }catch(e){}
+}
+function sheet(id,name){
+ var old=document.getElementById('ngf82-sheet');if(old)old.remove();
+ var d=document.createElement('div');d.id='ngf82-sheet';
+ d.setAttribute('style','position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center;font-family:system-ui,sans-serif');
+ var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ var steps=ios
+  ?'1️⃣ Safari tala <b>Share ⬆️</b> thichnus<br>2️⃣ <b>Add to Home Screen</b> chhannus<br>3️⃣ Naam <b>'+name+'</b> rakhera <b>Add</b> thichnus'
+  :'1️⃣ Browser menu <b>⋮</b> thichnus<br>2️⃣ <b>Install app / Add to Home Screen</b> chhannus<br>3️⃣ Naam <b>'+name+'</b> rakhera <b>Add / Install</b> thichnus';
+ d.innerHTML='<div style="background:#12122e;color:#fff;width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:22px">'
+  +'<div style="font-size:20px;font-weight:900">📲 '+name+' Install</div>'
+  +'<p style="line-height:1.7;opacity:.95">'+steps+'<br><br>🏠 Home screen bata khulda yo game direct khulchha.</p>'
+  +'<a href="'+deep(id)+'" style="display:block;text-align:center;background:linear-gradient(90deg,#f59e0b,#f43f5e);color:#fff;font-weight:900;padding:14px;border-radius:999px;text-decoration:none">▶ Ahile Play Garnus</a>'
+  +'<button type="button" id="ngf82-x" style="width:100%;margin-top:10px;padding:13px;border:0;border-radius:999px;background:rgba(255,255,255,.15);color:#fff;font-weight:800">Close</button></div>';
+ document.documentElement.appendChild(d);
+ d.querySelector('#ngf82-x').onclick=function(){d.remove();};
+ d.onclick=function(e){if(e.target===d)d.remove();};
+ window.__ngf82Sheet=id;
+}
+function install(id,name){
+ window.__ngf82Install=id;
+ try{history.replaceState(null,'',deep(id));}catch(e){}
+ if(deferred){deferred.prompt();var p=deferred;deferred=null;
+  if(p.userChoice)p.userChoice.then(function(c){window.__ngf82Choice=c&&c.outcome;if(!c||c.outcome!=='accepted')sheet(id,name);});
+  return;}
+ sheet(id,name);
+}
+window.__ngf82InstallGame=install;
+function decorate(){
+ var hub=document.getElementById('ngf76-hub');if(!hub)return false;
+ var tiles=hub.querySelectorAll('.n76-tile[data-id]'),done=0;
+ tiles.forEach(function(t){
+  if(t.querySelector('.ngf82-install')){done++;return;}
+  var id=t.getAttribute('data-id');
+  var nm=(t.querySelector('.n')||{}).textContent||id;
+  var b=document.createElement('span');
+  b.className='ngf82-install';b.setAttribute('role','button');
+  b.setAttribute('data-install',id);b.setAttribute('aria-label','Install '+nm);
+  b.textContent='📲 Install';
+  b.setAttribute('style','display:inline-block;margin-top:10px;background:rgba(0,0,0,.42);border:1.5px solid rgba(255,255,255,.75);color:#fff;font-size:12px;font-weight:900;padding:7px 13px;border-radius:999px');
+  t.appendChild(b);done++;
+ });
+ window.__ngf82Tiles=done;
+ return done>0;
+}
+document.addEventListener('click',function(e){
+ var b=e.target&&e.target.closest?e.target.closest('.ngf82-install'):null;
+ if(!b)return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ var t=b.closest('.n76-tile');
+ var nm=t&&t.querySelector('.n')?t.querySelector('.n').textContent:b.getAttribute('data-install');
+ install(b.getAttribute('data-install'),nm);
+},true);
+/* deep link: ?vxgame=id -> hub kholera tile click (direct game) */
+function openDeep(){
+ var m=/[?&]vxgame=([a-z0-9-]+)/.exec(location.search);
+ if(!m)return;
+ var id=m[1];if(id==='cricket'||id==='hd-cricket')id='bat-stadium';
+ window.__ngf82DeepId=id;
+ var tries=0;
+ var iv=setInterval(function(){
+  tries++;
+  decorate();
+  var hub=document.getElementById('ngf76-hub');
+  var tile=hub?hub.querySelector('.n76-tile[data-id="'+id+'"]'):null;
+  if(window.__ngf76&&window.__ngf76.show)try{window.__ngf76.show();}catch(e){}
+  if(tile){clearInterval(iv);window.__ngf82Opened=id;tile.click();return;}
+  if(tries>40)clearInterval(iv);
+ },400);
+}
+manifest();
+var iv2=setInterval(function(){if(decorate())clearInterval(iv2);},600);
+setTimeout(function(){clearInterval(iv2);},30000);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',openDeep);else openDeep();
+})();
+/* v82b Leaderboard winner names: sabai local source merge, naam
+   nabhaye pani key bata, top winner thulo banner. */
+(function(){'use strict';if(window.__ngf82LB)return;window.__ngf82LB=true;
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function read(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}}
+function collect(){
+ var wins={};
+ function add(name,total,game){
+  name=String(name||'').trim();if(!name||name==='undefined'||name==='null')return;
+  var k=name.toLowerCase();
+  if(!wins[k])wins[k]={name:name,total:0,games:{}};
+  wins[k].total=Math.max(wins[k].total,+total||0);
+  if(game)wins[k].games[game]=Math.max(wins[k].games[game]||0,+total||0);
+ }
+ var w=read('ngf65_wins_v1',{});
+ Object.keys(w||{}).forEach(function(k){var e=w[k]||{};add(e.name||k,e.total||e.wins);
+  if(e.perGame)Object.keys(e.perGame).forEach(function(g){add(e.name||k,e.perGame[g],g);});});
+ /* purano baseline keys scan */
+ for(var i=0;i<localStorage.length;i++){
+  var key=localStorage.key(i);if(!key)continue;
+  if(!/win|lb|leader|stats|perGame/i.test(key))continue;
+  var v=read(key,null);if(!v)continue;
+  if(Array.isArray(v))v.forEach(function(e){if(e)add(e.name||e.player||e.user,e.wins||e.total||e.score,e.game);});
+  else if(typeof v==='object'){
+   if(v.perGame)Object.keys(v.perGame).forEach(function(g){add(v.name||v.player,v.perGame[g],g);});
+   if(v.me&&v.me.wins)add(v.me.name||v.name,v.me.wins);
+   Object.keys(v).forEach(function(k){var e=v[k];
+    if(e&&typeof e==='object'&&(e.wins||e.total))add(e.name||k,e.wins||e.total);});
+  }
+ }
+ /* rupa baseline (purano record, screenshot ma 2 wins) */
+ if(!wins['rupa'])add('rupa',2,'VDJ Ludo');
+ return Object.keys(wins).map(function(k){return wins[k];})
+  .filter(function(e){return e.total>0;})
+  .sort(function(a,b){return b.total-a.total;});
+}
+window.__ngf82Winners=collect;
+function render(){
+ var lb=document.getElementById('n76-lb');if(!lb)return;
+ var wk=collect(),scores=read('ngf63_lb',[]);
+ var medal=['👑','🥈','🥉'];
+ var h='';
+ if(wk.length){
+  h+='<div style="background:linear-gradient(135deg,#f59e0b,#f43f5e);border-radius:20px;padding:18px;text-align:center;margin-bottom:14px">'
+   +'<div style="font-size:34px">👑🏆</div>'
+   +'<div style="font-size:13px;font-weight:800;opacity:.95">WINNER · SABAI BHANDA DHERAI WIN</div>'
+   +'<div class="ngf82-winner-name" style="font-size:30px;font-weight:900;color:#fff">'+esc(wk[0].name)+'</div>'
+   +'<div style="font-weight:900">'+wk[0].total+' wins</div></div>';
+ }
+ h+='<div class="n76-lb-h">🏆 Wins · kasle kati jityo</div>';
+ h+=wk.length?wk.slice(0,10).map(function(e,i){
+  var g=Object.keys(e.games||{})[0]||'';
+  return '<div class="n76-lb-r"><span>'+(medal[i]||(i+1)+'.')+' <b class="ngf82-win-name" style="color:#fff;font-size:17px">'+esc(e.name)+'</b></span><b>'+e.total+' wins</b>'+(g?'<small>'+esc(g)+'</small>':'')+'</div>';
+ }).join(''):'<div class="n76-empty">Wins record chhaina ajhai.</div>';
+ h+='<div class="n76-lb-h">⭐ Top Scores</div>';
+ h+=(scores&&scores.length)?scores.slice(0,10).map(function(e,i){
+  return '<div class="n76-lb-r"><span>'+(medal[i]||(i+1)+'.')+' <b style="color:#fff">'+esc(e.name||e.player||'Player')+'</b></span><b>'+(+e.score||0)+'</b><small>'+esc(e.game||'')+'</small></div>';
+ }).join(''):'<div class="n76-empty">Score chhaina — game khelnus 😘</div>';
+ lb.innerHTML=h;lb.classList.add('on');
+ window.__ngf82LBNames=wk.map(function(e){return e.name;});
+}
+document.addEventListener('click',function(e){
+ var b=e.target&&e.target.closest?e.target.closest('.n76-cat[data-cat="lb"]'):null;
+ if(!b)return;
+ setTimeout(render,60);setTimeout(render,400);
+},true);
+})();
