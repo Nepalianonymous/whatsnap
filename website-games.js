@@ -1,4 +1,4 @@
-/* NeshanRai v80 (bat stadium tile, gzip bundle)
+/* NeshanRai v81 speed boost + bat stadium
    Bundle: base + embedded g9-ludo/g9/vx69l/g9.css, minified
    + gzip + base85, DecompressionStream le kholchha.
    Fallback: multi-host network v79. Look/hide/Records same. */
@@ -26,3 +26,12 @@ bytes=bytes.slice(0,202741);
 new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text().then(inject).catch(fallback);
 }catch(e){fallback()}
 })();
+/* DjNeshan Speed v1 additive: lazy images, preconnect, idle prefetch games, content-visibility. No old system change. */
+(function(){try{
+['https://cdn.jsdelivr.net','https://blogger.googleusercontent.com','https://nepalianonymous.github.io'].forEach(function(h){var l=document.createElement('link');l.rel='preconnect';l.href=h;l.crossOrigin='anonymous';document.head.appendChild(l);});
+function lazy(){document.querySelectorAll('img:not([loading])').forEach(function(im,i){if(i>2){im.loading='lazy';im.decoding='async';}});document.querySelectorAll('iframe:not([loading])').forEach(function(f){f.loading='lazy';});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',lazy);else lazy();
+var s=document.createElement('style');s.textContent='.post,.widget{content-visibility:auto;contain-intrinsic-size:auto 400px}img{max-width:100%}';document.head.appendChild(s);
+function prefetch(){var g=document.querySelector('script[src*="website-games.js"]');if(g){var l=document.createElement('link');l.rel='prefetch';l.href=g.src;document.head.appendChild(l);}}
+if('requestIdleCallback' in window)requestIdleCallback(prefetch,{timeout:4000});else setTimeout(prefetch,3000);
+}catch(e){}})();
