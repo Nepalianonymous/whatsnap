@@ -202,3 +202,121 @@ document.addEventListener('click',function(e){
  setTimeout(render,60);setTimeout(render,400);
 },true);
 })();
+
+/* v83 per-game install: manifest name/icon/start_url tyo game kai,
+   Ludo install = Ludo logo + Ludo direct open. Turbo Racer play:
+   mirror try, fail bhaye afnai canvas racer guaranteed. */
+(function(){'use strict';if(window.__ngf83)return;window.__ngf83=true;
+var EMO={ludo:'🎲',pool:'🎱',chess:'♞',race:'🏎️','bat-stadium':'🏏'};
+function deep(id){return location.origin+location.pathname+'?m=1&vxgame='+encodeURIComponent(id)+'#games';}
+function iconURI(emoji,name){
+ try{var c=document.createElement('canvas');c.width=c.height=512;var x=c.getContext('2d');
+  var g=x.createLinearGradient(0,0,512,512);g.addColorStop(0,'#0ea5e9');g.addColorStop(1,'#7c3aed');
+  x.fillStyle=g;x.fillRect(0,0,512,512);x.textAlign='center';
+  x.font='240px serif';x.fillText(emoji,256,300);
+  x.fillStyle='#fff';x.font='900 52px system-ui,sans-serif';
+  x.fillText(String(name||'').slice(0,16),256,440);
+  return c.toDataURL('image/png');}catch(e){return 'https://nepalianonymous.github.io/whatsnap/icon-512.png';}
+}
+window.__ngf83Icon=iconURI;
+function setManifest(id,name,emoji){
+ var icon=iconURI(emoji,name);
+ var m={name:name+' — VDJ Neshan',short_name:name,start_url:deep(id),scope:location.origin+location.pathname,
+  display:'standalone',background_color:'#071426',theme_color:'#7c3aed',
+  icons:[{src:icon,sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
+ window.__ngf83Manifest=m;
+ document.querySelectorAll('link[rel="manifest"]').forEach(function(l){l.remove();});
+ var l=document.createElement('link');l.rel='manifest';
+ l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(m));
+ document.head.appendChild(l);
+ document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function(a){a.remove();});
+ var a=document.createElement('link');a.rel='apple-touch-icon';a.href=icon;document.head.appendChild(a);
+ var t=document.querySelector('meta[name="apple-mobile-web-app-title"]');
+ if(!t){t=document.createElement('meta');t.name='apple-mobile-web-app-title';document.head.appendChild(t);}
+ t.content=name;
+ document.title=name+' — VDJ Neshan';
+ return icon;
+}
+window.__ngf83SetManifest=setManifest;
+/* install click intercept BEFORE v82: manifest swap, sheet icon sahit */
+window.addEventListener('click',function(e){
+ var b=e.target&&e.target.closest?e.target.closest('.ngf82-install'):null;if(!b)return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ var id=b.getAttribute('data-install');
+ var tile=b.closest('.n76-tile');
+ var name=tile&&tile.querySelector('.n')?tile.querySelector('.n').textContent:id;
+ var emoji=EMO[id]||(tile&&tile.querySelector('.e')?tile.querySelector('.e').textContent.trim():'🎮');
+ var icon=setManifest(id,name,emoji);
+ try{history.replaceState(null,'',deep(id));}catch(err){}
+ window.__ngf83Install=id;
+ var old=document.getElementById('ngf83-sheet');if(old)old.remove();
+ var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ var steps=ios?'1️⃣ Safari <b>Share ⬆️</b> thichnus<br>2️⃣ <b>Add to Home Screen</b><br>3️⃣ <b>'+name+'</b> naam + logo dekhinchha, <b>Add</b> thichnus'
+  :'1️⃣ Browser menu <b>⋮</b> thichnus<br>2️⃣ <b>Install app / Add to Home Screen</b><br>3️⃣ <b>'+name+'</b> naam + logo dekhinchha, <b>Install/Add</b> thichnus';
+ var d=document.createElement('div');d.id='ngf83-sheet';
+ d.setAttribute('style','position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center;font-family:system-ui,sans-serif');
+ d.innerHTML='<div style="background:#12122e;color:#fff;width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:22px;text-align:center">'
+  +'<img src="'+icon+'" alt="'+name+'" style="width:96px;height:96px;border-radius:24px">'
+  +'<div style="font-size:22px;font-weight:900;margin-top:10px">'+emoji+' '+name+' Install</div>'
+  +'<p style="line-height:1.7;text-align:left">'+steps+'<br><br>🏠 Home screen ma <b>'+name+'</b> kai logo aauchha, thichda <b>'+name+'</b> direct khulchha.</p>'
+  +'<a href="'+deep(id)+'" style="display:block;background:linear-gradient(90deg,#f59e0b,#f43f5e);color:#fff;font-weight:900;padding:14px;border-radius:999px;text-decoration:none">▶ Ahile '+name+' Play</a>'
+  +'<button type="button" id="ngf83-x" style="width:100%;margin-top:10px;padding:13px;border:0;border-radius:999px;background:rgba(255,255,255,.15);color:#fff;font-weight:800">Close</button></div>';
+ document.documentElement.appendChild(d);
+ d.querySelector('#ngf83-x').onclick=function(){d.remove();};
+ window.__ngf83Sheet=id;
+},true);
+/* Turbo Racer: mirror try 5s, canvas/content nabhaye own racer */
+function ownRacer(){
+ if(document.getElementById('ngf83-race'))return;
+ window.__ngf83Turbo='own-racer';
+ var d=document.createElement('div');d.id='ngf83-race';
+ d.setAttribute('style','position:fixed;inset:0;z-index:2147483646;background:#071426;color:#fff;font-family:system-ui,sans-serif;display:flex;flex-direction:column');
+ d.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px"><b style="font-size:20px">🏎️ Turbo Racer 3D</b><span id="ngf83-score">Score 0</span><button id="ngf83-rx" style="background:#f43f5e;color:#fff;border:0;border-radius:999px;padding:9px 16px;font-weight:900">✕ Close</button></div>'
+  +'<canvas id="ngf83-cv" style="flex:1;width:100%;touch-action:none"></canvas>'
+  +'<div style="display:flex;gap:10px;padding:12px"><button id="ngf83-l" style="flex:1;padding:16px;font-size:24px;border:0;border-radius:16px;background:rgba(255,255,255,.15);color:#fff">⬅️</button><button id="ngf83-n" style="flex:1;padding:16px;font-size:18px;font-weight:900;border:0;border-radius:16px;background:linear-gradient(90deg,#f59e0b,#f43f5e);color:#fff">🔥 NITRO</button><button id="ngf83-r" style="flex:1;padding:16px;font-size:24px;border:0;border-radius:16px;background:rgba(255,255,255,.15);color:#fff">➡️</button></div>';
+ document.documentElement.appendChild(d);
+ var cv=d.querySelector('#ngf83-cv'),x=cv.getContext('2d');
+ function rs(){cv.width=cv.clientWidth||360;cv.height=cv.clientHeight||480;}rs();
+ var lane=1,score=0,speed=4,obs=[],off=0,run=true,nitro=0;
+ d.querySelector('#ngf83-rx').onclick=function(){run=false;d.remove();};
+ d.querySelector('#ngf83-l').onclick=function(){lane=Math.max(0,lane-1);};
+ d.querySelector('#ngf83-r').onclick=function(){lane=Math.min(2,lane+1);};
+ d.querySelector('#ngf83-n').onclick=function(){nitro=90;};
+ cv.addEventListener('touchstart',function(e){var t=e.touches[0];lane=t.clientX<innerWidth/2?Math.max(0,lane-1):Math.min(2,lane+1);},{passive:true});
+ document.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')lane=Math.max(0,lane-1);if(e.key==='ArrowRight')lane=Math.min(2,lane+1);});
+ var fr=0;
+ (function loop(){if(!run)return;fr++;off=(off+speed+(nitro>0?5:0))%80;if(nitro>0)nitro--;
+  if(fr%55===0)obs.push({l:Math.floor(Math.random()*3),y:-60});
+  var W=cv.width,H=cv.height,lw=W/3;
+  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#312e81');g.addColorStop(.35,'#0f172a');g.addColorStop(1,'#020617');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='#1e293b';x.fillRect(lw*.25,0,W-lw*.5,H);
+  x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=5;x.setLineDash([36,44]);x.lineDashOffset=-off;
+  [1,2].forEach(function(i){x.beginPath();x.moveTo(lw*i,0);x.lineTo(lw*i,H);x.stroke();});x.setLineDash([]);
+  obs=obs.filter(function(o){o.y+=speed+(nitro>0?5:0);
+   x.font='52px serif';x.textAlign='center';x.fillText('🚗',lw*o.l+lw/2,o.y);
+   if(o.y>H-130&&o.y<H-40&&o.l===lane){score=Math.max(0,score-50);o.y=H+99;}
+   return o.y<H+70;});
+  x.font='72px serif';x.textAlign='center';
+  x.fillText('🏎️',lw*lane+lw/2,H-50);
+  if(nitro>0){x.font='34px serif';x.fillText('🔥',lw*lane+lw/2,H-8);}
+  score+=nitro>0?3:1;if(fr%600===0)speed=Math.min(9,speed+.5);
+  var s=d.querySelector('#ngf83-score');if(s)s.textContent='Score '+score;
+  window.__ngf83Score=score;
+  requestAnimationFrame(loop);})();
+}
+window.__ngf83OwnRacer=ownRacer;
+window.addEventListener('click',function(e){
+ var t=e.target&&e.target.closest?e.target.closest('.n76-tile[data-id="race"]'):null;if(!t)return;
+ if(e.target.closest('.ngf82-install'))return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ window.__ngf83Turbo='mirror-try';
+ try{if(window.__ngf66OpenGame)window.__ngf66OpenGame('race');}catch(err){}
+ setTimeout(function(){
+  var ov=document.querySelector('#ngf66-ov,.ngf66-ov,[id*="ngf66"]');
+  var ok=ov&&(ov.querySelector('canvas')||(ov.textContent||'').trim().length>80)&&!/load huna sakena|retry/i.test(ov.textContent||'');
+  if(!ok){if(ov)ov.remove();ownRacer();}
+  else window.__ngf83Turbo='mirror-ok';
+ },5000);
+},true);
+})();
