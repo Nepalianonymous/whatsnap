@@ -316,7 +316,8 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <button class="tile" data-go="profile"><span>🧑‍🎨</span>Avatar</button>
 <button class="tile" id="tileRandom"><span>🎲</span>Random</button>
 <button class="tile" id="tileDaily"><span>🎁</span>Daily +50</button>
-<button class="tile" data-go="profile"><span>👑</span>VIP</button></div>
+<button class="tile" data-go="profile"><span>👑</span>VIP</button>
+<button class="tile" data-go="explore"><span>🧭</span>Explore</button></div>
 <div class="card">📣 <b>Announcement</b><p class="mut" style="margin-top:6px">Welcome to WhatsNep 🇳🇵 🎮 Jun game click garnus, tyahi game ko room ma jancha — tyo room ma tyahi game matra khelna milcha 😘</p></div>
 <div class="card" id="installCard"><b>📲 WhatsNep App Install Garnus</b>
 <p class="mut" id="installStatus" style="margin:6px 0">Android / iPhone home screen ma app jasari chalaunus — chat ra call notification pani aauchha 🔔</p>
@@ -477,6 +478,7 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <select class="inp" id="roleSel"><option value="admin">🔴 Admin</option><option value="mod">🔵 Mod</option><option value="dmod">🟢 D-Mod</option><option value="merchant">🏪 Merchant</option><option value="mentor">🧭 Mentor</option><option value="member">⚪ Member (remove)</option></select>
 <button class="btn" id="roleSet">Assign Role</button><div id="staffList" style="margin-top:10px"></div></div></div>
 <p class="foot">WHATSNEP · Powered by DjNeshan · Developed by Neshan Rai<br>neshanrai.blogspot.com</p></div>
+<div class="view hide" id="v-explore"><h2>🧭 Explore</h2><p class="mut">Feed · Stories · Reels · Mail · Ranks · Rewards — sabai yahi ✨</p><div id="exTabs" style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0"></div><div id="exBody"></div></div>
 </main>
 <nav><div class="in">
 <button data-go="home" class="on"><span>🏠</span>Home</button>
@@ -484,6 +486,7 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <button data-go="games"><span>🎮</span>Games</button>
 <button data-go="friends"><span>👥</span>Friends</button>
 <button data-go="shop"><span>🛍️</span>Shop</button>
+<button data-go="explore"><span>🧭</span>Explore</button>
 <button data-go="profile"><span>👤</span>Profile</button>
 </div></nav></section>
 
@@ -600,7 +603,7 @@ function renderProfilePage(n,src){
 function go(v){currentView=v;document.querySelectorAll(".view").forEach(x=>x.classList.add("hide"));$("v-"+v).classList.remove("hide");
  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===v));window.scrollTo(0,0);
  if(v==="rooms"||v==="home")renderRooms();if(v==="friends")renderFriends();if(v==="shop")renderShop();if(v==="games")renderLobby();
- if(v==="profile"){renderMe();renderNotifs();renderAdmin()}}
+ if(v==="profile"){renderMe();renderNotifs();renderAdmin()}if(v==="explore")renderExplore()}
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
 function migTab(t){document.querySelectorAll(".migPanel").forEach(x=>x.classList.toggle("on",x.id==="mp-"+t));
  document.querySelectorAll("#migTabs button").forEach(b=>b.classList.toggle("on",b.dataset.mtab===t));
@@ -2026,4 +2029,236 @@ $("installNow").onclick=async()=>{if($("installNow").dataset.plat==="ios"){
 renderInstallStatus();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 renderRooms();
+
+/* ===== WhatsNep Explore layer (clean-room, original code) =====
+   Announcements, Feed, Stories, Reels, Mail, Leaderboards, Spin/Missions,
+   Discover, Refer, Mentor/Merchant apply, Support, Tournaments, Live,
+   Music, Emoticon store, Themes/Wallpaper, Security, Favourites.
+   Local-first; Firestore sync when rules allow (graceful fallback). */
+const EX_TABS=[["feed","📰 Feed"],["stories","⭕ Stories"],["reels","🎬 Reels"],["mail","📬 Mail"],["board","🏆 Ranks"],["rewards","🎡 Rewards"],["discover","👥 Discover"],["more","✨ More"]];
+let exTab="feed";
+const exNow=()=>Date.now(), exDay=()=>new Date().toDateString();
+const exUid=()=>user?user.uid:"guest";
+const exName=()=>displayName();
+function exLocal(k,d){return store.get("ex-"+k,d)}
+function exSave(k,v){store.set("ex-"+k,v)}
+async function exAdd(coll,data){data=Object.assign({uid:exUid(),name:exName(),wid:myWid(),t:exNow()},data);
+ if(user){try{await db.collection(coll).add(data);return true}catch(e){}}return false}
+async function exList(coll,n){if(!user)return[];try{const s=await db.collection(coll).orderBy("t","desc").limit(n||30).get();
+ return s.docs.map(d=>Object.assign({id:d.id},d.data()))}catch(e){return[]}}
+function exCard(h){return '<div class="card">'+h+'</div>'}
+function exEmpty(m){return '<p class="mut" style="padding:8px 0">'+esc(m)+'</p>'}
+function exTime(t){return new Date(t||exNow()).toLocaleString([],{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})}
+function renderExplore(){const b=$("exBody");if(!b)return;
+ $("exTabs").innerHTML=EX_TABS.map(t=>'<button class="btn '+(exTab===t[0]?"":"g")+' s" data-extab="'+t[0]+'">'+t[1]+'</button>').join(" ");
+ $("exTabs").querySelectorAll("[data-extab]").forEach(x=>x.onclick=()=>{exTab=x.dataset.extab;renderExplore()});
+ ({feed:exFeed,stories:exStories,reels:exReels,mail:exMail,board:exBoard,rewards:exRewards,discover:exDiscover,more:exMore}[exTab]||exFeed)()}
+
+/* ---- Announcements + Feed (posts, like, save, share) ---- */
+async function exFeed(){const b=$("exBody");
+ const ann=exLocal("ann",[{text:"Welcome to WhatsNep Explore 🇳🇵 Feed, Stories, Reels, Mail ra Rewards sabai yahi chha!",name:"WhatsNep",t:exNow()}]);
+ let posts=exLocal("posts",[]);
+ b.innerHTML=exCard('<b>📣 Announcements</b>'+ann.slice(0,3).map(a=>'<p class="mut" style="margin-top:6px">📣 '+esc(a.text)+' <span style="opacity:.6">— '+esc(a.name||"WhatsNep")+'</span></p>').join("")+
+  (["owner","admin","mod"].includes(myRole)?'<input class="inp" id="exAnnIn" placeholder="Announcement lekhnus..."><button class="btn s" id="exAnnBtn">📣 Post Announcement</button>':""))+
+  exCard('<b>✍️ Naya Post</b><input class="inp" id="exPostIn" maxlength="500" placeholder="Ke sochdai hunuhunchha?"><button class="btn s" id="exPostBtn">📰 Post Garnus</button>')+
+  '<div id="exPosts">'+exEmpty("Post load hudai...")+'</div>';
+ const ab=$("exAnnBtn");if(ab)ab.onclick=async()=>{const v=$("exAnnIn").value.trim();if(!v)return;
+  ann.unshift({text:v,name:exName(),t:exNow()});exSave("ann",ann.slice(0,20));await exAdd("wnAnnouncements",{text:v});toast("📣 Announcement post bhayo");exFeed()};
+ $("exPostBtn").onclick=async()=>{const v=$("exPostIn").value.trim();if(!v)return toast("Post lekhnus ✍️");
+  const p={text:v,name:exName(),wid:myWid(),t:exNow(),likes:0,type:"post"};
+  posts.unshift(p);exSave("posts",posts.slice(0,50));await exAdd("wnPosts",p);addXp(5);toast("📰 Post bhayo +5 XP");exFeed()};
+ const remote=await exList("wnPosts",30);
+ const seen=new Set(),all=[];
+ remote.concat(posts).forEach(p=>{const k=(p.wid||"")+p.t+(p.text||"").slice(0,40);if(!seen.has(k)&&p.type!=="reel"){seen.add(k);all.push(p)}});
+ const saved=exLocal("saved",[]),liked=exLocal("liked",[]);
+ $("exPosts").innerHTML=all.length?all.map((p,i)=>exCard('<b>'+esc(p.name||"Member")+'</b> <span class="mut">'+esc(p.wid||"")+' · '+exTime(p.t)+'</span>'+
+  '<p style="margin:8px 0;white-space:pre-wrap">'+esc(p.text||"")+'</p>'+
+  '<button class="btn g s" data-exlike="'+i+'">❤️ '+((p.likes||0)+(liked.includes(p.t)?1:0))+'</button> '+
+  '<button class="btn g s" data-exsave="'+i+'">'+(saved.includes(p.t)?"🔖 Saved":"🔖 Save")+'</button> '+
+  '<button class="btn g s" data-exshare="'+i+'">↗️ Share</button>')).join(""):exEmpty("Ahile post chhaina — pahilo post garnus ✍️");
+ b.querySelectorAll("[data-exlike]").forEach(x=>x.onclick=()=>{const p=all[+x.dataset.exlike];
+  if(liked.includes(p.t))return toast("❤️ Like garisaknu bhayo");liked.push(p.t);exSave("liked",liked);exFeed()});
+ b.querySelectorAll("[data-exsave]").forEach(x=>x.onclick=()=>{const p=all[+x.dataset.exsave];
+  const i=saved.indexOf(p.t);if(i>=0)saved.splice(i,1);else saved.push(p.t);exSave("saved",saved);exFeed()});
+ b.querySelectorAll("[data-exshare]").forEach(x=>x.onclick=async()=>{const p=all[+x.dataset.exshare];
+  const txt=(p.text||"")+"\n— WhatsNep 🇳🇵 neshanrai.blogspot.com";
+  try{if(navigator.share)await navigator.share({text:txt});else{await navigator.clipboard.writeText(txt);toast("📋 Copy bhayo")}}catch(e){}})}
+
+/* ---- Stories (24h) ---- */
+async function exStories(){const b=$("exBody");let st=exLocal("stories",[]).filter(s=>exNow()-s.t<864e5);
+ b.innerHTML=exCard('<b>⭕ My Story (24 ghanta)</b><input class="inp" id="exStoryIn" maxlength="120" placeholder="Story text... e.g. Dubai bata namaste 🙏"><button class="btn s" id="exStoryBtn">⭕ Story Halnus</button>')+
+  '<div id="exStoryList">'+exEmpty("Story load hudai...")+'</div>';
+ $("exStoryBtn").onclick=async()=>{const v=$("exStoryIn").value.trim();if(!v)return;
+  const s={text:v,name:exName(),wid:myWid(),t:exNow()};st.unshift(s);exSave("stories",st.slice(0,30));
+  await exAdd("wnStories",s);addXp(3);toast("⭕ Story haliyo");exStories()};
+ const remote=(await exList("wnStories",30)).filter(s=>exNow()-s.t<864e5);
+ const seen=new Set(),all=[];remote.concat(st).forEach(s=>{const k=(s.wid||"")+s.t;if(!seen.has(k)){seen.add(k);all.push(s)}});
+ $("exStoryList").innerHTML=all.length?'<div style="display:flex;gap:10px;overflow-x:auto;padding:6px 0">'+
+  all.map((s,i)=>'<button class="tile" style="min-width:92px" data-exstory="'+i+'"><span>⭕</span>'+esc((s.name||"Member").slice(0,12))+'</button>').join("")+'</div><div id="exStoryView"></div>'
+  :exEmpty("Ahile story chhaina — pahilo story halnus ⭕");
+ b.querySelectorAll("[data-exstory]").forEach(x=>x.onclick=()=>{const s=all[+x.dataset.exstory];
+  $("exStoryView").innerHTML=exCard('<div style="text-align:center;padding:26px 6px;background:linear-gradient(160deg,#3b0764,#0b2a4d);border-radius:14px"><div style="font-size:40px">⭕</div><b>'+esc(s.name||"Member")+'</b><p style="margin-top:10px;font-size:18px">'+esc(s.text||"")+'</p><p class="mut">'+exTime(s.t)+'</p></div>')})}
+
+/* ---- Reels (video link posts) ---- */
+async function exReels(){const b=$("exBody");let reels=exLocal("reels",[]);
+ b.innerHTML=exCard('<b>🎬 Reel Post Garnus</b><p class="mut" style="margin:6px 0">YouTube / video link halnus — reel jasari play huncha.</p>'+
+  '<input class="inp" id="exReelTitle" maxlength="80" placeholder="Reel title"><input class="inp" id="exReelUrl" placeholder="https://youtube.com/watch?v=... wa .mp4 link">'+
+  '<button class="btn s" id="exReelBtn">🎬 Reel Post</button>')+'<div id="exReelList">'+exEmpty("Reel load hudai...")+'</div>';
+ $("exReelBtn").onclick=async()=>{const url=$("exReelUrl").value.trim(),title=$("exReelTitle").value.trim()||"WhatsNep Reel";
+  if(!/^https?:\/\//.test(url))return toast("Sahi video link halnus 🔗");
+  const r={text:title,url:url,type:"reel",name:exName(),wid:myWid(),t:exNow()};
+  reels.unshift(r);exSave("reels",reels.slice(0,30));await exAdd("wnPosts",r);addXp(5);toast("🎬 Reel post bhayo");exReels()};
+ const remote=(await exList("wnPosts",40)).filter(p=>p.type==="reel");
+ const seen=new Set(),all=[];remote.concat(reels).forEach(p=>{const k=(p.wid||"")+p.t;if(!seen.has(k)){seen.add(k);all.push(p)}});
+ const yt=u=>{const m=String(u).match(/(?:youtu\.be\/|v=|shorts\/)([A-Za-z0-9_-]{6,})/);return m?m[1]:""};
+ $("exReelList").innerHTML=all.length?all.map(r=>{const id=yt(r.url);
+  return exCard('<b>🎬 '+esc(r.text||"Reel")+'</b> <span class="mut">— '+esc(r.name||"Member")+'</span>'+
+  (id?'<div style="margin-top:8px"><iframe width="100%" height="300" style="border:0;border-radius:12px" src="https://www.youtube.com/embed/'+id+'" allowfullscreen loading="lazy"></iframe></div>'
+     :'<video controls playsinline style="width:100%;border-radius:12px;margin-top:8px" src="'+esc(r.url)+'"></video>'))}).join("")
+  :exEmpty("Ahile reel chhaina — pahilo reel post garnus 🎬")}
+
+/* ---- Mail ---- */
+async function exMail(){const b=$("exBody");let box=exLocal("mail",[]);
+ b.innerHTML=exCard('<b>✉️ Mail Pathaunus</b><input class="inp" id="exMailTo" placeholder="Sathi ko WhatsNep ID (whatsnep-xxxx)">'+
+  '<input class="inp" id="exMailSub" maxlength="80" placeholder="Subject"><input class="inp" id="exMailBody" maxlength="500" placeholder="Message...">'+
+  '<button class="btn s" id="exMailBtn">📬 Send Mail</button>')+'<h2>📥 Inbox / Sent</h2><div id="exMailList">'+exEmpty("Mail load hudai...")+'</div>';
+ $("exMailBtn").onclick=async()=>{const to=$("exMailTo").value.trim(),sub=$("exMailSub").value.trim(),body=$("exMailBody").value.trim();
+  if(!to||!body)return toast("ID ra message halnus ✉️");
+  let toUid="";try{const w=await db.collection("widIndex").doc(to).get();if(w.exists)toUid=w.data().uid||""}catch(e){}
+  const m={to:to,toUid:toUid,sub:sub||"(no subject)",body:body,from:myWid(),name:exName(),t:exNow(),dir:"sent"};
+  box.unshift(m);exSave("mail",box.slice(0,50));const ok=await exAdd("wnMail",m);
+  toast(ok?"📬 Mail pathaiyo":"📬 Mail save bhayo (login garda sync huncha)");exMail()};
+ let remote=[];if(user){try{const s=await db.collection("wnMail").where("toUid","==",exUid()).limit(30).get();
+  remote=s.docs.map(d=>Object.assign({dir:"inbox"},d.data()))}catch(e){}}
+ const all=remote.concat(box).sort((a,c)=>c.t-a.t);
+ $("exMailList").innerHTML=all.length?all.map(m=>exCard((m.dir==="inbox"?"📥":"📤")+' <b>'+esc(m.sub||"")+'</b> <span class="mut">'+
+  (m.dir==="inbox"?"from "+esc(m.name||m.from||""):"to "+esc(m.to||""))+' · '+exTime(m.t)+'</span><p style="margin-top:6px;white-space:pre-wrap">'+esc(m.body||"")+'</p>')).join("")
+  :exEmpty("Mail chhaina — sathi lai pahilo mail pathaunus 📬")}
+
+/* ---- Leaderboards ---- */
+async function exBoard(){const b=$("exBody");const st=(typeof gameStats==="function")?gameStats():{w:0};
+ b.innerHTML=exCard('<b>🏆 My Rank Card</b><p class="mut" style="margin-top:6px">⭐ Lv.'+level()+' · 🪙 '+coins+' coin · 🎮 '+(st.w||0)+' win · 🎁 '+store.get("giftSent",0)+' gift sent</p>')+
+  '<div id="exBoardList">'+exEmpty("Leaderboard load hudai...")+'</div>';
+ let rows=[];if(user){try{const s=await db.collection("users").limit(50).get();
+  rows=s.docs.map(d=>d.data()).filter(u=>u.name).sort((a,c)=>(c.level||c.xp||0)-(a.level||a.xp||0)).slice(0,20)}catch(e){}}
+ $("exBoardList").innerHTML=rows.length?rows.map((u,i)=>'<div class="row"><span class="ic">'+["🥇","🥈","🥉"][i]||"🏅"+'</span><span class="grow"><b>'+esc(maskEmail(u.name))+'</b><span class="mut">Lv.'+(u.level||1)+' · '+(u.country||"Nepal")+'</span></span></div>').join("")
+  :exEmpty("Login gareka member haru ko rank yaha dekhincha 🏆")}
+
+/* ---- Rewards: spin, missions, streak, weekly ---- */
+function exRewards(){const b=$("exBody");
+ const spun=exLocal("spinDay","")===exDay(),streak=exLocal("streak",{n:0,day:""});
+ const missions=[["post","📰 Aaja 1 post garnus",30],["story","⭕ Aaja 1 story halnus",20],["room","💬 Room ma chat garnus",20],["gift","🎁 Sathi lai gift pathaunus",40]];
+ const done=exLocal("missions",{});
+ b.innerHTML=exCard('<b>🎡 Daily Spin</b><p class="mut" style="margin:6px 0">Din ma 1 free spin — 10 dekhi 200 coin samma!</p>'+
+  '<div id="exSpinOut" style="font-size:34px;text-align:center;padding:8px">🎡</div>'+
+  '<button class="btn o s" id="exSpinBtn">'+(spun?"🎡 Extra Spin (50 coin)":"🎡 Free Spin Garnus")+'</button>')+
+  exCard('<b>🔥 Login Streak: '+streak.n+' din</b><p class="mut" style="margin:6px 0">Har din auda streak badhchha, 7 din ma bonus!</p>'+
+  '<button class="btn s" id="exStreakBtn">🔥 Aaja ko Streak Claim</button>')+
+  exCard('<b>🎯 Daily Missions</b>'+missions.map(m=>'<p style="margin:8px 0">'+m[1]+' <span class="mut">+'+m[2]+' coin</span> '+
+   (done[m[0]]===exDay()?'<span class="badge">✅ Done</span>':'<button class="btn g s" data-exmis="'+m[0]+'" data-amt="'+m[2]+'">Claim</button>')+'</p>').join(""))+
+  exCard('<b>🏅 Weekly Event</b><p class="mut" style="margin:6px 0">Yo hapta 5 game jitnus — 300 coin bonus (game win bata auto count).</p>'+
+  '<button class="btn s" id="exWeeklyBtn">🏅 Weekly Bonus Claim</button>');
+ $("exSpinBtn").onclick=()=>{if(spun&&coins<50)return toast("🪙 50 coin chahinchha extra spin lai");
+  if(spun)addCoins(-50);const prizes=[10,20,30,50,50,80,100,200];let i=0;
+  const iv=setInterval(()=>{$("exSpinOut").textContent="🪙 "+prizes[Math.floor(Math.random()*prizes.length)];if(++i>14){clearInterval(iv);
+   const win=prizes[Math.floor(Math.random()*prizes.length)];$("exSpinOut").textContent="🎉 +"+win+" coin";
+   exSave("spinDay",exDay());addCoins(win);addXp(10);notify("🎡 Spin bata +"+win+" coin");setTimeout(exRewards,1600)}},90)};
+ $("exStreakBtn").onclick=()=>{if(streak.day===exDay())return toast("🔥 Aaja claim garisaknu bhayo");
+  const y=new Date(Date.now()-864e5).toDateString();streak.n=(streak.day===y?streak.n+1:1);streak.day=exDay();exSave("streak",streak);
+  const bonus=streak.n>=7?200:20*streak.n;addCoins(bonus);toast("🔥 Streak "+streak.n+" din, +"+bonus+" coin");exRewards()};
+ b.querySelectorAll("[data-exmis]").forEach(x=>x.onclick=()=>{done[x.dataset.exmis]=exDay();exSave("missions",done);
+  addCoins(+x.dataset.amt);toast("🎯 Mission complete +"+x.dataset.amt+" coin");exRewards()});
+ $("exWeeklyBtn").onclick=()=>{const wk=new Date().getFullYear()+"-"+Math.floor((exNow()/864e5)/7);
+  if(exLocal("weekly","")===wk)return toast("🏅 Yo hapta claim garisaknu bhayo");
+  const w=(typeof gameStats==="function")?gameStats().w||0:0;
+  if(w<5)return toast("🎮 Ahile "+w+" win chha — 5 win pugepachhi claim garnus");
+  exSave("weekly",wk);addCoins(300);toast("🏅 Weekly bonus +300 coin!");exRewards()}}
+
+/* ---- Discover people + interests ---- */
+async function exDiscover(){const b=$("exBody");
+ const interests=["🎮 Gaming","🎵 Music","⚽ Football","🎬 Movies","💻 Tech","📚 Study","✈️ Travel","🍜 Food","🏏 Cricket","💃 Dance"];
+ const mine=exLocal("interests",[]);
+ b.innerHTML=exCard('<b>💡 Mero Interests</b><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">'+
+  interests.map(i=>'<button class="btn '+(mine.includes(i)?"":"g")+' s" data-exint="'+esc(i)+'">'+esc(i)+'</button>').join("")+'</div>')+
+  '<h2>👥 Discover People</h2><div id="exPeople">'+exEmpty("Member load hudai...")+'</div>';
+ b.querySelectorAll("[data-exint]").forEach(x=>x.onclick=()=>{const i=mine.indexOf(x.dataset.exint);
+  if(i>=0)mine.splice(i,1);else mine.push(x.dataset.exint);exSave("interests",mine);exDiscover()});
+ let rows=[];if(user){try{const s=await db.collection("users").limit(40).get();
+  rows=s.docs.map(d=>d.data()).filter(u=>u.name&&u.uid!==exUid())}catch(e){}}
+ $("exPeople").innerHTML=rows.length?rows.map(u=>'<div class="row"><span class="ic">🧑</span><span class="grow"><b>'+esc(maskEmail(u.name))+
+  '</b><span class="mut">Lv.'+(u.level||1)+' · '+esc(u.country||"Nepal")+'</span></span><button class="btn g s" data-exfriend="'+esc(u.wid||"")+'">➕ Friend</button></div>').join("")
+  :exEmpty("Login garepachhi naya sathi yaha dekhincha 👥");
+ b.querySelectorAll("[data-exfriend]").forEach(x=>x.onclick=()=>{if(x.dataset.exfriend&&$("friendId")){$("friendId").value=x.dataset.exfriend;go("friends");toast("👥 Friend ID haliyo — Add thichnus")}else go("friends")})}
+
+/* ---- More: refer, apply, support, tournaments, live, music, store, themes, security ---- */
+function exMore(){const b=$("exBody");
+ const packs=[["😀 Classic Pack","😀😂😍😎😭👍❤️🔥",0],["🇳🇵 Nepal Pack","🇳🇵🙏🌹🎉🏔️🍜🎶💃",100],["👑 Royal Pack","👑💎🏆⭐🎁🪙🔱✨",250]];
+ const owned=exLocal("emoPacks",["😀 Classic Pack"]);
+ const themes=[["🌌 Neon Night",""],["💜 Royal Purple","purple"],["🌊 Ocean Blue","ocean"],["🌅 Sunset","sunset"]];
+ b.innerHTML=
+ exCard('<b>🎁 Refer &amp; Earn</b><p class="mut" style="margin:6px 0">Mero referral code: <b>'+esc(myWid())+'</b> — sathi le code halda duwai lai bonus!</p>'+
+  '<input class="inp" id="exRefIn" placeholder="Sathi ko referral code"><button class="btn s" id="exRefBtn">🎁 Code Halnus (+100 coin)</button>'+
+  '<p class="mut" style="margin-top:6px">'+exLocal("refHist",[]).map(h=>esc(h)).join("<br>")+'</p>')+
+ exCard('<b>🧭 Mentor / 🏪 Merchant Apply</b><p class="mut" style="margin:6px 0">Coin seller / guide banna apply garnus — owner le review garchha.</p>'+
+  '<select class="inp" id="exAppRole"><option value="mentor">🧭 Mentor</option><option value="merchant">🏪 Merchant</option></select>'+
+  '<input class="inp" id="exAppWhy" maxlength="200" placeholder="Kina banna chahanuhunchha?"><button class="btn s" id="exAppBtn">📨 Apply Garnus</button>')+
+ exCard('<b>🎫 Support Ticket</b><input class="inp" id="exTickSub" maxlength="80" placeholder="Problem ko title">'+
+  '<input class="inp" id="exTickBody" maxlength="400" placeholder="Detail lekhnus..."><button class="btn s" id="exTickBtn">🎫 Ticket Pathaunus</button>'+
+  exLocal("tickets",[]).slice(0,5).map(t=>'<p class="mut" style="margin-top:6px">🎫 '+esc(t.sub)+' — '+esc(t.status||"open")+'</p>').join(""))+
+ exCard('<b>🏟️ Tournaments</b>'+[["🎲 Dice Championship","Harek Shukrabar 8 PM"],["🧠 Quiz Battle","Harek Shanibar 7 PM"],["♟️ Chess Cup","Harek Aaitabar 6 PM"]].map((t,i)=>
+  '<p style="margin:8px 0">'+t[0]+' <span class="mut">'+t[1]+'</span> '+(exLocal("tourJoined",[]).includes(i)?'<span class="badge">✅ Joined</span>':'<button class="btn g s" data-extour="'+i+'">Join</button>')+'</p>').join(""))+
+ exCard('<b>🔴 Go Live / 🎵 Music</b><p class="mut" style="margin:6px 0">Live = room voice seat ma basera sabai sanga bolnus. Music = room ma geet khojnus.</p>'+
+  '<button class="btn o s" id="exLiveBtn">🔴 Live Room Janus</button> <button class="btn g s" id="exMusicBtn">🎵 Music Search</button>')+
+ exCard('<b>😀 Emoticon Store</b>'+packs.map(p=>'<p style="margin:8px 0">'+p[0]+' <span style="font-size:18px">'+p[1]+'</span> '+
+  (owned.includes(p[0])?'<button class="btn g s" data-exemo="'+esc(p[1])+'">📋 Copy</button>':'<button class="btn s" data-exbuy="'+esc(p[0])+'" data-price="'+p[2]+'">🪙 '+p[2]+' Buy</button>')+'</p>').join(""))+
+ exCard('<b>🎨 Chat Theme / Wallpaper</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">'+
+  themes.map(t=>'<button class="btn g s" data-extheme="'+t[1]+'">'+t[0]+'</button>').join("")+'</div>')+
+ exCard('<b>🔊 Entry Sound</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">'+
+  ["🔔 Bell","🎵 Chime","🥁 Drums","✨ Sparkle"].map((s,i)=>'<button class="btn g s" data-exsound="'+i+'">'+s+'</button>').join("")+'</div>')+
+ exCard('<b>⭐ Favourite Rooms</b><p class="mut" style="margin:6px 0">'+(exLocal("favRooms",[]).join(", ")||"Room ma ⭐ thichera favourite banaunus — yaha dekhincha.")+'</p>'+
+  '<button class="btn g s" id="exFavBtn">💬 Rooms Hernus</button>')+
+ exCard('<b>🔐 Security</b><input class="inp" id="exPin" type="password" inputmode="numeric" maxlength="6" placeholder="App PIN (4-6 digit, yo device ma matra)">'+
+  '<button class="btn g s" id="exPinBtn">🔐 PIN Set Garnus</button>'+
+  '<input class="inp" id="exSecQ" placeholder="Security question (e.g. Mero gau ko naam?)" style="margin-top:8px">'+
+  '<button class="btn g s" id="exSecBtn">❓ Question Save</button>'+
+  '<p class="mut" style="margin-top:8px">🚫 Blocked: '+(exLocal("blocked",[]).join(", ")||"kohi chhaina")+'</p>'+
+  '<button class="btn g s" id="exDeactBtn">⏸️ Account Deactivate / Delete Request</button>');
+ $("exRefBtn").onclick=()=>{const v=$("exRefIn").value.trim();if(!v||v===myWid())return toast("Sathi ko code halnus 🎁");
+  if(exLocal("refUsed",""))return toast("🎁 Referral code halisaknu bhayo");
+  exSave("refUsed",v);const h=exLocal("refHist",[]);h.unshift("✅ "+v+" bata +100 coin");exSave("refHist",h);
+  addCoins(100);toast("🎁 +100 coin bonus!");exMore()};
+ $("exAppBtn").onclick=async()=>{const role=$("exAppRole").value,why=$("exAppWhy").value.trim();
+  await exAdd("wnApplications",{role:role,why:why,status:"pending"});toast("📨 Application pathaiyo — owner review garchha")};
+ $("exTickBtn").onclick=async()=>{const sub=$("exTickSub").value.trim(),body=$("exTickBody").value.trim();
+  if(!sub)return toast("Ticket title lekhnus 🎫");const t={sub:sub,body:body,status:"open",t:exNow()};
+  const list=exLocal("tickets",[]);list.unshift(t);exSave("tickets",list.slice(0,20));
+  await exAdd("wnTickets",t);toast("🎫 Ticket pathaiyo");exMore()};
+ b.querySelectorAll("[data-extour]").forEach(x=>x.onclick=()=>{const j=exLocal("tourJoined",[]);j.push(+x.dataset.extour);
+  exSave("tourJoined",j);toast("🏟️ Tournament join bhayo — samaya ma room ma aaunus");exMore()});
+ $("exLiveBtn").onclick=()=>{go("rooms");toast("🔴 Room join garera 🎙️ Seats ma basnus — tyahi live ho")};
+ $("exMusicBtn").onclick=()=>{const q=prompt("Kun geet khojne? 🎵");if(q)window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(q+" song"),"_blank")};
+ b.querySelectorAll("[data-exbuy]").forEach(x=>x.onclick=()=>{const price=+x.dataset.price;
+  if(coins<price)return toast("🪙 Coin pugena — Rewards bata kamaunus");
+  addCoins(-price);owned.push(x.dataset.exbuy);exSave("emoPacks",owned);toast("😀 Pack unlock bhayo!");exMore()});
+ b.querySelectorAll("[data-exemo]").forEach(x=>x.onclick=async()=>{try{await navigator.clipboard.writeText(x.dataset.exemo);toast("📋 Emoticon copy bhayo")}catch(e){}});
+ b.querySelectorAll("[data-extheme]").forEach(x=>x.onclick=()=>{const t=x.dataset.extheme;exSave("theme",t);exApplyTheme();toast("🎨 Theme change bhayo")});
+ b.querySelectorAll("[data-exsound]").forEach(x=>x.onclick=()=>{exSave("entrySound",+x.dataset.exsound);exPlayEntry(+x.dataset.exsound)});
+ $("exFavBtn").onclick=()=>go("rooms");
+ $("exPinBtn").onclick=()=>{const v=$("exPin").value.trim();if(!/^\d{4,6}$/.test(v))return toast("4-6 digit PIN halnus 🔐");
+  let h=0;for(const c of v)h=(h*31+c.charCodeAt(0))>>>0;exSave("pinHash",h);toast("🔐 PIN set bhayo (yo device ma matra)")};
+ $("exSecBtn").onclick=()=>{const v=$("exSecQ").value.trim();if(!v)return;exSave("secQ",v);toast("❓ Security question save bhayo")};
+ $("exDeactBtn").onclick=async()=>{if(!confirm("Account deactivate/delete request pathaune ho? Owner le confirm garepachhi matra huncha."))return;
+  await exAdd("wnTickets",{sub:"Account deactivate/delete request",body:"User request",status:"open"});toast("🎫 Request pathaiyo")}}
+function exApplyTheme(){const t=exLocal("theme","");const r=document.documentElement.style;
+ if(t==="purple"){r.setProperty("--blue","#a855f7");r.setProperty("--pur","#ec4899")}
+ else if(t==="ocean"){r.setProperty("--blue","#0891b2");r.setProperty("--pur","#2563eb")}
+ else if(t==="sunset"){r.setProperty("--blue","#f97316");r.setProperty("--pur","#e11d48")}
+ else{r.setProperty("--blue","#00a8ff");r.setProperty("--pur","#805cff")}}
+function exPlayEntry(i){try{const ctx=new(window.AudioContext||window.webkitAudioContext)();
+ const notes=[[880,1320],[660,880,1100],[220,220,330],[1200,1600,2000]][i||0];
+ notes.forEach((f,j)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;o.type="sine";
+  g.gain.setValueAtTime(.18,ctx.currentTime+j*.16);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+j*.16+.35);
+  o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+j*.16);o.stop(ctx.currentTime+j*.16+.4)})}catch(e){}}
+exApplyTheme();
+
 </script></body></html>

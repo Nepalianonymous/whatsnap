@@ -35,6 +35,7 @@ Live: https://nepalianonymous.github.io/whatsnap/
 - Owner/Admin/Mod/D-Mod roles + Admin Panel (djneshan = Owner/CEO/MD via owner login)
 - 👤 Profile screenshot style (full change): cover photo + edit ✏️, round profile photo, name + verified U badge, nickname, country · Level, gender/member-since, blue Edit Profile button, Badges row, Statistics grid (Likes/Footprints/Friends/Chatrooms/Followers/Following/Gift Sent/Gift Received — friends/gift/room count real data bata), Recent Post + afno post garne; edit ma gender/nickname/cover photo thapiyo
 - Email hidden from other users everywhere
+- 🧭 Explore (clean-room naya layer): Feed post/like/save/share + Announcements, 24h Stories, Reels, Mail (WhatsNep ID ma), Leaderboard, Daily Spin/Streak/Missions/Weekly bonus, Discover people + Interests, Refer & Earn, Mentor/Merchant Apply, Support Ticket, Tournaments, Live room shortcut, Music search, Emoticon Store, Chat Theme, Entry Sound, Security PIN — local-first, login garda Firestore sync (`wnPosts/wnStories/wnMail/wnTickets/wnApplications`)
 
 ## Backend
 Firebase Auth + Firestore (project whatsnap-3e7e0), see firestore.rules.
