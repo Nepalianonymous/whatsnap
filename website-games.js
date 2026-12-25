@@ -1,36 +1,69 @@
-/* v128 lag/hang fix (Dfn 2026-12-25 16:26: lag hang check
-   gardinuhos ani fixed gardinuhos). Probe v127 proven:
-   hub idle mai 78 interval, 74 fire/sec, 61 rAF/sec
-   (fpsTick loop), 49 MutationObserver callback/sec,
-   interval CPU ~330ms/5s jsdom (phone ma ajha badhi) =
-   lag/hang. Yo wrap SABAI bhanda agadi chha, tyasaile
-   sabai layer + payload watcher yasbata register huncha:
-   - watcher interval (180-900ms) effective 1400ms floor
-     (callback skip coalesce), document.hidden ma skip
-   - dice/voice/turn watcher EXEMPT (voice delay nahos)
-   - game fast loop (<180ms) exact, 1000ms+ timer exact
-   - fpsTick 60fps rAF loop banda (lite-check le nai lag
-     thapthyo; paint-cheap CSS v128 layer ma chha) */
-(function(){'use strict';if(window.__ngf128Head)return;
-window.__ngf128Head=1;
+/* website-games v129 smooth/fast open-close-back no-hang
+   (Dfn 2026-12-25 16:49: smooth fast open hune close
+   garda back garda pura hang nahune all check).
+   Probe v128 proven: idle 3s ma 101 querySelectorAll +
+   12478 node scan + 330 mutation; tile-open 87-115 qSA
+   + ~190 getComputedStyle; back 45-72 qSA. Phone +
+   real Blogger DOM ma yahi hang ho. Yo head v128 head
+   ko superset ho, SABAI bhanda agadi:
+   - watcher interval 180-4999ms state-aware floor:
+     hub closed 2500ms, in-game 1800ms, hub open 1400ms,
+     tap pachhi 1s grace floor 600ms (open/back/close
+     transition watcher dhilo nahos)
+     (coalesce skip), document.hidden skip
+   - dice/voice/turn/roll/hook/winner watcher EXEMPT
+   - game fast loop (<180ms) exact, 5000ms+ exact
+   - MutationObserver callback batch 150ms (closed
+     700ms): 11 observer ko cascade rokchha
+   - localStorage getItem cache (set/remove ma invalid)
+   - getComputedStyle element cache (live object)
+   - fpsTick 60fps rAF loop banda (v128 bata) */
+(function(){'use strict';if(window.__ngf129Head)return;
+window.__ngf129Head=1;
 var stats={regs:0,fires:0,skipped:0,hiddenSkipped:0,
- fpsKilled:0,exempt:0};
+ fpsKilled:0,exempt:0,moBatched:0,moDelivered:0,
+ lsHits:0,gcsHits:0,closedSkipped:0,inGameSkipped:0};
+window.__ngf129Stats=stats;
 window.__ngf128Stats=stats;
+var stateCache={t:0,hubOn:false,inGame:false};
+function state(){
+ var now=Date.now();
+ if(now-stateCache.t<200)return stateCache;
+ stateCache.t=now;
+ try{
+  var hub=document.getElementById('ngf76-hub');
+  stateCache.hubOn=!!(hub&&hub.classList.contains('on'));
+  var back=document.getElementById('ngf120-back');
+  stateCache.inGame=!!((back&&back.classList.contains('on'))||
+   (document.body&&document.body.classList.contains(
+    'ngf100-ingame')));
+ }catch(e){}
+ return stateCache;}
+window.__ngf129State=state;
+var lastTap=0;
+try{window.addEventListener('pointerdown',function(){
+ lastTap=Date.now();},true);}catch(e){}
 var origSI=window.setInterval;
 window.setInterval=function(fn,ms){
  var args=[].slice.call(arguments,2);
  stats.regs++;
- if(typeof fn!=='function'||!ms||ms<180||ms>=1000)
+ if(typeof fn!=='function'||!ms||ms<180||ms>=5000)
   return origSI.apply(window,[fn,ms].concat(args));
  var src='';try{src=fn.toString();}catch(e){}
- if(/dice|Dice|watchTurn|sayName|roll/i.test(src)){
+ if(/dice|Dice|watchTurn|sayName|roll|hookFrames|winner|recordWin|ngf100|isGamePage/i.test(src)){
   stats.exempt++;
   return origSI.apply(window,[fn,ms].concat(args));}
  var last=0;
  var wrapped=function(){
   var now=Date.now();
   if(document.hidden){stats.hiddenSkipped++;return;}
-  if(now-last<1400){stats.skipped++;return;}
+  var st=state();
+  var floor=(now-lastTap<1000)?600:
+   (st.inGame?1800:(st.hubOn?1400:2500));
+  if(now-last<floor){stats.skipped++;
+   if(st.inGame)stats.inGameSkipped++;
+   else if(!st.hubOn)stats.closedSkipped++;
+   return;}
   last=now;stats.fires++;
   return fn.apply(this,arguments);};
  return origSI.apply(window,[wrapped,ms].concat(args));};
@@ -38,6 +71,74 @@ var origRAF=window.requestAnimationFrame;
 if(origRAF){window.requestAnimationFrame=function(cb){
  if(cb&&cb.name==='fpsTick'){stats.fpsKilled++;return 0;}
  return origRAF.call(window,cb);};}
+/* MutationObserver batching */
+var OrigMO=window.MutationObserver;
+if(OrigMO){
+ window.MutationObserver=function(cb){
+  var buf=[],timer=null,self=this;
+  function deliver(){
+   timer=null;
+   if(!buf.length)return;
+   var recs=buf;buf=[];
+   stats.moDelivered++;
+   try{cb.call(self,recs,self);}catch(e){
+    try{console.error(e);}catch(_){}}
+  }
+  var real=new OrigMO(function(recs){
+   for(var i=0;i<recs.length;i++)buf.push(recs[i]);
+   stats.moBatched+=recs.length;
+   if(timer)return;
+   var st=state();
+   var wait=(st.hubOn||st.inGame)?150:700;
+   timer=setTimeout(deliver,wait);});
+  this.observe=function(t,o){return real.observe(t,o);};
+  this.disconnect=function(){
+   if(timer){clearTimeout(timer);timer=null;}
+   buf=[];return real.disconnect();};
+  this.takeRecords=function(){
+   var r=buf;buf=[];
+   var rr=[];try{rr=real.takeRecords();}catch(e){}
+   return r.concat(rr);};
+ };
+ window.MutationObserver.prototype=OrigMO.prototype;
+}
+/* localStorage getItem cache */
+try{
+ var lsCache={};
+ var origGet=Storage.prototype.getItem;
+ var origSet=Storage.prototype.setItem;
+ var origRem=Storage.prototype.removeItem;
+ var origClr=Storage.prototype.clear;
+ Storage.prototype.getItem=function(k){
+  k=String(k);
+  if(Object.prototype.hasOwnProperty.call(lsCache,k)){
+   stats.lsHits++;return lsCache[k];}
+  var v=origGet.call(this,k);
+  lsCache[k]=v;return v;};
+ Storage.prototype.setItem=function(k,v){
+  delete lsCache[String(k)];
+  return origSet.call(this,k,v);};
+ Storage.prototype.removeItem=function(k){
+  delete lsCache[String(k)];
+  return origRem.call(this,k);};
+ Storage.prototype.clear=function(){
+  lsCache={};return origClr.call(this);};
+ window.addEventListener('storage',function(e){
+  if(e&&e.key)delete lsCache[e.key];else lsCache={};});
+}catch(e){}
+/* getComputedStyle cache (live declaration object) */
+try{
+ var gcsCache=new WeakMap();
+ var origGCS=window.getComputedStyle;
+ window.getComputedStyle=function(el,pseudo){
+  if(!el||pseudo||typeof el!=='object')
+   return origGCS.call(window,el,pseudo);
+  var c=gcsCache.get(el);
+  if(c){stats.gcsHits++;return c;}
+  c=origGCS.call(window,el);
+  try{gcsCache.set(el,c);}catch(e){}
+  return c;};
+}catch(e){}
 })();
 /* NeshanRai v84 Bat Stadium Pro commentary + install mobile + winner names + speed
    Bundle: base + embedded g9-ludo/g9/vx69l/g9.css, minified
@@ -6099,4 +6200,47 @@ st.textContent=css;
 (document.head||document.documentElement).appendChild(st);
 window.__ngf128API={version:128,
  stats:function(){return window.__ngf128Stats||{};}};
+})();
+/* v129 layer: game khulda hub tala lukauchha (probe:
+   in-game hub 'on' + visible thiyo, 48 tile art/shadow
+   game muni repaint = hang; v128 animation-pause
+   selector body.in-game mildainathyo, real class
+   ngf100-ingame ho). visibility:hidden le scroll/layout
+   ustai rakhchha, back ma instant show, rebuild chhaina.
+   Back button (.on) wa body class le in-game bujhchha. */
+(function(){'use strict';if(window.__ngf129Boot)return;
+window.__ngf129Boot=1;
+var css=[
+ "#ngf76-hub.ngf129-under{visibility:hidden!important}",
+ "#ngf76-hub.ngf129-under *{animation-play-state:paused!important}",
+ "body.ngf100-ingame #ngf76-hub *{animation-play-state:paused!important}",
+ "#ngf76-hub,#ngf76-hub .n76-tile{touch-action:manipulation;",
+ "-webkit-tap-highlight-color:transparent}",
+ "#ngf76-hub .n76-tile{will-change:auto!important}"
+].join("");
+var st=document.createElement('style');st.id='ngf129-css';
+st.textContent=css;
+(document.head||document.documentElement).appendChild(st);
+var under=false,toggles=0;
+function sync129(){
+ try{
+  var hub=document.getElementById('ngf76-hub');
+  if(!hub)return false;
+  var back=document.getElementById('ngf120-back');
+  var inGame=!!((back&&back.classList.contains('on'))||
+   (document.body&&document.body.classList.contains(
+    'ngf100-ingame')));
+  if(inGame!==under){under=inGame;toggles++;
+   hub.classList.toggle('ngf129-under',inGame);}
+  return inGame;
+ }catch(e){return false;}
+}
+(function loop129(){sync129();setTimeout(loop129,300);})();
+window.addEventListener('pointerdown',function(){
+ setTimeout(sync129,60);setTimeout(sync129,350);
+},true);
+window.__ngf129API={version:129,sync:sync129,
+ under:function(){return under;},
+ stats:function(){return{head:window.__ngf129Stats||{},
+  under:under,toggles:toggles};}};
 })();
