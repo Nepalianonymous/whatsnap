@@ -4307,7 +4307,7 @@ var css="#ngf76-hub{background:radial-gradient(ellipse at 15% 0,#2c1677,transpar
 +"#ngf76-hub button,#ngf76-hub input{border-color:#00eaff!important}"
 +".ngf116-empty-ad{display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important}";
 var st=document.createElement('style');st.textContent=css;(document.head||document.documentElement).appendChild(st);
-function collapseAds(){try{document.querySelectorAll('*').forEach(function(el){
+function collapseAds(){try{if(document.getElementById('ngf76-hub')&&document.getElementById('ngf76-hub').classList.contains('on'))return;document.querySelectorAll('div,section,aside').forEach(function(el){
  if(el.children.length>3||el.closest('#ngf76-hub'))return;
  var t=(el.textContent||'').trim();
  if(t==='SPONSORED'||t==='Sponsored'||t==='Advertisement'){
@@ -4321,7 +4321,7 @@ function toTop(){try{window.scrollTo(0,0);document.documentElement.scrollTop=0;d
 document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;
  if(t.closest('#ngf76-hub .n76-x,#ngf76-hub [class*=close],.v9x,[data-close]'))setTimeout(toTop,60);},true);
 window.addEventListener('popstate',function(){setTimeout(toTop,60);});
-setInterval(collapseAds,4000);setTimeout(collapseAds,1500);
+setInterval(collapseAds,15000);setTimeout(collapseAds,2500);
 window.__ngf116API={collapseAds:collapseAds,toTop:toTop};
 })();
 
@@ -4381,7 +4381,7 @@ function build(){
  var side2=document.getElementById('ngf117-side');
  if(side2)side2.classList.toggle('on',hub.classList.contains('on'));
 }
-setInterval(build,900);build();
+setInterval(build,2500);build();
 window.__ngf117API={build:build};
 })();
 
@@ -4425,11 +4425,95 @@ try{
   for(var i=0;i<muts.length;i++){
    var t=muts[i].target;
    if(t&&t.nodeType===3&&/games/i.test(t.nodeValue||'')){hit=true;break;}
-   if(muts[i].addedNodes&&muts[i].addedNodes.length){hit=true;break;}
+   if(muts[i].addedNodes&&muts[i].addedNodes.length){for(var j=0;j<muts[i].addedNodes.length;j++){var an=muts[i].addedNodes[j];if(/folders/i.test(an.textContent||an.nodeValue||'')){hit=true;break;}}if(hit)break;}
   }
   if(!hit||pend)return;
   pend=setTimeout(function(){pend=null;fix();},250);
  }).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 }catch(e){}
 window.__ngf118API={fix:fix,count:count};
+})();
+
+/* v119 speed + sidebar response + instant back/close (Dfn 2026-12-25:
+   dhilo load, sidebar mark gareko response chhaina, slow/hang,
+   back/close main menu fast). Root causes fixed in-source below in
+   patch: v116 collapseAds full-DOM scan every 4s, v118 observer
+   whole-body TreeWalker on any DOM add, v117 build poll 900ms.
+   This layer: paint-cheap neon (no big shadows/animations),
+   tiles content-visibility, sidebar pointerdown instant actions
+   for ALL buttons (friends/settings/more had NO action), hub X /
+   Home instant close on pointerdown (no click delay, no timers). */
+(function(){'use strict';if(window.__ngf119Boot)return;window.__ngf119Boot=1;
+var css=[
+"#ngf76-hub{box-shadow:none!important;scroll-behavior:auto!important}",
+"#ngf76-hub *,#ngf117-side *{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}",
+"#ngf76-hub .n76-tile{box-shadow:0 0 6px #00dfff33!important;content-visibility:auto;contain-intrinsic-size:auto 190px;contain:layout style paint;touch-action:manipulation;-webkit-tap-highlight-color:transparent}",
+"#ngf76-hub .n76-tile *{text-shadow:none!important;filter:none!important}",
+"#ngf96-hero{box-shadow:0 0 10px #d946ef44!important}",
+"#ngf117-top{position:static!important}",
+"#ngf117-side{z-index:2147483647!important;pointer-events:auto!important;touch-action:manipulation;box-shadow:none!important}",
+"#ngf117-side button{pointer-events:auto!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:linear-gradient(160deg,#123a9e,#0b1e63)!important;border:1.5px solid #00cfff!important;border-radius:16px!important;min-height:52px}",
+"#ngf117-side button:active,#ngf117-side button.act{background:linear-gradient(140deg,#00cfff,#493cff)!important;color:#fff!important}",
+"#ngf76-hub button,#ngf76-hub input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}",
+"#ngf119-toast{position:fixed;left:70px;bottom:18px;z-index:2147483647;background:#0b1e63;color:#fff;border:1.5px solid #00eaff;border-radius:16px;padding:9px 14px;font-weight:800;font-size:13px;display:none;pointer-events:none}"
+].join("");
+var st=document.createElement('style');st.id='ngf119-css';st.textContent=css;
+(document.head||document.documentElement).appendChild(st);
+function $(id){return document.getElementById(id);}
+function toast(msg){var t=$('ngf119-toast');
+ if(!t){t=document.createElement('div');t.id='ngf119-toast';document.body.appendChild(t);}
+ t.textContent=msg;t.style.display='block';
+ clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none';},1600);}
+function hub(){return $('ngf76-hub');}
+function closeHubFast(){
+ try{if(window.__ngf115API&&__ngf115API.closeAll)__ngf115API.closeAll();}catch(e){}
+ var h=hub();if(h){h.classList.remove('on');h.style.setProperty('display','none','important');}
+ var s=$('ngf117-side');if(s)s.classList.remove('on');
+ ['ngf89-load','ngf89-loading'].forEach(function(id){var o=$(id);
+  if(o){o.classList.remove('on');o.style.setProperty('display','none','important');}});
+ try{if(location.hash==='#games')history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+ document.body.style.removeProperty('overflow');
+ document.documentElement.style.removeProperty('overflow');
+ window.scrollTo(0,0);
+}
+function showGrid(){var h=hub();if(!h)return;
+ h.style.removeProperty('display');h.classList.add('on');h.scrollTop=0;
+ var all=h.querySelector('.n76-cat[data-cat="all"]')||h.querySelector('.n76-cat');
+ if(all&&!all.classList.contains('on'))all.click();}
+function sideAction(a){
+ var h=hub();
+ if(a==='home'){closeHubFast();toast('🏠 Home');}
+ else if(a==='games'){showGrid();toast('🎮 Games');}
+ else if(a==='profile'){var b=$('ngf99-btn');if(b){try{b.click();}catch(e){}}else{var hero=$('ngf96-hero');if(hero)hero.scrollIntoView();}toast('👤 Profile');}
+ else if(a==='lb'){var c=h&&h.querySelector('.n76-cat[data-cat="lb"]');
+  if(c)c.click();else if(h)h.scrollTop=h.scrollHeight;toast('🏆 Leaderboard');}
+ else if(a==='friends'){toast('👥 Friends — Fun Clubs ma bhetnuhos');closeHubFast();
+  setTimeout(function(){var f=document.querySelector('[id*="fun" i],[class*="fun" i]');if(f)f.scrollIntoView();},120);}
+ else if(a==='chat'){closeHubFast();toast('💬 Chatroom');
+  setTimeout(function(){var f=document.querySelector('[id*="fun" i],[class*="fun" i]');if(f)f.scrollIntoView();},120);}
+ else if(a==='settings'){var b2=$('ngf99-btn');if(b2){try{b2.click();}catch(e){}}toast('⚙️ Settings');}
+ else if(a==='more'){if(h)h.scrollTop=h.scrollHeight;toast('••• More');}
+}
+var handledAt=0;
+/* pointerdown = instant response, click delay chhaina */
+document.addEventListener('pointerdown',function(e){
+ var t=e.target;if(!t||!t.closest)return;
+ var sb=t.closest('#ngf117-side button[data-a]');
+ if(sb){handledAt=Date.now();e.preventDefault();e.stopPropagation();
+  var side=$('ngf117-side');
+  if(side)side.querySelectorAll('button').forEach(function(x){x.classList.toggle('act',x===sb);});
+  sideAction(sb.getAttribute('data-a'));return;}
+ var x=t.closest('#ngf76-hub .n76-x,#n76-x');
+ if(x&&document.querySelector('#n76-lb.on,#ngf76-hub .ngf-lb-on'))return; /* leaderboard X = grid back */
+ if(x){handledAt=Date.now();e.preventDefault();e.stopPropagation();closeHubFast();}
+},true);
+document.addEventListener('click',function(e){
+ if(Date.now()-handledAt<700){var t=e.target;
+  if(t&&t.closest&&t.closest('#ngf117-side button[data-a],#ngf76-hub .n76-x,#n76-x')){
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();}}},true);
+/* browser back: instant restore, no blank */
+window.addEventListener('popstate',function(){
+ if(location.hash!=='#games'){var h=hub();
+  if(h&&h.classList.contains('on'))closeHubFast();}});
+window.__ngf119API={closeHubFast:closeHubFast,sideAction:sideAction,toast:toast};
 })();
