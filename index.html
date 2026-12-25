@@ -2035,7 +2035,7 @@ renderRooms();
    Discover, Refer, Mentor/Merchant apply, Support, Tournaments, Live,
    Music, Emoticon store, Themes/Wallpaper, Security, Favourites.
    Local-first; Firestore sync when rules allow (graceful fallback). */
-const EX_TABS=[["feed","📰 Feed"],["stories","⭕ Stories"],["reels","🎬 Reels"],["mail","📬 Mail"],["board","🏆 Ranks"],["rewards","🎡 Rewards"],["discover","👥 Discover"],["more","✨ More"]];
+const EX_TABS=[["feed","📰 Feed"],["stories","⭕ Stories"],["reels","🎬 Reels"],["mail","📬 Mail"],["board","🏆 Ranks"],["rewards","🎡 Rewards"],["discover","👥 Discover"],["more","✨ More"],["plus","🌟 Plus"]];
 let exTab="feed";
 const exNow=()=>Date.now(), exDay=()=>new Date().toDateString();
 const exUid=()=>user?user.uid:"guest";
@@ -2052,7 +2052,7 @@ function exTime(t){return new Date(t||exNow()).toLocaleString([],{month:"short",
 function renderExplore(){const b=$("exBody");if(!b)return;
  $("exTabs").innerHTML=EX_TABS.map(t=>'<button class="btn '+(exTab===t[0]?"":"g")+' s" data-extab="'+t[0]+'">'+t[1]+'</button>').join(" ");
  $("exTabs").querySelectorAll("[data-extab]").forEach(x=>x.onclick=()=>{exTab=x.dataset.extab;renderExplore()});
- ({feed:exFeed,stories:exStories,reels:exReels,mail:exMail,board:exBoard,rewards:exRewards,discover:exDiscover,more:exMore}[exTab]||exFeed)()}
+ ({feed:exFeed,stories:exStories,reels:exReels,mail:exMail,board:exBoard,rewards:exRewards,discover:exDiscover,more:exMore,plus:exPlus}[exTab]||exFeed)()}
 
 /* ---- Announcements + Feed (posts, like, save, share) ---- */
 async function exFeed(){const b=$("exBody");
@@ -2259,6 +2259,70 @@ function exPlayEntry(i){try{const ctx=new(window.AudioContext||window.webkitAudi
  notes.forEach((f,j)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;o.type="sine";
   g.gain.setValueAtTime(.18,ctx.currentTime+j*.16);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+j*.16+.35);
   o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+j*.16);o.stop(ctx.currentTime+j*.16+.4)})}catch(e){}}
+/* ---- Plus: progress, reactions, profile styles, broadcast, visitors,
+   trending rooms, jackpot, world tap, verified apply, saved/search,
+   mail read-all, commands, status (clean-room, original code) ---- */
+function exPlus(){const b=$("exBody");const st=(typeof gameStats==="function")?gameStats():{w:0,l:0};
+ const styles=[["neon","💙 Neon Frame",0,"linear-gradient(135deg,#00a8ff,#805cff)"],["gold","👑 Gold Frame",300,"linear-gradient(135deg,#f59e0b,#fde68a)"],["pink","🌸 Pink Frame",200,"linear-gradient(135deg,#ec4899,#a855f7)"],["fire","🔥 Fire Frame",500,"linear-gradient(135deg,#ef4444,#f97316)"]];
+ const ownedS=exLocal("profStyles",["neon"]),curS=exLocal("profStyle","neon");
+ const reacts=["❤️","😍","😂","😮","😢","😡","🤗"],rc=exLocal("reactCounts",{});
+ const bcasts=exLocal("broadcasts",[]),visits=exLocal("visitLog",[]);
+ const savedT=exLocal("saved",[]),myPostsL=exLocal("posts",[]);
+ const savedPosts=myPostsL.filter(p=>savedT.includes(p.t));
+ const rec=store.get("recentRooms",[]),fav=exLocal("favRooms",[]);
+ const mailRead=exLocal("mailReadAll",0),mailN=exLocal("mail",[]).length;
+ b.innerHTML=
+ exCard('<b>📊 Progress Report</b><p class="mut" style="margin-top:6px">⭐ Lv.'+level()+' · XP '+xp+' · 🪙 '+coins+' coin<br>🎮 Win '+(st.w||0)+' · Loss '+(st.l||0)+' · 🔥 Streak '+(st.streak||0)+'<br>🎁 Gift sent '+store.get("giftSent",0)+' · received '+store.get("giftInv",[]).length+' · 👁️ Footprints '+store.get("footprints",0)+'</p>')+
+ exCard('<b>💖 Reactions</b><p class="mut" style="margin:6px 0">Mood react garnus — count save huncha.</p><div style="display:flex;gap:6px;flex-wrap:wrap">'+
+  reacts.map(r=>'<button class="btn g s" data-exreact="'+r+'">'+r+' '+(rc[r]||0)+'</button>').join("")+'</div>')+
+ exCard('<b>🖼️ Profile Styles</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+
+  styles.map(s=>'<button class="btn g s" data-exstyle="'+s[0]+'" data-price="'+s[2]+'" style="background:'+s[3]+';color:#fff;border:0">'+s[1]+(curS===s[0]?" ✅":ownedS.includes(s[0])?"":" · 🪙"+s[2])+'</button>').join("")+'</div>')+
+ exCard('<b>📢 Broadcast</b><input class="inp" id="exBcIn" maxlength="200" placeholder="Sabai lai broadcast message..."><button class="btn s" id="exBcBtn">📢 Broadcast Garnus</button>'+
+  bcasts.slice(0,5).map(x=>'<p class="mut" style="margin-top:6px">📢 '+esc(x.text)+' <span style="opacity:.6">— '+esc(x.name||"Member")+' · '+exTime(x.t)+'</span></p>').join(""))+
+ exCard('<b>👁️ Visitors / Footprints</b><p class="mut" style="margin:6px 0">Footprints: '+store.get("footprints",0)+' · Profile visit log yaha baschha.</p>'+
+  '<input class="inp" id="exVisitIn" placeholder="Visit gareko WhatsNep ID"><button class="btn g s" id="exVisitBtn">👁️ Visit Log Garnus</button>'+
+  visits.slice(0,5).map(v=>'<p class="mut" style="margin-top:6px">👁️ '+esc(v.id)+' · '+exTime(v.t)+'</p>').join(""))+
+ exCard('<b>🔥 Trending / Official / Recent Rooms</b><p class="mut" style="margin:6px 0">Recent: '+(rec.join(", ")||"chhaina")+'<br>Favourite: '+(fav.join(", ")||"chhaina")+'</p>'+
+  '<button class="btn s" id="exRoomsBtn">💬 Rooms Kholnus</button>')+
+ exCard('<b>🎰 Jackpot (virtual coin)</b><p class="mut" style="margin:6px 0">10 coin spin — 3 same = 100, 2 same = 20. Real paisa hoina.</p>'+
+  '<div id="exJackOut" style="font-size:36px;text-align:center;padding:8px">🍒 🍋 ⭐</div><button class="btn o s" id="exJackBtn">🎰 10 Coin Spin</button>')+
+ exCard('<b>🌍 World Tap</b><p class="mut" style="margin:6px 0">Tap count: <b id="exTapN">'+exLocal("worldTap",0)+'</b> · 100 tap = +50 coin (1 choti)</p>'+
+  '<button class="btn s" id="exTapBtn" style="font-size:22px">🌍 TAP</button>')+
+ exCard('<b>✅ Verified Badge</b><p class="mut" style="margin:6px 0">Owner le check garepachhi matra badge milchha.</p>'+
+  '<button class="btn g s" id="exVerifyBtn">✅ Verified Apply Garnus</button> '+
+  '<button class="btn g s" id="exMailReadBtn">📬 Mail Read-All ('+mailN+')</button>'+
+  (mailRead?'<p class="mut" style="margin-top:6px">✅ Sabai mail read mark bhayo · '+exTime(mailRead)+'</p>':""))+
+ exCard('<b>🔖 Saved Posts + 🔎 Search</b><input class="inp" id="exSearchIn" placeholder="Post search garnus..."><div id="exSearchOut">'+
+  (savedPosts.length?savedPosts.map(p=>'<p class="mut" style="margin-top:6px">🔖 '+esc(p.text||"")+'</p>').join(""):exEmpty("Saved post chhaina — Feed ma 🔖 Save garnus"))+'</div>')+
+ exCard('<b>⚡ Commands List</b><p class="mut" style="margin-top:6px">.help · .gift · .level · .coins · .members · .rules · .joke · .leave<br>🎮 Gaming room: .games .quiz .dice .ludo .cricket .score</p>'+
+  '<p class="mut" style="margin-top:6px">'+(navigator.onLine?"🟢 Online — sabai system chaliraheko chha":"🔴 Offline — internet check garnus, local feature chalchha")+'</p>');
+ b.querySelectorAll("[data-exreact]").forEach(x=>x.onclick=async()=>{const r=x.dataset.exreact;rc[r]=(rc[r]||0)+1;exSave("reactCounts",rc);
+  await exAdd("wnReactions",{emoji:r});toast(r+" Reaction pathaiyo");exPlus()});
+ b.querySelectorAll("[data-exstyle]").forEach(x=>x.onclick=()=>{const id=x.dataset.exstyle,price=+x.dataset.price;
+  if(!ownedS.includes(id)){if(coins<price)return toast("🪙 Coin pugena — 🪙"+price+" chahinchha");addCoins(-price);ownedS.push(id);exSave("profStyles",ownedS)}
+  exSave("profStyle",id);const s=styles.find(z=>z[0]===id);const pc=document.querySelector(".pfCard");
+  if(pc&&s){pc.style.background=s[3];pc.style.borderRadius="16px"}toast("🖼️ Profile style apply bhayo");exPlus()});
+ $("exBcBtn").onclick=async()=>{const v=$("exBcIn").value.trim();if(!v)return toast("Broadcast lekhnus 📢");
+  const m={text:v,name:exName(),t:exNow()};bcasts.unshift(m);exSave("broadcasts",bcasts.slice(0,20));
+  await exAdd("wnBroadcasts",m);addXp(3);toast("📢 Broadcast bhayo");exPlus()};
+ $("exVisitBtn").onclick=()=>{const v=$("exVisitIn").value.trim();if(!v)return toast("ID halnus 👁️");
+  visits.unshift({id:v,t:exNow()});exSave("visitLog",visits.slice(0,30));
+  store.set("footprints",store.get("footprints",0)+1);toast("👁️ Visit log bhayo");exPlus()};
+ $("exRoomsBtn").onclick=()=>go("rooms");
+ $("exJackBtn").onclick=()=>{if(coins<10)return toast("🪙 10 coin chahinchha");addCoins(-10);
+  const sym=["🍒","🍋","⭐","💎","🔔"],r=[0,0,0].map(()=>sym[Math.floor(Math.random()*sym.length)]);
+  $("exJackOut").textContent=r.join(" ");
+  const win=r[0]===r[1]&&r[1]===r[2]?100:(r[0]===r[1]||r[1]===r[2]||r[0]===r[2])?20:0;
+  if(win){addCoins(win);toast("🎰 Jackpot +"+win+" coin!")}else toast("🎰 Aba feri try garnus")};
+ $("exTapBtn").onclick=()=>{let n=exLocal("worldTap",0)+1;exSave("worldTap",n);$("exTapN").textContent=n;
+  if(n===100){addCoins(50);toast("🌍 100 tap! +50 coin")}};
+ $("exVerifyBtn").onclick=async()=>{await exAdd("wnTickets",{sub:"Verified badge apply",body:"Please verify my profile",status:"open"});
+  toast("✅ Apply bhayo — owner check pachhi badge")};
+ $("exMailReadBtn").onclick=()=>{exSave("mailReadAll",exNow());toast("📬 Sabai mail read mark bhayo");exPlus()};
+ $("exSearchIn").oninput=e=>{const q=e.target.value.trim().toLowerCase();
+  const hits=q?myPostsL.filter(p=>(p.text||"").toLowerCase().includes(q)):[];
+  $("exSearchOut").innerHTML=q?(hits.length?hits.map(p=>'<p class="mut" style="margin-top:6px">📰 '+esc(p.text||"")+'</p>').join(""):exEmpty("Post bhettiyena 🔎")):""}}
+
 exApplyTheme();
 
 </script></body></html>

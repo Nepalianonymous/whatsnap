@@ -279,6 +279,16 @@ service cloud.firestore {
       allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
       allow update, delete: if request.auth != null && (resource.data.uid == request.auth.uid || isStaff());
     }
+    match /wnReactions/{id} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if request.auth != null && (resource.data.uid == request.auth.uid || isStaff());
+    }
+    match /wnBroadcasts/{id} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if request.auth != null && (resource.data.uid == request.auth.uid || isStaff());
+    }
     match /wnTickets/{id} {
       allow read: if request.auth != null && (resource.data.uid == request.auth.uid || isStaff());
       allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
