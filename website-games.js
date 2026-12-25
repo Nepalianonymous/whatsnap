@@ -4699,3 +4699,388 @@ window.__ngf120API={backToHub:backToHub,startOpening:startOpening,
  gameVisible:gameVisible,killLoaders:killLoaders,
  backBtn:function(){ensureUI();return backBtn;}};
 })();
+
+/* v121 exact image style + ALL buttons work + back/close hang fix
+   (Dfn 2026-12-25 13:03: "100% yesto banadinuhos purai vako xaina
+   sabai le ek ek kam garne banadinuhos, game page back garda ni
+   hang hunxa closed garda pura hang hunxa").
+   Hang root causes: (1) game banda garepachhi pani game ko
+   setInterval/rAF loop chalirahanthyo (hide matra hunthyo) —
+   phone CPU khanthyo, main menu hang jasto; (2) back/close click
+   ma 10+ purana handler ekkai choti cleanup garthye, paint
+   bhanda agadi sabai block. Fix: window-capture pointerdown
+   (sabai bhanda agadi) sync hide/show + stopImmediatePropagation,
+   cleanup paint pachhi deferred, game interval (<1s, v121 pachhi
+   baneka) + rAF sabai cancel, media/speech pause (FM chhodera).
+   Style: image jasto sidebar panel/topbar/hero/roles/pills/
+   search-arrow/3col tiles/footer. Buttons: sidebar 8, topbar
+   burger/brand/GAMES/bell/VIP, PlayMore, Hot pill, search arrow
+   sabai real action. Payload untouched. */
+(function(){'use strict';if(window.__ngf121Boot)return;window.__ngf121Boot=1;
+var GX='#ngf46-x,#ngf61-x,#ngf62-x,#ngf66-x,#ngf84-x,#ngf85-x,'+
+ '#ngf67-back,#ngf67-close,#vx8-x';
+var SURF='#ngf46-ludo,[id^="ngf61-"],[id^="ngf62-"],'+
+ '[id^="ngf66-"],[id^="ngf84-"],[id^="ngf85-"],[id$="-dialog"]';
+var css=[
+"#ngf76-hub{display:flex;flex-direction:column;padding-left:68px!important;background:radial-gradient(ellipse at 18% 0,#3b1478,transparent 45%),radial-gradient(ellipse at 98% 22%,#5b105f,transparent 42%),linear-gradient(160deg,#04081f,#0d0b3d 55%,#070a2b)!important}",
+"#ngf76-hub:not(.on){display:none!important}",
+"#ngf76-hub.ngf121-noside{padding-left:0!important}",
+/* sidebar: image jasto panel, circle hoina */
+"#ngf117-side{width:64px!important;padding:10px 5px 8px!important;background:linear-gradient(180deg,#07163f,#050b2e)!important;border-right:2px solid #00cfff!important;border-radius:0 18px 18px 0;box-shadow:2px 0 10px #00cfff33!important;gap:1px!important}",
+"#ngf117-side button{background:none!important;border:1.5px solid transparent!important;border-radius:14px!important;min-height:54px!important;width:54px!important;font-size:9.5px!important;color:#e0f2fe!important;padding:6px 1px!important}",
+"#ngf117-side button i{font-size:21px!important}",
+"#ngf117-side button.act{background:linear-gradient(150deg,#123a9e,#0b1e63)!important;border-color:#00eaff!important;box-shadow:0 0 10px #00eaff66!important;color:#fff!important}",
+"#ngf117-side .playmore{width:54px;border:1.5px solid #ffd34d;border-radius:14px;color:#ffe66b;font-size:9px;font-weight:900;text-align:center;padding:8px 2px;background:linear-gradient(160deg,#2a1450,#12082e);cursor:pointer;font-family:inherit}",
+/* topbar */
+"#ngf117-top{order:0;display:flex;align-items:center;gap:7px;padding:9px 10px 5px!important;background:none!important}",
+"#ngf117-top button{background:none;border:0;color:#fff;cursor:pointer;font-family:inherit;padding:4px;touch-action:manipulation}",
+"#ngf117-top .burger{font-size:21px}",
+"#ngf117-top .pad{font-size:25px}",
+"#ngf117-top .brand{font-weight:900;font-style:italic;color:#fff;font-size:18px;line-height:.95;text-shadow:0 0 10px #00eaff;text-align:left}",
+"#ngf117-top .brand small{display:block;color:#ffe64d;font-size:10.5px;font-style:normal}",
+"#ngf117-top .games{margin-left:auto;border:2px solid #00eaff!important;border-radius:22px;padding:6px 15px!important;font-weight:900;color:#ff8af5;background:#10195e;box-shadow:0 0 14px #00eaff55;font-size:15px}",
+"#ngf117-top .bell{position:relative;font-size:20px}#ngf117-top .bell b{position:absolute;top:-4px;right:-5px;background:#ff2244;color:#fff;border-radius:50%;font-size:9px;padding:1px 5px}",
+"#ngf117-top .vip{color:#ffd34d;font-weight:900;font-size:11px;text-align:center;line-height:1.05}",
+/* hero */
+"#ngf96-hero{order:1;position:relative;margin:6px 10px 8px!important;padding:16px 12px 12px!important;text-align:left!important;border:2px solid #c026d3!important;border-radius:22px!important;background:linear-gradient(115deg,#2e1065,#701a75 55%,#1e1b4b)!important;box-shadow:0 0 16px #d946ef44!important;overflow:visible!important}",
+"#ngf96-hero .crown{position:absolute;left:34px;top:-17px;font-size:32px;z-index:3}",
+"#ngf96-hero .me{justify-content:flex-start!important;gap:12px!important;margin-top:2px!important}",
+"#ngf96-hero .me img,#ngf96-hero .me .ini{width:76px!important;height:76px!important;border-radius:50%!important;border:3px solid #e879f9!important;box-shadow:0 0 0 3px #7c3aed,0 0 18px #e879f9!important;flex:0 0 76px}",
+"#ngf96-hero .me>span{font-size:20px;font-weight:900;color:#fff}",
+"#ngf96-hero .role{color:#ffd34d!important;font-size:12px!important;letter-spacing:1px}",
+"#ngf121-verified{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;background:#0ea5e9;color:#fff;font-size:12px;font-weight:900;vertical-align:2px;margin-left:5px}",
+"#ngf113-points{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}",
+"#ngf113-points span{border:1.5px solid #ffd34d88;border-radius:999px;padding:6px 13px;font-weight:900;color:#fff;background:#1e1040aa;font-size:13px}",
+"#ngf117-gameon{right:14px!important;top:30%!important;font-size:21px!important}",
+"#ngf121-char{position:absolute;right:8px;bottom:34px;font-size:52px;line-height:1;pointer-events:none;filter:drop-shadow(0 0 10px #00eaff)}",
+/* roles angled button */
+"#ngf114-roles-btn{order:2;margin:0 14px 9px!important;width:auto!important;background:linear-gradient(95deg,#00cfff,#2563eb 60%,#493cff)!important;border:1.5px solid #7dd3fc!important;color:#fff!important;font-weight:900!important;font-size:14px!important;padding:11px 18px!important;clip-path:polygon(3% 0,97% 0,100% 50%,97% 100%,3% 100%,0 50%);border-radius:0!important;cursor:pointer;touch-action:manipulation}",
+/* wrap order: cats, search, count, grid */
+"#ngf76-hub .n76-wrap{order:3;display:flex;flex-direction:column}",
+"#ngf76-hub .n76-head{position:absolute;top:64px;right:8px;z-index:6;padding:0!important}",
+"#n76-x{width:36px;height:36px;border-radius:50%!important;background:linear-gradient(140deg,#00cfff,#493cff)!important;color:#fff!important;border:2px solid #00eaff!important;font-weight:900;cursor:pointer}",
+"#ngf76-hub .n76-cats{order:1;display:flex;gap:8px;overflow-x:auto;padding:2px 10px 8px;scrollbar-width:none}",
+"#ngf76-hub .n76-cats::-webkit-scrollbar{display:none}",
+"#ngf76-hub .n76-cat{flex:0 0 auto;border:1.5px solid #00eaff!important;border-radius:22px!important;background:#0b1b54!important;color:#fff!important;font-weight:800!important;padding:9px 15px!important;font-size:13.5px;cursor:pointer;touch-action:manipulation}",
+"#ngf76-hub .n76-cat.on{background:linear-gradient(100deg,#00cfff,#493cff)!important;box-shadow:0 0 12px #00dfff77!important}",
+"#ngf76-hub .n76-cat[data-cat=all]{order:1}#ngf76-hub .n76-cat[data-cat=casual]{order:2}#ngf76-hub .n76-cat[data-cat=lb]{order:3}#ngf76-hub .n76-cat[data-cat=hot]{order:4}#ngf76-hub .n76-cat[data-cat=arcade]{order:5}#ngf76-hub .n76-cat[data-cat=board]{order:6}#ngf76-hub .n76-cat[data-cat=sports]{order:7}#ngf76-hub .n76-cat[data-cat=puzzle]{order:8}#ngf76-hub .n76-cat[data-cat=multi]{order:9}",
+"#ngf121-search{order:2;display:flex;align-items:center;gap:8px;margin:0 10px 4px}",
+"#ngf121-search input{flex:1;min-width:0;border:1.5px solid #00eaff!important;border-radius:999px!important;background:#0a123f!important;color:#fff!important;padding:12px 17px!important;font-size:15px;outline:none}",
+"#ngf121-go{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:2px solid #00eaff;background:linear-gradient(140deg,#00cfff,#493cff);color:#fff;font-size:20px;font-weight:900;cursor:pointer;touch-action:manipulation}",
+"#n76-count{order:3;color:#cbd5e1;font-weight:700;font-size:13px;padding:4px 14px 0}",
+"#n76-grid{order:4}",
+"#n76-lb{order:5}",
+/* tiles image jasto: chhoto, art mathi, name/sub/play tala */
+"#ngf76-hub .n76-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important;padding:8px 10px 14px!important}",
+"#ngf76-hub .n76-tile{border-radius:17px!important;border:1.5px solid #00eaff!important;background:linear-gradient(160deg,#0891c7,#2563eb 60%,#6d28d9)!important;box-shadow:0 0 8px #00dfff33!important;padding:24px 6px 10px!important;min-height:158px!important;text-align:center!important;content-visibility:auto;contain-intrinsic-size:auto 158px}",
+"#ngf76-hub .n76-tile .shine,#ngf76-hub .n76-tile .deco{display:none!important}",
+"#ngf76-hub .n76-tile .e{font-size:40px!important;text-align:center}",
+"#ngf76-hub .n76-tile .n{font-size:13.5px!important;text-align:center;margin-top:6px!important;line-height:1.15}",
+"#ngf76-hub .n76-tile .sub{display:block;font-size:10px;color:#dbeafe;text-align:center;margin-top:3px;line-height:1.25;max-height:25px;overflow:hidden}",
+"#ngf76-hub .n76-tile .p{font-size:11.5px!important;text-align:center;margin-top:6px!important}",
+"#ngf76-hub .n76-tile .hot,#ngf76-hub .n76-tile .live{position:absolute;top:6px;font-size:9px;font-weight:900;padding:3px 8px;border-radius:999px;color:#fff}",
+"#ngf76-hub .n76-tile .hot{right:6px;background:#f43f5e}",
+"#ngf76-hub .n76-tile .live{left:6px;background:#dc2626}",
+"#ngf76-hub .ngf82-install{display:block;margin:7px auto 0;width:fit-content;background:#1e1b4bcc;border:1px solid #7dd3fc;border-radius:999px;padding:5px 13px;font-size:11px;font-weight:800;color:#fff}",
+"#ngf88-ads{order:4}",
+"#ngf117-foot{order:5;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;text-align:center;color:#ffe66b;font-weight:900;padding:12px 14px 18px!important;font-size:12.5px}",
+"#ngf117-foot .site{color:#e0f2fe}",
+"#ngf121-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483647;background:#0b1e63;color:#fff;border:1.5px solid #00eaff;border-radius:16px;padding:10px 16px;font-weight:800;font-size:13.5px;display:none;pointer-events:none;max-width:88vw;text-align:center}",
+"@media(max-width:380px){#ngf76-hub{padding-left:60px!important}#ngf117-side{width:56px!important}#ngf117-side button,#ngf117-side .playmore{width:48px!important}#ngf96-hero .me>span{font-size:17px}#ngf121-char{font-size:42px}}"
+].join("");
+var st=document.createElement('style');st.id='ngf121-css';st.textContent=css;
+(document.head||document.documentElement).appendChild(st);
+function $(id){return document.getElementById(id);}
+function hub(){return $('ngf76-hub');}
+function toast(msg){var t=$('ngf121-toast');
+ if(!t){t=document.createElement('div');t.id='ngf121-toast';
+  (document.body||document.documentElement).appendChild(t);}
+ t.textContent=msg;t.style.display='block';
+ clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none';},2600);}
+
+/* ---- game timer/rAF tracking: banda garda sabai rokne (hang fix).
+   v121 bhanda agadi register bhayeka core interval chhudaina;
+   game khulepachhi baneka chhoto interval + rAF matra track. ---- */
+var rafIds={},ivIds={};
+var _raf=window.requestAnimationFrame,_caf=window.cancelAnimationFrame;
+if(_raf){window.requestAnimationFrame=function(cb){
+ var id=_raf.call(window,function(ts){delete rafIds[id];cb(ts);});
+ rafIds[id]=1;return id;};}
+if(_caf){window.cancelAnimationFrame=function(id){
+ delete rafIds[id];return _caf.call(window,id);};}
+var _si=window.setInterval,_ci=window.clearInterval;
+window.setInterval=function(fn,ms){
+ var id=_si.apply(window,arguments);
+ if(ms&&ms<1000)ivIds[id]=1;return id;};
+window.clearInterval=function(id){delete ivIds[id];
+ return _ci.call(window,id);};
+function stopGameLoops(){
+ for(var id in rafIds){try{_caf&&_caf.call(window,+id);}catch(e){}}
+ rafIds={};
+ for(var iv in ivIds){try{_ci.call(window,+iv);}catch(e){}}
+ ivIds={};
+ try{document.querySelectorAll('audio,video').forEach(function(m){
+  if(m.closest&&m.closest('#radioPlayer'))return;
+  try{m.pause();}catch(e){}});}catch(e){}
+ try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}
+}
+
+function killLoaders(){
+ ['ngf89-load','ngf89-loading'].forEach(function(id){
+  var o=$(id);if(o){o.classList.remove('on');
+   o.style.setProperty('display','none','important');}});
+ var p=$('ngf120-load');if(p)p.classList.remove('on');
+}
+function hideGamesSync(){
+ document.querySelectorAll(SURF).forEach(function(el){
+  if(el.id&&/-x$|-body$|-fr$|-sec$/.test(el.id))return;
+  el.classList.add('ngf120-hide');});
+ var vx=$('vx8G');
+ if(vx){vx.classList.add('ngf120-hide');
+  vx.classList.remove('in-game','on');}
+ document.querySelectorAll('.v9sh').forEach(function(el){
+  el.classList.add('ngf120-hide');});
+ var b=$('ngf120-back');if(b)b.classList.remove('on');
+}
+function showHubSync(){
+ var h=hub();if(!h)return;
+ document.body.classList.remove('ngf115-closed');
+ h.classList.remove('ngf114-backing');
+ h.style.removeProperty('display');
+ h.style.removeProperty('visibility');
+ h.style.removeProperty('opacity');
+ h.classList.add('on');
+ window.__ngf76Open=true;
+ var s=$('ngf117-side');if(s)s.classList.add('on');
+ killLoaders();
+ document.body.style.removeProperty('overflow');
+ document.documentElement.style.removeProperty('overflow');
+ try{if(location.hash!=='#games')
+  history.replaceState(null,'',location.pathname+location.search+'#games');}catch(e){}
+}
+function closeHubSync(){
+ var h=hub();
+ hideGamesSync();stopGameLoops();killLoaders();
+ if(h){h.classList.remove('on');
+  h.style.setProperty('display','none','important');}
+ var s=$('ngf117-side');if(s)s.classList.remove('on');
+ window.__ngf76Open=false;
+ document.body.style.removeProperty('overflow');
+ document.documentElement.style.removeProperty('overflow');
+ try{if(location.hash==='#games')
+  history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+ window.scrollTo(0,0);
+}
+/* cleanup paint pachhi — main menu pahila dekhinchha, hang hudaina */
+var cleaning=false;
+function deferCleanup(x){
+ setTimeout(function(){
+  stopGameLoops();
+  if(x){cleaning=true;try{x.click();}catch(e){}cleaning=false;}
+  stopGameLoops();killLoaders();
+  var h=hub();
+  if(h&&h.classList.contains('on'))showHubSync();
+ },60);
+}
+function backToHub121(){
+ var x=null,xs=document.querySelectorAll(GX);
+ for(var i=0;i<xs.length;i++){
+  if(xs[i].closest&&xs[i].closest('.ngf120-hide'))continue;
+  x=xs[i];break;}
+ hideGamesSync();stopGameLoops();
+ showHubSync();
+ deferCleanup(x);
+}
+function showGrid(){
+ showHubSync();
+ var h=hub();if(!h)return;
+ var lb=$('n76-lb');if(lb){lb.classList.remove('on');lb.style.display='none';}
+ var g=$('n76-grid');if(g)g.style.display='';
+ h.scrollTop=0;
+}
+function openProfile(){
+ var b=$('ngf99-btn');
+ if(b){try{b.click();return true;}catch(e){}}
+ var hero=$('ngf96-hero');if(hero)hero.scrollIntoView();
+ return false;
+}
+function goFunClubs(label){
+ closeHubSync();toast(label);
+ setTimeout(function(){
+  var f=document.querySelector('[id*="fun" i],[class*="fun" i]');
+  if(f)f.scrollIntoView();else window.scrollTo(0,document.body.scrollHeight);
+ },80);
+}
+function sideAction(a){
+ var h=hub();
+ if(a==='home'){closeHubSync();toast('🏠 Home');}
+ else if(a==='games'){showGrid();toast('🎮 Games');}
+ else if(a==='profile'){openProfile();toast('👤 Profile');}
+ else if(a==='lb'){showHubSync();
+  var c=h&&h.querySelector('.n76-cat[data-cat="lb"]');
+  if(c){try{c.click();}catch(e){}}toast('🏆 Leaderboard');}
+ else if(a==='friends'){goFunClubs('👥 Friends — Fun Clubs');}
+ else if(a==='chat'){goFunClubs('💬 Chatroom — Fun Clubs');}
+ else if(a==='settings'){openProfile();toast('⚙️ Settings / Profile');}
+ else if(a==='more'){showHubSync();
+  if(h)h.scrollTop=h.scrollHeight;toast('••• More — tala ads + footer');}
+}
+function hotGames(){
+ var h=hub(),g=$('n76-grid');if(!h||!g)return;
+ showGrid();
+ var tiles=[].slice.call(g.querySelectorAll('.n76-tile[data-id]'));
+ tiles.sort(function(a,b){
+  return (+b.getAttribute('data-hot')||0)-(+a.getAttribute('data-hot')||0);});
+ tiles.forEach(function(t){t.style.display='';g.appendChild(t);});
+ h.querySelectorAll('.n76-cat').forEach(function(c){
+  c.classList.toggle('on',c.getAttribute('data-cat')==='hot');});
+ var cnt=$('n76-count');if(cnt)cnt.textContent='🔥 Hot games · '+tiles.length+' games';
+ if(h)h.scrollTop=0;
+ toast('🔥 Hot Games');
+}
+
+/* ---- build: topbar/sidebar/footer/roles/search image jasto ---- */
+function build(){
+ var h=hub();if(!h)return;
+ if(window.__ngf117API&&__ngf117API.build){try{__ngf117API.build();}catch(e){}}
+ var side=$('ngf117-side');
+ if(side){
+  var pm=side.querySelector('.playmore');
+  if(pm&&pm.tagName!=='BUTTON'){
+   var nb=document.createElement('button');nb.type='button';
+   nb.className='playmore';nb.setAttribute('data-a','games');
+   nb.innerHTML='👑<br>Play More<br>Win More!<br>🎮';
+   pm.replaceWith(nb);}
+  side.classList.toggle('on',h.classList.contains('on'));
+ }
+ var top=$('ngf117-top');
+ if(top&&!top.querySelector('[data-t]')){
+  top.innerHTML=
+   '<button type="button" class="burger" data-t="burger" aria-label="Menu">☰</button>'+
+   '<button type="button" class="pad" data-t="games" aria-label="Games">🎮</button>'+
+   '<button type="button" class="brand" data-t="games">neshanrai<small>.blogspot.com</small></button>'+
+   '<button type="button" class="games" data-t="games">🎮 GAMES</button>'+
+   '<button type="button" class="bell" data-t="bell" aria-label="Notifications">🔔<b>3</b></button>'+
+   '<button type="button" class="vip" data-t="vip">👑<br>VIP</button>';
+ }
+ if(top&&top.parentElement===h&&h.firstChild!==top)
+  h.insertBefore(top,h.firstChild);
+ var hero=$('ngf96-hero');
+ if(hero){
+  if(!$('ngf121-char')){
+   var ch=document.createElement('div');ch.id='ngf121-char';
+   ch.textContent='🕶️';hero.appendChild(ch);}
+  var me=hero.querySelector('.me>span:not(.ini)');
+  if(me&&!$('ngf121-verified')){
+   var v=document.createElement('span');v.id='ngf121-verified';
+   v.textContent='✓';me.appendChild(v);}
+ }
+ var roles=$('ngf114-roles-btn');
+ if(roles){
+  if(roles.textContent.indexOf('Roles (MOD')<0)
+   roles.textContent='🛡️ Roles (MOD / ADMIN / GLOBAL ADMIN)';
+  var wrap=h.querySelector('.n76-wrap');
+  if(wrap&&roles.parentElement!==h)h.insertBefore(roles,wrap);
+ }
+ var cats=h.querySelector('.n76-cats');
+ if(cats){
+  var labels={casual:'⭐ Casual',lb:'🏆 Leaderboard',arcade:'💎 Arcade'};
+  cats.querySelectorAll('.n76-cat').forEach(function(c){
+   var k=c.getAttribute('data-cat');
+   if(labels[k]&&c.textContent.trim()!==labels[k])
+    c.textContent=labels[k];});
+  if(!cats.querySelector('[data-cat="hot"]')){
+   var hb=document.createElement('button');hb.type='button';
+   hb.className='n76-cat';hb.setAttribute('data-cat','hot');
+   hb.textContent='🔥 Hot Games';cats.appendChild(hb);}
+ }
+ var q=$('n76-q');
+ if(q&&!$('ngf121-search')){
+  var box=document.createElement('div');box.id='ngf121-search';
+  q.parentElement.insertBefore(box,q);box.appendChild(q);
+  var go=document.createElement('button');go.type='button';
+  go.id='ngf121-go';go.textContent='→';
+  go.setAttribute('aria-label','Search game');box.appendChild(go);
+ }
+ var foot=$('ngf117-foot');
+ if(foot&&!foot.querySelector('.site')){
+  foot.innerHTML='<span class="site">🌐 neshanrai.blogspot.com</span>'+
+   '<span>👑 Powered by DJNeshan</span>'+
+   '<span>⭐ Play · Enjoy · Win</span>';
+ }
+}
+build();
+setInterval(build,2000);
+
+/* ---- sabai button: window capture = sabai bhanda agadi,
+   purana handler ko bhid chhaina (hang fix) ---- */
+var handledAt=0;
+window.addEventListener('pointerdown',function(e){
+ var t=e.target;if(!t||!t.closest)return;
+ var sb=t.closest('#ngf117-side [data-a]');
+ if(sb){handledAt=Date.now();e.preventDefault();
+  e.stopImmediatePropagation();
+  var side=$('ngf117-side');
+  if(side)side.querySelectorAll('button[data-a]').forEach(function(x){
+   x.classList.toggle('act',x===sb&&!x.classList.contains('playmore'));});
+  sideAction(sb.getAttribute('data-a'));
+  if(side)side.querySelectorAll('button[data-a]').forEach(function(x){
+   x.classList.toggle('act',x===sb&&!x.classList.contains('playmore'));});
+  return;}
+ var tb=t.closest('#ngf117-top [data-t]');
+ if(tb){handledAt=Date.now();e.preventDefault();
+  e.stopImmediatePropagation();
+  var a=tb.getAttribute('data-t'),h=hub();
+  if(a==='burger'){var s=$('ngf117-side');
+   if(s)s.classList.toggle('on');
+   if(h)h.classList.toggle('ngf121-noside',
+    !(s&&s.classList.contains('on')));toast('☰ Menu');}
+  else if(a==='games'){showGrid();toast('🎮 Games');}
+  else if(a==='bell'){var pts=$('ngf113-points');
+   toast('🔔 '+(pts?pts.textContent.replace(/\s+/g,' ').trim():'Notifications'));}
+  else if(a==='vip'){sideAction('lb');}
+  return;}
+ if(t.closest('#ngf121-go')){handledAt=Date.now();
+  e.preventDefault();e.stopImmediatePropagation();
+  var h2=hub(),first=null;
+  if(h2){var tiles=h2.querySelectorAll('.n76-tile[data-id]');
+   for(var i=0;i<tiles.length;i++){
+    if(tiles[i].style.display!=='none'){first=tiles[i];break;}}}
+  if(first)first.click();else toast('🔍 Game bhettiyena');
+  return;}
+ var hot=t.closest('#ngf76-hub .n76-cat[data-cat="hot"]');
+ if(hot){handledAt=Date.now();e.preventDefault();
+  e.stopImmediatePropagation();hotGames();return;}
+ if(t.closest('#ngf120-back')){handledAt=Date.now();
+  e.preventDefault();e.stopImmediatePropagation();
+  backToHub121();return;}
+ var gx=t.closest(GX);
+ if(gx){handledAt=Date.now();e.preventDefault();
+  e.stopImmediatePropagation();backToHub121();return;}
+ var hx=t.closest('#n76-x');
+ if(hx){handledAt=Date.now();e.preventDefault();
+  e.stopImmediatePropagation();
+  var lb=$('n76-lb');
+  if(lb&&lb.classList.contains('on')){showGrid();toast('🎮 Games');}
+  else{closeHubSync();toast('🏠 Home');}
+  return;}
+},true);
+/* pointerdown pachhi aune click swallow (double action nahos) */
+window.addEventListener('click',function(e){
+ if(cleaning)return;
+ if(Date.now()-handledAt<700){var t=e.target;
+  if(t&&t.closest&&t.closest('#ngf117-side [data-a],#ngf117-top [data-t],#ngf121-go,#ngf76-hub .n76-cat[data-cat="hot"],#ngf120-back,#n76-x,'+GX)){
+   e.preventDefault();e.stopImmediatePropagation();}}
+},true);
+/* browser back: game khuleko bhaye main menu, hub bhaye home */
+window.addEventListener('popstate',function(){
+ var b=$('ngf120-back');
+ if(b&&b.classList.contains('on')){backToHub121();return;}
+ var h=hub();
+ if(h&&h.classList.contains('on')&&location.hash!=='#games')
+  closeHubSync();
+});
+window.__ngf121API={build:build,backToHub:backToHub121,
+ closeHub:closeHubSync,sideAction:sideAction,hotGames:hotGames,
+ stopGameLoops:stopGameLoops,toast:toast};
+})();
