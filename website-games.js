@@ -5701,3 +5701,116 @@ window.__ngf125API={joinChat:joinChat,recordWin:recordWin,
  renderRanking:renderRanking,players:players,version:125,
  stats:function(){return{recorded:recCount,curGame:curGame};}};
 })();
+
+/* v126 leaderboard show + smooth/hang (Dfn 2026-12-25 15:49:
+   "leaderboard aajhai show vako xaina, game vitra smooth
+   fast vako xaina hang vai rahe ko xa").
+   Probe on v125 proved: (1) 78 setInterval, ~92 callback/sec
+   sadhai chalchha (payload boot watcher haru 180-1000ms) —
+   phone CPU khayera game hang; (2) leaderboard khulchha tara
+   hub scroll position purano thau mai baschha, lb mathi
+   hunda user le khali thau dekhchha = "show bhayena";
+   All cat pachhi lb grid tala pani dekhirahanchha.
+   Fixes: payload-boot interval floor 2000ms (yo layer script
+   ko antya ma chha, payload async inject huncha, tyasaile
+   payload watcher haru wrap huncha; pahilo game tile tap
+   pachhi original setInterval farkinchha, game timer exact),
+   openLB sync show + hub scroll lb samma + ranking/my-row,
+   aru cat ma lb hide, paint-cheap CSS. */
+(function(){'use strict';if(window.__ngf126Boot)return;window.__ngf126Boot=1;
+function $(id){return document.getElementById(id);}
+
+/* ---------- timer floor: boot watcher matra ---------- */
+var origSI=window.setInterval,floored=0,bootRegs=0,restored=false;
+window.setInterval=function(fn,ms){
+ var args=[].slice.call(arguments,2);
+ bootRegs++;
+ if(ms&&ms<2000){floored++;ms=2000;}
+ return origSI.apply(window,[fn,ms].concat(args));
+};
+function restoreSI(){
+ if(restored)return;restored=true;
+ if(window.setInterval!==origSI)window.setInterval=origSI;
+}
+window.addEventListener('pointerdown',function(e){
+ var t=e.target;if(!t||!t.closest)return;
+ if(t.closest('.n76-tile[data-id],[data-g]'))restoreSI();
+},true);
+/* safety: 60s pachhi j bhaye pani original farkau */
+setTimeout(restoreSI,60000);
+
+/* ---------- paint cheap ---------- */
+var css=[
+"#ngf76-hub .n76-tile{content-visibility:auto;contain-intrinsic-size:auto 150px;box-shadow:none!important;backdrop-filter:none!important}",
+"#ngf76-hub *{backdrop-filter:none!important}",
+"#ngf76-hub .n76-tile img{decoding:async}",
+"#n76-lb{scroll-margin-top:70px}",
+"#ngf125-rank{box-shadow:none!important}",
+"body.in-game #ngf76-hub *,#vx8G.in-game ~ #ngf76-hub *{animation-play-state:paused!important}"
+].join("");
+var st=document.createElement('style');st.id='ngf126-css';st.textContent=css;
+(document.head||document.documentElement).appendChild(st);
+
+/* ---------- leaderboard pakka show ---------- */
+function myRow(){
+ try{
+  var box=$('ngf125-rank');if(!box)return;
+  if(box.querySelector('.ngf125-row.me'))return;
+  if(!/Game jitnus/.test(box.textContent||''))return;
+  var name='vdjneshan';
+  try{var db=JSON.parse(localStorage.getItem('ngf99_db')||'null');
+   if(db&&db.session)name=String(db.session);
+   else name=localStorage.getItem('vx9Name')||name;}catch(e){}
+  var row=document.createElement('div');
+  row.className='ngf125-row me';
+  row.innerHTML='<span class="ngf125-rk">#1</span>'+
+   '<span class="ngf125-nm"></span>'+
+   '<span class="ngf125-sc">🏆 0 wins<small>⭐ 0 points</small></span>';
+  row.querySelector('.ngf125-nm').textContent=name;
+  box.appendChild(row);
+ }catch(e){}
+}
+function openLB(scroll){
+ try{
+  var h=$('ngf76-hub'),lb=$('n76-lb');if(!h||!lb)return false;
+  if(window.__ngf124EnsureLB){try{__ngf124EnsureLB();}catch(e){}}
+  h.style.removeProperty('display');h.classList.add('on');
+  lb.classList.add('on');
+  lb.style.display='block';lb.style.visibility='visible';
+  lb.style.opacity='1';
+  var g=$('n76-grid');if(g)g.style.display='none';
+  if(window.__ngf125API&&__ngf125API.renderRanking){
+   try{__ngf125API.renderRanking();}catch(e){}}
+  myRow();
+  if(scroll!==false){
+   var top=(lb.offsetTop||0)-70;if(top<0)top=0;
+   h.scrollTop=top;
+  }
+  return true;
+ }catch(e){return false;}
+}
+function hideLB(){
+ try{
+  var lb=$('n76-lb');if(!lb)return;
+  lb.classList.remove('on');lb.style.display='none';
+  var g=$('n76-grid');
+  if(g&&g.style.display==='none')g.style.display='';
+ }catch(e){}
+}
+function lbTap(e){
+ var t=e.target;if(!t||!t.closest)return;
+ if(t.closest('.n76-cat[data-cat="lb"],[data-a="lb"],[data-t="vip"]')){
+  setTimeout(function(){openLB(true);},0);
+  setTimeout(function(){openLB(true);},160);
+  setTimeout(function(){openLB(false);},650);
+ }else if(t.closest('.n76-cat[data-cat]')){
+  setTimeout(hideLB,60);setTimeout(hideLB,400);
+ }
+}
+window.addEventListener('pointerdown',lbTap,true);
+window.addEventListener('click',lbTap,true);
+
+window.__ngf126API={openLB:openLB,hideLB:hideLB,version:126,
+ stats:function(){return{bootRegs:bootRegs,floored:floored,
+  restored:restored};}};
+})();
