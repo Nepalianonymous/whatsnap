@@ -15,12 +15,25 @@ function overlay(){var o=document.getElementById('ngf89-load');
   o.innerHTML='<div class="ngf89-spin"></div><div>Loading Games…</div>';
   (document.body||document.documentElement).appendChild(o);}return o;}
 function want(){return /games/.test(location.hash||'')||/[?&](vxgame|ngfopen)=/.test(location.search);}
+var openedOnce=false,loadSince=0;
 function tick(){var hub=document.getElementById('ngf76-hub');
  var clean=hub&&hub.classList.contains('on');
  var old=document.getElementById('vx8G');
  var oldWant=old&&old.classList.contains('on')&&!old.classList.contains('in-game');
- if(clean){overlay().classList.remove('on');return;}
- if(want()||oldWant)overlay().classList.add('on');}
+ var inGame=old&&old.classList.contains('in-game')&&
+  !old.classList.contains('ngf120-hide');
+ if(!inGame){var dlg=document.querySelector(
+  '#ngf46-ludo.on,[id$="-dialog"].on,.ngf-game-on');
+  if(dlg&&!dlg.classList.contains('ngf120-hide'))inGame=true;}
+ if(clean){openedOnce=true;loadSince=0;
+  overlay().classList.remove('on');return;}
+ if(inGame||openedOnce){loadSince=0;
+  overlay().classList.remove('on');return;}
+ if(want()||oldWant){
+  if(!loadSince)loadSince=Date.now();
+  if(Date.now()-loadSince>6000){overlay().classList.remove('on');return;}
+  overlay().classList.add('on');}
+ else{loadSince=0;overlay().classList.remove('on');}}
 setInterval(tick,400);tick();
 window.addEventListener('hashchange',tick);
 document.addEventListener('click',function(e){var t=e.target;
@@ -3524,7 +3537,7 @@ document.addEventListener('click',function(e){
  if(tile){launched=tile.getAttribute('data-id');launchedAt=Date.now();
   var id=launched;
   if(VX8[id])forceVx8(id,false); /* guard-hidden turuntai visible */
-  setTimeout(function(){if(VX8[id])forceVx8(id,true)},150);
+  setTimeout(function(){if(VX8[id])forceVx8(id,true)},30);
   setTimeout(function(){if(launched===id)unstick(id)},2600);
   return;}
  /* dialog X = instant back to games hub (page blank hoina) */
@@ -3536,7 +3549,7 @@ document.addEventListener('click',function(e){
    if(vx){vx.classList.remove('in-game');
     vx.style.removeProperty('visibility');}
    if(!hubOn()&&!gameSurface())showHub();
-  },380);}
+  },0);}
 },true);
 /* vx8 banda bhaye hub farkine (poll, vx8 active hunda matra) */
 setInterval(function(){
@@ -3969,7 +3982,7 @@ function css(){if($('ngf114-css'))return;
  var st=document.createElement('style');st.id='ngf114-css';
  st.textContent=
  '#ngf76-hub{transition:opacity .18s ease,transform .18s ease}'+
- '#ngf76-hub.ngf114-backing{opacity:.35;transform:translateY(8px)}'+
+ '#ngf76-hub.ngf114-backing{opacity:1;transform:none}'+
  '#ngf114-roles-btn{background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff;'+
  'border:2px solid #fde047;border-radius:999px;padding:8px 16px;font:900 14px system-ui;'+
  'cursor:pointer;margin:8px auto;display:block}'+
@@ -3984,7 +3997,7 @@ function css(){if($('ngf114-css'))return;
 function smoothBack(){css();var hub=$('ngf76-hub');
  try{if(hub){hub.classList.add('ngf114-backing');
   setTimeout(function(){hub.classList.remove('ngf114-backing');},220);
-  if(hub.scrollTo)hub.scrollTo({top:0,behavior:'smooth'});
+  hub.scrollTop=0;
   setTimeout(function(){try{hub.scrollTop=0;}catch(e){}},320);}}catch(e){}
  try{if(window.__ngf113API)setTimeout(window.__ngf113API.landingTop,340);}catch(e){}}
 window.addEventListener('click',function(e){var t=e.target;
@@ -4255,7 +4268,7 @@ function closeAll(){
  try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
  try{window.scrollTo(0,0);}catch(e){}
 }
-var XSEL='#vx8-x,#ngf46-x,#ngf61-x,#ngf62-x,#ngf66-x,#ngf84-x,#ngf85-x,#n76-x,.ngf-close,[data-close]';
+var XSEL='#n76-x';/* v120: game X = back to hub (v120 layer), closeAll hoina */
 document.addEventListener('pointerdown',function(e){
  var t=e.target;if(!t||!t.closest)return;
  /* explicit Games click le suppress hatauchha */
@@ -4286,7 +4299,7 @@ document.addEventListener('click',function(e){var t=e.target;
   suppressUntil=0;window.__ngf115Suppress=0;
   document.body.classList.remove('ngf115-closed');}},true);
 setInterval(function(){
- if(Date.now()<suppressUntil){
+ if(Date.now()<suppressUntil&&document.body.classList.contains('ngf115-closed')){
   var hub=$('ngf76-hub');
   if(hub&&hub.classList.contains('on')){
    hub.classList.remove('on');
@@ -4516,4 +4529,173 @@ window.addEventListener('popstate',function(){
  if(location.hash!=='#games'){var h=hub();
   if(h&&h.classList.contains('on'))closeHubFast();}});
 window.__ngf119API={closeHubFast:closeHubFast,sideAction:sideAction,toast:toast};
+})();
+
+/* v120 fast open + Back option + no main-menu flash + loading
+   only while a game opens (Dfn 2026-12-25: smooth fast open,
+   back option add, game back garda main menu aauda lag bhayera
+   game page ekxin show hunxa testo nahos; Loading Games footer
+   ma stuck). Root causes fixed in-source in patch: v115 game X
+   le closeAll+60s suppress garthyo (hub flash/hide), v112 back
+   380ms delay + vx8 800ms poll, v114 hub fade .35 + smooth
+   scroll, v89 Loading overlay hub bandaa/#games hunda sadhai
+   feri on (game/footer ma stuck). This layer: visible Back
+   button, pointerdown sync hide-game + show-hub same frame
+   (flash chhaina), sidebar sync turuntai, loading pill game
+   khulda matra (250ms pachhi, surface aaye turuntai off,
+   2.6s max — stuck hudaina). */
+(function(){'use strict';if(window.__ngf120Boot)return;window.__ngf120Boot=1;
+var GX='#ngf46-x,#ngf61-x,#ngf62-x,#ngf66-x,#ngf84-x,#ngf85-x,'+
+ '#ngf67-back,#ngf67-close,#vx8-x';
+var SURF='#ngf46-ludo,[id^="ngf61-"],[id^="ngf62-"],'+
+ '[id^="ngf66-"],[id^="ngf84-"],[id^="ngf85-"],[id$="-dialog"]';
+var css=[
+".ngf120-hide{display:none!important;visibility:hidden!important;pointer-events:none!important}",
+"#ngf120-back{position:fixed;left:10px;top:10px;z-index:2147483647;display:none;align-items:center;gap:6px;background:linear-gradient(140deg,#00cfff,#493cff);color:#fff;border:2px solid #00eaff;border-radius:999px;padding:10px 16px;font:900 15px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.45);touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}",
+"#ngf120-back.on{display:flex}",
+"#ngf120-back:active{transform:scale(.96)}",
+"#ngf120-load{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483647;display:none;background:#0b1e63;color:#fff;border:2px solid #00eaff;border-radius:999px;padding:9px 16px;font:900 14px system-ui,sans-serif;pointer-events:none;white-space:nowrap}",
+"#ngf120-load.on{display:block}",
+"#ngf76-hub{transition:none!important}",
+"#ngf76-hub.ngf114-backing{opacity:1!important;transform:none!important}",
+"#ngf76-hub .n76-tile:active{outline:3px solid #00eaff!important;outline-offset:-3px}"
+].join("");
+var st=document.createElement('style');st.id='ngf120-css';st.textContent=css;
+(document.head||document.documentElement).appendChild(st);
+function $(id){return document.getElementById(id);}
+function hub(){return $('ngf76-hub');}
+var backBtn=null,loadPill=null,opening=false,openTimer=0,loadTimer=0;
+function ensureUI(){
+ if(!backBtn){backBtn=document.createElement('button');
+  backBtn.id='ngf120-back';backBtn.type='button';
+  backBtn.textContent='← Back';
+  backBtn.setAttribute('aria-label','Back to games');
+  (document.body||document.documentElement).appendChild(backBtn);}
+ if(!loadPill){loadPill=document.createElement('div');
+  loadPill.id='ngf120-load';loadPill.textContent='🎮 Loading game…';
+  (document.body||document.documentElement).appendChild(loadPill);}
+}
+function killLoaders(){
+ ['ngf89-load','ngf89-loading'].forEach(function(id){
+  var o=$(id);if(o){o.classList.remove('on');
+   o.style.setProperty('display','none','important');}});
+ if(loadPill)loadPill.classList.remove('on');
+}
+function stopOpening(){opening=false;
+ clearTimeout(openTimer);clearTimeout(loadTimer);
+ if(loadPill)loadPill.classList.remove('on');}
+function hideGameSync(){
+ document.querySelectorAll(SURF).forEach(function(el){
+  if(el.id&&/-x$|-body$|-fr$|-sec$/.test(el.id))return;
+  el.classList.add('ngf120-hide');});
+ var vx=$('vx8G');
+ if(vx){vx.classList.add('ngf120-hide');
+  vx.style.removeProperty('visibility');
+  vx.style.removeProperty('display');
+  vx.style.removeProperty('z-index');}
+ document.querySelectorAll('.v9sh').forEach(function(el){
+  el.classList.add('ngf120-hide');});
+}
+function showHubSync(){
+ var h=hub();if(!h)return false;
+ document.body.classList.remove('ngf115-closed');
+ h.classList.remove('ngf114-backing');
+ h.style.removeProperty('display');
+ h.style.removeProperty('visibility');
+ h.style.removeProperty('pointer-events');
+ h.style.removeProperty('opacity');
+ h.classList.add('on');
+ window.__ngf76Open=true;
+ var side=$('ngf117-side');if(side)side.classList.add('on');
+ killLoaders();
+ try{if(location.hash!=='#games')
+  history.replaceState(null,'',location.pathname+location.search+'#games');}catch(e){}
+ return true;
+}
+/* Back: game hide + main menu show SAME frame — flash chhaina */
+function backToHub(){
+ stopOpening();
+ hideGameSync();
+ showHubSync();
+ if(backBtn)backBtn.classList.remove('on');
+}
+function gameVisible(){
+ var els=document.querySelectorAll(SURF+',.v9sh');
+ for(var i=0;i<els.length;i++){var el=els[i];
+  if(el.id&&/-x$|-body$|-fr$|-sec$/.test(el.id))continue;
+  if(el.classList.contains('ngf120-hide'))continue;
+  try{var cs=getComputedStyle(el);
+   if(cs.display!=='none'&&cs.visibility!=='hidden'&&
+      (el.textContent||'').trim())return el;}catch(e){}}
+ var vx=$('vx8G');
+ if(vx&&vx.classList.contains('in-game')&&
+    !vx.classList.contains('ngf120-hide'))return vx;
+ return null;
+}
+function startOpening(){
+ ensureUI();stopOpening();opening=true;
+ if(backBtn)backBtn.classList.add('on');
+ var side=$('ngf117-side');if(side)side.classList.remove('on');
+ killLoaders();
+ /* loading pill dhilo game ma matra — fast game ma flash chhaina */
+ loadTimer=setTimeout(function(){
+  if(opening&&!gameVisible()&&loadPill)loadPill.classList.add('on');
+ },250);
+ var t0=Date.now();
+ (function poll(){
+  if(!opening)return;
+  if(gameVisible()){stopOpening();
+   if(backBtn)backBtn.classList.add('on');return;}
+  if(Date.now()-t0>2600){stopOpening();return;}
+  openTimer=setTimeout(poll,80);
+ })();
+}
+function clearHide(){
+ document.querySelectorAll('.ngf120-hide').forEach(function(el){
+  el.classList.remove('ngf120-hide');});
+}
+/* tile tap: instant feedback + back option; click ma hide clear
+   (capture — core open handler bhanda agadi) */
+document.addEventListener('pointerdown',function(e){
+ var t=e.target;if(!t||!t.closest)return;
+ if(t.closest('#ngf120-back')){
+  e.preventDefault();e.stopPropagation();
+  var x=null,xs=document.querySelectorAll(GX);
+  for(var i=0;i<xs.length;i++){
+   if(xs[i].closest('.ngf120-hide'))continue;
+   try{var cs=getComputedStyle(xs[i]);
+    if(cs.display==='none'||cs.visibility==='hidden')continue;}catch(err){}
+   x=xs[i];break;}
+  backToHub();
+  /* game ko afnai cleanup (timer/audio/points) pani chalaune */
+  if(x){try{x.click();}catch(err){}}
+  backToHub();
+  return;}
+ var gx=t.closest(GX);
+ if(gx){backToHub();return;} /* cleanup click pachhi aauchha */
+ if(t.closest('#n76-x')||t.closest('#ngf117-side button[data-a="home"]')){
+  stopOpening();killLoaders();
+  if(backBtn)backBtn.classList.remove('on');return;}
+ if(t.closest('.n76-tile[data-id]'))startOpening();
+},true);
+document.addEventListener('click',function(e){
+ var t=e.target;if(!t||!t.closest)return;
+ if(t.closest('.n76-tile[data-id]')){clearHide();return;}
+ if(t.closest(GX)){backToHub();return;}
+ if(t.closest('#ngf120-back')){e.preventDefault();e.stopPropagation();}
+},true);
+/* hub khuleko bela loading/footer stuck kahile nahos */
+setInterval(function(){
+ var h=hub();
+ if(h&&h.classList.contains('on')&&!opening){
+  killLoaders();
+  if(backBtn&&!gameVisible())backBtn.classList.remove('on');
+  var side=$('ngf117-side');
+  if(side&&!side.classList.contains('on'))side.classList.add('on');
+ }
+},1000);
+ensureUI();
+window.__ngf120API={backToHub:backToHub,startOpening:startOpening,
+ gameVisible:gameVisible,killLoaders:killLoaders,
+ backBtn:function(){ensureUI();return backBtn;}};
 })();
