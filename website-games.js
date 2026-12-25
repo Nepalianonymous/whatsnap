@@ -2403,7 +2403,7 @@ function clubJoinFallback(){var inp=document.getElementById('vnRegName');
  var lb=document.getElementById('vnLeaveBtn');if(lb)lb.style.display='inline-flex';
  var rb=document.getElementById('vnRejoinBtn');if(rb)rb.style.display='none';
  var mn=document.getElementById('vnDcMeName');if(mn)mn.textContent=n;
- sayName(n,'Fun Clubs Global');
+ /* v127 join voice off */
  return true;}
 function wireClub(){syncClubName();
  var btn=document.getElementById('vnRegJoin');
@@ -4907,7 +4907,7 @@ function goFunClubs(label){
  closeHubSync();toast(label);
  setTimeout(function(){
   var f=document.querySelector('[id*="fun" i],[class*="fun" i]');
-  if(f)f.scrollIntoView();else window.scrollTo(0,document.body.scrollHeight);
+  if(f&&f.scrollIntoView){try{f.scrollIntoView({block:'start',behavior:'instant'});}catch(e){try{f.scrollIntoView();}catch(x){}}}else window.scrollTo(0,document.body.scrollHeight);
  },80);
 }
 function sideAction(a){
@@ -4918,8 +4918,8 @@ function sideAction(a){
  else if(a==='lb'){showHubSync();try{if(window.__ngf124EnsureLB)__ngf124EnsureLB();}catch(e){}
   var c=h&&h.querySelector('.n76-cat[data-cat="lb"]');
   if(c){try{c.click();}catch(e){}}toast('🏆 Leaderboard');}
- else if(a==='friends'){goFunClubs('👥 Friends — Fun Clubs');setTimeout(function(){try{if(window.__ngf125Join)__ngf125Join();}catch(e){}},140);}
- else if(a==='chat'){goFunClubs('💬 Chatroom — Fun Clubs');setTimeout(function(){try{if(window.__ngf125Join)__ngf125Join();}catch(e){}},140);}
+ else if(a==='friends'){goFunClubs('👥 Friends — Fun Clubs');setTimeout(function(){try{if(window.__ngf125Join)__ngf125Join();}catch(e){}},450);}
+ else if(a==='chat'){goFunClubs('💬 Chatroom — Fun Clubs');setTimeout(function(){try{if(window.__ngf125Join)__ngf125Join();}catch(e){}},450);}
  else if(a==='settings'){openProfile();toast('⚙️ Settings / Profile');}
  else if(a==='more'){showHubSync();
   if(h)h.scrollTop=h.scrollHeight;toast('••• More — tala ads + footer');}
@@ -5671,8 +5671,8 @@ function joinChat(){
     var mn=$('vnDcMeName');if(mn)mn.textContent=name;
    }
   }
-  if(club.scrollIntoView)try{club.scrollIntoView({block:'start'});}catch(e){}
-  setTimeout(focusChat,500);
+  if(club.scrollIntoView)try{club.scrollIntoView({block:'start',behavior:'instant'});}catch(e){try{club.scrollIntoView();}catch(x){}}
+  /* v127 no auto-focus */
   return true;
  }catch(e){return false;}
 }
@@ -5685,10 +5685,13 @@ function focusChat(){
    try{inp.focus({preventScroll:true});}catch(e){inp.focus();}}
  }catch(e){}
 }
+var __chatTapAt=0;
 function chatTap(e){
  var t=e.target;if(!t||!t.closest)return;
  if(t.closest('[data-a="chat"],[data-a="friends"]')){
-  joinChat();setTimeout(joinChat,650);
+  var now=Date.now();if(now-__chatTapAt<1500)return;
+  __chatTapAt=now;
+  setTimeout(function(){try{(window.__ngf125Join||joinChat)();}catch(x){}},450);
  }
 }
 window.addEventListener('pointerdown',chatTap,true);
@@ -5813,4 +5816,224 @@ window.addEventListener('click',lbTap,true);
 window.__ngf126API={openLB:openLB,hideLB:hideLB,version:126,
  stats:function(){return{bootRegs:bootRegs,floored:floored,
   restored:restored};}};
+})();
+
+/* v127 chatroom hang fix + all real users record (Dfn
+   2026-12-25 16:07: leaderboard show bhayo wow, aba jati
+   real user le game khelchhan sab ko recorded rakhnu,
+   chatroom click garda pura hang bhayo fixed gardinuhos).
+   Hang cause: chat tap ma hub close repaint + smooth
+   scrollIntoView x2 + theme vnRegJoin click (Firebase join
+   + syncSameID + voice sayName) + 500ms pachhi input focus
+   (keyboard) sabai ekkai choti — phone pura hang.
+   v127: room instant show (fallback grid), theme join
+   click page ma EK choti matra + 600ms deferred (paint
+   pachhi), auto-focus chhaina, scroll instant, join voice
+   off (patch), re-tap guard. Record: recordWinFor(name)
+   — winner jo bhaye pani (aru real user pani) ngf65 wins/
+   perGame + ngf63 points + history 500 cap, dedupe per
+   name+game; winner hook + postMessage winnerName bata
+   aru user ko win pani record, ranking turuntai fresh.
+   Honest: record device-local ho — aru phone ko win yaha
+   aaudaina, yahi device ma dekheko/kheleko sab record. */
+(function(){'use strict';if(window.__ngf127Boot)return;window.__ngf127Boot=1;
+function $(id){return document.getElementById(id);}
+function ls(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');
+ return v==null?d:v;}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function myName(){try{var db=ls('ngf99_db',null);
+ if(db&&db.session)return String(db.session);}catch(e){}
+ try{return String(localStorage.getItem('vx9Name')||'vdjneshan');}
+ catch(e){return 'vdjneshan';}}
+function cleanName(n){n=String(n==null?'':n).trim().slice(0,40);
+ if(!n||/^(player|guest|test|bot|cpu|you|unknown|null|undefined)$/i.test(n))
+  return '';return n;}
+var st=document.createElement('style');st.id='ngf127-css';
+st.textContent='#vnChatRoom,#vnFunClub{contain:layout style}'
+ +'#ngf76-hub,[id^="ngf"][id$="-dialog"],#ngf46-ludo,#vx8G{contain:layout style}'
+ +'#vnChatRoom *,#vnFunClub *{backdrop-filter:none!important;'
+ +'-webkit-backdrop-filter:none!important;animation-duration:.01s!important}';
+(document.head||document.documentElement).appendChild(st);
+
+/* ---------- chatroom light join: hang fix ---------- */
+var joinedOnce=false,joining=false,lastTap=0,joinClicks=0;
+function showRoom(name){
+ var gate=$('vnChatGate'),room=$('vnChatRoom');
+ if(gate)gate.style.setProperty('display','none','important');
+ if(room){room.style.setProperty('display','grid','important');
+  room.style.setProperty('visibility','visible','important');
+  room.style.setProperty('pointer-events','auto','important');}
+ var lb=$('vnLeaveBtn');if(lb)lb.style.display='inline-flex';
+ var rb=$('vnRejoinBtn');if(rb)rb.style.display='none';
+ var mn=$('vnDcMeName');if(mn&&name)mn.textContent=name;
+ return !!room;
+}
+function lightJoin(){
+ try{
+  var now=Date.now();
+  if(joining||now-lastTap<1200)return true; /* re-tap guard */
+  lastTap=now;
+  var club=$('vnFunClub')||$('vnChatGate')||$('vnChatRoom');
+  if(!club)return false;
+  var name=myName(),inp=$('vnRegName');
+  if(inp&&!inp.value)inp.value=name;
+  try{localStorage.setItem('vn_chat_name',name);}catch(e){}
+  window.fcMyName=name;
+  /* room turuntai show — user le parkhanu pardaina */
+  showRoom(name);
+  if(club.scrollIntoView)try{club.scrollIntoView(
+   {block:'start',behavior:'instant'});}catch(e){
+   try{club.scrollIntoView();}catch(x){}}
+  /* theme ko asali join (Firebase) EK choti matra,
+     paint sakiye pachhi deferred — hang chhaina.
+     Auto-focus chhaina (keyboard le hang garthyo). */
+  if(!joinedOnce){
+   joinedOnce=true;joining=true;
+   setTimeout(function(){
+    try{var btn=$('vnRegJoin');
+     if(btn){joinClicks++;btn.click();}}catch(e){}
+    joining=false;
+    showRoom(name); /* theme le gate feri dekhae pani room nai */
+   },600);
+  }
+  return true;
+ }catch(e){joining=false;return false;}
+}
+/* sideAction ko 140ms timeout le yahi light join bolaunchha */
+window.__ngf125Join=lightJoin;
+
+/* ---------- sabai real user ko win record ---------- */
+var lastRec={},recCount=0;
+function recordWinFor(name,game,points,src){
+ try{
+  name=cleanName(name);if(!name)return false;
+  game=String(game||'Game').trim()||'Game';
+  points=+points||100;
+  var now=Date.now(),key=name.toLowerCase()+'|'+game.toLowerCase();
+  if(lastRec[key]&&now-lastRec[key]<8000)return false;
+  lastRec[key]=now;recCount++;
+  var k=name.toLowerCase();
+  var w=ls('ngf65_wins_v1',{});
+  if(!w||typeof w!=='object'||Array.isArray(w))w={};
+  w[k]=w[k]||{name:name,wins:0,perGame:{}};
+  w[k].name=name;w[k].wins=(+w[k].wins||0)+1;
+  w[k].perGame=w[k].perGame||{};
+  w[k].perGame[game]=(+w[k].perGame[game]||0)+1;
+  w[k].lastGame=game;w[k].last=now;
+  save('ngf65_wins_v1',w);
+  var lb=ls('ngf63_lb',[]);if(!Array.isArray(lb))lb=[];
+  lb.unshift({name:name,score:points,game:game,at:now});
+  save('ngf63_lb',lb.slice(0,500));
+  var hist=ls('ngf125_history',[]);if(!Array.isArray(hist))hist=[];
+  hist.unshift({name:name,game:game,points:points,at:now,
+   src:src||'win127'});
+  save('ngf125_history',hist.slice(0,500));
+  if(window.__ngf125API&&__ngf125API.renderRanking){
+   try{__ngf125API.renderRanking();}catch(e){}}
+  return true;
+ }catch(e){return false;}
+}
+/* winner jo bhaye pani record (v125 le afno matra garthyo;
+   v127 le aru real user ko pani — double count chhaina) */
+function hookWinner127(){
+ try{
+  if(window.__ngf109API&&__ngf109API.winner&&
+     !__ngf109API.winner.__ngf127){
+   var orig=__ngf109API.winner;
+   var wrapped=function(name){
+    try{var n=cleanName(name);
+     if(n&&n.toLowerCase()!==myName().toLowerCase()){
+      var g=(window.__ngf125API&&__ngf125API.stats&&
+       __ngf125API.stats().curGame)||'VDJ Ludo';
+      recordWinFor(n,g,100,'winner127');}}catch(e){}
+    return orig.apply(this,arguments);};
+   wrapped.__ngf127=1;__ngf109API.winner=wrapped;
+  }
+ }catch(e){}
+}
+setTimeout(hookWinner127,3200);setTimeout(hookWinner127,6000);
+/* iframe/online game le winnerName pathae pani record */
+window.addEventListener('message',function(e){
+ try{
+  var d=e.data;if(!d||typeof d!=='object')return;
+  var n=cleanName(d.winnerName||d.winner_name||'');
+  if(n&&(d.win===true||d.winner===true||d.winnerName)&&
+     n.toLowerCase()!==myName().toLowerCase())
+   recordWinFor(n,d.game||'Game',d.score||d.points,'message127');
+ }catch(x){}
+});
+
+/* ---------- FM top show + close option (Dfn 16:11) ---------- */
+var fmCss=document.createElement('style');fmCss.id='ngf127-fm-css';
+fmCss.textContent='#radioPlayer.ngf127-fm-top{position:fixed!important;'
+ +'top:0!important;left:0!important;right:0!important;z-index:99999!important;'
+ +'max-height:46vh!important;overflow:auto!important;'
+ +'box-shadow:0 8px 30px rgba(0,0,0,.55)!important}'
+ +'#ngf127-fm-x{position:absolute!important;top:8px!important;right:8px!important;'
+ +'z-index:100000!important;width:38px;height:38px;border-radius:50%;border:0;'
+ +'background:linear-gradient(135deg,#06b6d4,#2563eb);color:#fff;'
+ +'font-size:19px;font-weight:900;cursor:pointer}';
+(document.head||document.documentElement).appendChild(fmCss);
+function fmCloseBtn(el){
+ var x=$('ngf127-fm-x');
+ if(!x){x=document.createElement('button');x.type='button';
+  x.id='ngf127-fm-x';x.textContent='✕';
+  x.setAttribute('aria-label','Close FM');}
+ if(x.parentNode!==el)el.appendChild(x);
+ x.style.display='block';return x;
+}
+function showFMTop(){
+ var el=$('radioPlayer');if(!el)return false;
+ if(window.__ngf105API&&__ngf105API.showFM){
+  try{__ngf105API.showFM();}catch(e){}}
+ el.classList.remove('ngf-fm-hidden','hidden');
+ el.classList.add('active','ngf127-fm-top');
+ el.style.setProperty('display','block','important');
+ el.style.setProperty('visibility','visible','important');
+ el.style.setProperty('opacity','1','important');
+ el.style.setProperty('pointer-events','auto','important');
+ fmCloseBtn(el);
+ return true;
+}
+function hideFMTop(){
+ var el=$('radioPlayer');
+ if(window.__ngf105API&&__ngf105API.hideFM){
+  try{__ngf105API.hideFM();}catch(e){}}
+ if(el){el.classList.remove('active','ngf127-fm-top');
+  el.style.setProperty('display','none','important');}
+ return true;
+}
+var lastFM127=0;
+window.addEventListener('pointerdown',function(e){
+ var t=e.target;if(!t||!t.closest)return;
+ if(t.closest('#ngf127-fm-x')){
+  e.preventDefault();e.stopImmediatePropagation();hideFMTop();return;}
+ if(t.closest('#radioPlayer'))return;
+ var b=t.closest('#vnNavFM,#vdjFolderFM,.vn-tv-folder.fm,'
+  +'#ngf-fm-btn,[onclick*="openRadioPlayer"],[data-fm],.fm-btn,#fmBtn');
+ if(!b){
+  var c=t.closest('button,a,[role="button"]');
+  if(c&&/\b(fm|radio)\b/i.test((c.textContent||'').trim())&&
+     (c.textContent||'').trim().length<40)b=c;
+ }
+ if(!b)return;
+ var now=Date.now();if(now-lastFM127<350){
+  e.preventDefault();e.stopImmediatePropagation();return;}
+ lastFM127=now;
+ e.preventDefault();e.stopImmediatePropagation();
+ showFMTop();
+},true);
+window.addEventListener('click',function(e){
+ var t=e.target;if(!t||!t.closest)return;
+ if(t.closest('#ngf127-fm-x')){
+  e.preventDefault();e.stopImmediatePropagation();hideFMTop();return;}
+ if(Date.now()-lastFM127<700&&!t.closest('#radioPlayer')&&
+    t.closest('#vnNavFM,#vdjFolderFM,.vn-tv-folder.fm,#ngf-fm-btn,'
+     +'[data-fm],.fm-btn,#fmBtn')){
+  e.preventDefault();e.stopImmediatePropagation();}
+},true);
+
+window.__ngf127API={lightJoin:lightJoin,recordWinFor:recordWinFor,
+ version:127,showFMTop:showFMTop,hideFMTop:hideFMTop,stats:function(){return{recorded:recCount,
+  joinClicks:joinClicks,joinedOnce:joinedOnce};}};
 })();
