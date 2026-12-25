@@ -4918,8 +4918,8 @@ function sideAction(a){
  else if(a==='lb'){showHubSync();try{if(window.__ngf124EnsureLB)__ngf124EnsureLB();}catch(e){}
   var c=h&&h.querySelector('.n76-cat[data-cat="lb"]');
   if(c){try{c.click();}catch(e){}}toast('🏆 Leaderboard');}
- else if(a==='friends'){goFunClubs('👥 Friends — Fun Clubs');}
- else if(a==='chat'){goFunClubs('💬 Chatroom — Fun Clubs');}
+ else if(a==='friends'){goFunClubs('👥 Friends — Fun Clubs');setTimeout(function(){try{if(window.__ngf125Join)__ngf125Join();}catch(e){}},140);}
+ else if(a==='chat'){goFunClubs('💬 Chatroom — Fun Clubs');setTimeout(function(){try{if(window.__ngf125Join)__ngf125Join();}catch(e){}},140);}
  else if(a==='settings'){openProfile();toast('⚙️ Settings / Profile');}
  else if(a==='more'){showHubSync();
   if(h)h.scrollTop=h.scrollHeight;toast('••• More — tala ads + footer');}
@@ -5428,4 +5428,276 @@ window.addEventListener('hashchange',function(){
  if(location.hash==='#games')warmSoon();});
 setTimeout(warm,350);
 window.__ngf124API={warm:warm,ensureLB:ensureLB,version:124};
+})();
+
+/* v125 chatroom join + win record + ranking (Dfn 2026-12-25 14:41:
+   "chatroom click garda chatroom join hune, sabai game win
+   recorded 100% rakhane ra leaderboard ma show hune fully
+   ranking style ma, aajhai fast smooth speed").
+   Probe on v124 proved: (1) sidebar Chatroom/Friends le hub
+   close + scroll matra garthyo, join gardainathyo; (2) ngf99
+   record() kahile call nai bhayena (.record( count 0), win
+   bat-stadium/race matra ngf65 ma janthyo, aru game ko win
+   record hudainathyo; (3) lb87 ekchoti render bhayepachhi
+   stale (.ngf87-lb bhaye return), naya win leaderboard ma
+   aaudainathyo. This layer: chat auto-join (name fill +
+   vnRegJoin click + fallback room show + input focus),
+   central recordWin (ngf65 wins/perGame + ngf63 points +
+   ngf99 record + history, dedupe), win detect (game text
+   watcher gated + postMessage + winner hook), ranking
+   render (medal rank, wins/points/last game, my row) fresh
+   every leaderboard open + win pachhi turuntai. */
+(function(){'use strict';if(window.__ngf125Boot)return;window.__ngf125Boot=1;
+function $(id){return document.getElementById(id);}
+function ls(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');
+ return v==null?d:v;}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,
+ function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function myName(){try{var db=ls('ngf99_db',null);
+ if(db&&db.session)return String(db.session);}catch(e){}
+ try{return String(localStorage.getItem('vx9Name')||'vdjneshan');}
+ catch(e){return 'vdjneshan';}}
+var css=[
+"#ngf125-rank{margin:0 0 14px;border-radius:20px;padding:14px 12px;color:#fff;",
+"background:linear-gradient(160deg,#0b1e4b,#3b0764 60%,#831843);",
+"border:2px solid rgba(103,232,249,.55)}",
+"#ngf125-rank .h{font-size:19px;font-weight:900;text-align:center;margin-bottom:10px}",
+".ngf125-row{display:flex;align-items:center;gap:10px;padding:9px 10px;margin:6px 0;",
+"border-radius:14px;background:rgba(255,255,255,.08);font-weight:800}",
+".ngf125-row.me{background:linear-gradient(90deg,rgba(245,158,11,.45),rgba(236,72,153,.35));",
+"outline:2px solid #fbbf24}",
+".ngf125-rk{font-size:20px;min-width:44px;text-align:center}",
+".ngf125-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+".ngf125-nm small{display:block;opacity:.75;font-weight:700;font-size:11px}",
+".ngf125-sc{text-align:right;color:#fde68a;white-space:nowrap}",
+".ngf125-sc small{display:block;color:#a5f3fc;font-size:11px}"
+].join("");
+var st=document.createElement('style');st.id='ngf125-css';st.textContent=css;
+(document.head||document.documentElement).appendChild(st);
+
+/* ---------- current game tracking ---------- */
+var curGame='',curGameId='',winSeen={};
+window.addEventListener('pointerdown',function(e){
+ var t=e.target;if(!t||!t.closest)return;
+ var tile=t.closest('.n76-tile[data-id],[data-g]');
+ if(tile&&!t.closest('.ngf82-install')){
+  curGameId=tile.getAttribute('data-id')||tile.getAttribute('data-g')||'';
+  var nm=tile.getAttribute('data-name')||
+   ((tile.querySelector('.n')||{}).textContent||'').trim();
+  curGame=(nm||curGameId||'Game').split('\n')[0].trim();
+  winSeen={};
+ }
+},true);
+
+/* ---------- ranking ---------- */
+function players(){
+ var cand={};
+ function add(name,wins,points,game){
+  if(!name||/^(player|guest|test|bot|cpu|you|unknown|null|undefined)$/i
+   .test(String(name).trim()))return;
+  name=String(name).trim();
+  var c=cand[name.toLowerCase()]||(cand[name.toLowerCase()]=
+   {name:name,wins:0,points:0,game:''});
+  c.wins=Math.max(c.wins,+wins||0);
+  c.points=Math.max(c.points,+points||0);
+  if(game)c.game=String(game);
+ }
+ var w=ls('ngf65_wins_v1',{});
+ if(w&&typeof w==='object')Object.keys(w).forEach(function(k){
+  var r=w[k]||{};add(r.name||k,r.wins||r.total,r.score||r.points,
+   r.lastGame||r.game);});
+ var lb=ls('ngf63_lb',[]);
+ if(Array.isArray(lb))lb.forEach(function(r){
+  if(r)add(r.name,0,r.score||r.points,r.game);});
+ var db=ls('ngf99_db',null);
+ if(db&&db.players)Object.keys(db.players).forEach(function(k){
+  var p=db.players[k]||{};
+  add(p.username||k,Math.max(+p.won||0,+p.wins||0),p.points,'');});
+ return Object.keys(cand).map(function(k){return cand[k];})
+  .filter(function(c){return c.wins>0||c.points>0;})
+  .sort(function(a,b){return b.wins-a.wins||b.points-a.points||
+   a.name.localeCompare(b.name);});
+}
+function renderRanking(){
+ try{
+  var lb=$('n76-lb');if(!lb)return false;
+  var list=players(),me=myName().toLowerCase();
+  var medals=['🥇','🥈','🥉'];
+  var rows=list.length?list.slice(0,50).map(function(c,i){
+   return '<div class="ngf125-row'+
+    (c.name.toLowerCase()===me?' me':'')+'">'+
+    '<span class="ngf125-rk">'+(medals[i]||('#'+(i+1)))+'</span>'+
+    '<span class="ngf125-nm">'+esc(c.name)+
+    (c.game?'<small>🎮 '+esc(c.game)+'</small>':'')+'</span>'+
+    '<span class="ngf125-sc">🏆 '+c.wins+' wins'+
+    '<small>⭐ '+c.points+' points</small></span></div>';
+  }).join(''):
+   '<div class="ngf125-row"><span class="ngf125-nm">'+
+   'Game jitnus, ranking yaha dekhinchha 🏆</span></div>';
+  var html='<div class="h">🏆 Player Ranking — Sabai Game Win</div>'+rows;
+  var box=$('ngf125-rank');
+  if(!box){box=document.createElement('div');box.id='ngf125-rank';
+   lb.insertBefore(box,lb.firstChild);}
+  if(box.innerHTML!==html)box.innerHTML=html;
+  return true;
+ }catch(e){return false;}
+}
+/* leaderboard khulda ranking sadhai fresh */
+if(window.__ngf124EnsureLB&&!window.__ngf124EnsureLB.__ngf125){
+ var origEnsure=window.__ngf124EnsureLB;
+ var wrappedEnsure=function(){var r=origEnsure.apply(this,arguments);
+  renderRanking();return r;};
+ wrappedEnsure.__ngf125=1;window.__ngf124EnsureLB=wrappedEnsure;
+}
+document.addEventListener('pointerdown',function(e){
+ var t=e.target;if(!t||!t.closest)return;
+ if(t.closest('.n76-cat[data-cat="lb"],[data-a="lb"]'))
+  setTimeout(renderRanking,60);
+},true);
+
+/* ---------- central win record ---------- */
+var lastRec={key:'',at:0},recCount=0;
+function recordWin(game,points,src){
+ try{
+  game=String(game||curGame||'Game').trim()||'Game';
+  points=+points||100;
+  var now=Date.now(),key=game.toLowerCase();
+  if(lastRec.key===key&&now-lastRec.at<8000)return false;
+  lastRec={key:key,at:now};recCount++;
+  var name=myName(),k=name.toLowerCase();
+  var w=ls('ngf65_wins_v1',{});
+  if(!w||typeof w!=='object'||Array.isArray(w))w={};
+  w[k]=w[k]||{name:name,wins:0,perGame:{}};
+  w[k].name=name;w[k].wins=(+w[k].wins||0)+1;
+  w[k].perGame=w[k].perGame||{};
+  w[k].perGame[game]=(+w[k].perGame[game]||0)+1;
+  w[k].lastGame=game;w[k].last=now;
+  save('ngf65_wins_v1',w);
+  var lb=ls('ngf63_lb',[]);if(!Array.isArray(lb))lb=[];
+  lb.unshift({name:name,score:points,game:game,at:now});
+  save('ngf63_lb',lb.slice(0,200));
+  var hist=ls('ngf125_history',[]);if(!Array.isArray(hist))hist=[];
+  hist.unshift({name:name,game:game,points:points,at:now,src:src||'win'});
+  save('ngf125_history',hist.slice(0,200));
+  if(window.__ngf99API&&__ngf99API.record){
+   try{__ngf99API.record(game,'win',points,10,
+    'W125-'+now+'-'+recCount);}catch(e){}}
+  /* stale lb87 hataune, leaderboard khula bhaye turuntai fresh */
+  var stale=document.querySelector('.ngf87-lb');
+  if(stale)stale.remove();
+  var lbEl=$('n76-lb');
+  if(lbEl&&lbEl.classList.contains('on')){
+   if(window.__ngf124EnsureLB){try{__ngf124EnsureLB();}catch(e){}}
+   renderRanking();
+  }
+  if(window.__ngf124Warm){try{__ngf124Warm();}catch(e){}}
+  return true;
+ }catch(e){return false;}
+}
+/* win detect: postMessage (bat/race/iframe games) */
+window.addEventListener('message',function(e){
+ try{
+  var d=e.data;if(!d||typeof d!=='object')return;
+  var s='';try{s=JSON.stringify(d).slice(0,600);}catch(x){}
+  if(d.win===true||d.winner===true||/victory|you win|champion/i.test(s))
+   recordWin(d.game||curGame,d.score||d.points,'message');
+ }catch(x){}
+});
+/* win detect: winner announcer hook */
+function hookWinner(){
+ if(window.__ngf109API&&__ngf109API.winner&&!__ngf109API.winner.__ngf125){
+  var orig=__ngf109API.winner;
+  var wrapped=function(name){
+   try{if(!name||String(name).toLowerCase()===myName().toLowerCase())
+    recordWin(curGame||'VDJ Ludo',100,'winner');}catch(e){}
+   return orig.apply(this,arguments);};
+  wrapped.__ngf125=1;__ngf109API.winner=wrapped;
+ }
+}
+setTimeout(hookWinner,600);setTimeout(hookWinner,2500);
+/* win detect: game surface text, gated scan (hub/leaderboard hoina) */
+var WINRE=/you win|you won|victory|congratulations|champion|winner is you|level complete|game complete/i;
+setInterval(function(){
+ try{
+  if(!curGame)return;
+  var hub=$('ngf76-hub');
+  var inGame=document.body.classList.contains('in-game')||
+   document.querySelector('#vx8G.in-game')||
+   (hub&&!hub.classList.contains('on')&&
+    document.querySelector('iframe'));
+  if(!inGame)return;
+  var els=document.querySelectorAll(
+   '#vx8G.in-game,[id*="overlay" i],[class*="overlay" i],'+
+   '[id*="game" i]:not(#ngf76-hub)');
+  for(var i=0;i<els.length&&i<8;i++){
+   var el=els[i];
+   if(el.id==='ngf76-hub'||el.closest('#ngf76-hub'))continue;
+   var txt=(el.textContent||'').slice(0,3000);
+   if(WINRE.test(txt)){
+    var key=(curGameId||curGame).toLowerCase();
+    if(!winSeen[key]){winSeen[key]=1;recordWin(curGame,100,'text');}
+    return;
+   }
+  }
+ }catch(e){}
+},1000);
+
+/* ---------- chatroom join ---------- */
+function joinChat(){
+ try{
+  var gate=$('vnChatGate'),room=$('vnChatRoom'),
+      club=$('vnFunClub')||gate||room;
+  if(!club)return false;
+  var name=myName();
+  var inp=$('vnRegName');
+  if(inp){if(!inp.value)inp.value=name;
+   inp.removeAttribute('disabled');inp.readOnly=false;}
+  try{localStorage.setItem('vn_chat_name',name);
+      localStorage.setItem('vx9Name',name);}catch(e){}
+  window.fcMyName=name;
+  var roomOn=room&&(room.style.display==='grid'||
+   room.offsetParent!==null);
+  if(!roomOn){
+   var btn=$('vnRegJoin');
+   if(btn){try{btn.click();}catch(e){}}
+   var r2=$('vnChatRoom'),g2=$('vnChatGate');
+   var on2=r2&&(r2.style.display==='grid'||r2.offsetParent!==null);
+   if(!on2&&r2){ /* theme join sync bhayena bhane fallback join turuntai */
+    if(g2)g2.style.setProperty('display','none','important');
+    r2.style.setProperty('display','grid','important');
+    r2.style.setProperty('visibility','visible','important');
+    var lb2=$('vnLeaveBtn');if(lb2)lb2.style.display='inline-flex';
+    var mn=$('vnDcMeName');if(mn)mn.textContent=name;
+   }
+  }
+  if(club.scrollIntoView)try{club.scrollIntoView({block:'start'});}catch(e){}
+  setTimeout(focusChat,500);
+  return true;
+ }catch(e){return false;}
+}
+function focusChat(){
+ try{
+  var room=$('vnChatRoom');if(!room)return;
+  var inp=room.querySelector(
+   'input[type="text"],input:not([type]),textarea');
+  if(inp){inp.removeAttribute('disabled');inp.readOnly=false;
+   try{inp.focus({preventScroll:true});}catch(e){inp.focus();}}
+ }catch(e){}
+}
+function chatTap(e){
+ var t=e.target;if(!t||!t.closest)return;
+ if(t.closest('[data-a="chat"],[data-a="friends"]')){
+  joinChat();setTimeout(joinChat,650);
+ }
+}
+window.addEventListener('pointerdown',chatTap,true);
+/* click pani: pointerdown ma hub-close le pending timer cancel
+   garna sakchha, click pachhi schedule bhayeko timer banchha */
+window.addEventListener('click',chatTap,true);
+
+window.__ngf125Join=joinChat;
+window.__ngf125API={joinChat:joinChat,recordWin:recordWin,
+ renderRanking:renderRanking,players:players,version:125,
+ stats:function(){return{recorded:recCount,curGame:curGame};}};
 })();
