@@ -5084,3 +5084,153 @@ window.__ngf121API={build:build,backToHub:backToHub121,
  closeHub:closeHubSync,sideAction:sideAction,hotGames:hotGames,
  stopGameLoops:stopGameLoops,toast:toast};
 })();
+
+/* v122 (Dfn 2026-12-25 13:28): Ludo 2 voice aako xa sometimes,
+   real human girl voice matra, arko off.
+   Root causes (probe proven on v121):
+   1. v109 turn/winner watcher say109() uses rawSpeak109 captured
+      BEFORE v115 gate -> bypass chain v107>v105>v98 -> real robot
+      Google TTS ("name, please roll the dice!" / "takes the crown")
+      + neural girl dice clip = 2 voices sometimes (turn change ma).
+   2. Same roll, many announcers: gate phrase "Yay! Six!" plays
+      cricket-six ogg (v115 curA) AND v109 diceNumber plays dice
+      mp3 (v98 cur) - different src, different player, dedupe
+      chhudaina, overlap/sequential double.
+   v122 single voice arbiter:
+   - Utterance constructor wrap: every utterance (gate hos ya
+     bypass chain) canonical girl-clip phrase ma badlinchha,
+     aru sabai silence - robot TTS kahile bolna paudaina.
+   - Audio arbiter: clip fingerprint -> semantic (dice6 ogg ==
+     dice6 mp3), same semantic 4s bhitra feri play hudaina,
+     ek choti ma euta matra voice (agadi ko pause).
+   - Voice toggle off = sabai clip off. Iframe speak -> parent
+     gate (girl clip matra). Payload untouched. */
+(function(){'use strict';if(window.__ngf122)return;window.__ngf122=1;
+var FP={"9663:EluZm8AAAAPAAAAQwAAHA8ACg0RERUZG:us/+7e+rVBT0J3YPnW7B86bB878hH1GB:dLfDGABVVVVVVVVVVVVVVVVVVVVVVVVV": "dice1", "14399:EluZm8AAAAPAAAAZQAAKe8ACQsOEBMVG:C6CQw/Yq6mctWjI67WL2cP0Pt4umyOQz:LhQNjVAAk+UArfCSJox/ISwrfnOMiL/L": "dice1", "12447:EluZm8AAAAPAAAAVwAAJDkABwoNEBMWG:cmo+ASDirSZEQoA35ajpJgBKeiCnTM/l:AANIAcAAAKqqqqqqqqqqqqqqqqqqqqqq": "dice2", "14119:EluZm8AAAAPAAAAYwAAKR4ABgkMDhETF:oBoZVFBeqGDElMRLfzoZmINAYWRjuOL/:AANIAcAAAFVVVVVVVVVVVVVVVVVVVVVV": "dice2", "10635:EluZm8AAAAPAAAASgAAHuoACQwQEBMWG:1XmcRWFGjy7+0qOhZ9W+07rgj/80DErC:AAADSAAAAABVVVVVVVVVVVVVVVVVVVVV": "dice3", "9243:EluZm8AAAAPAAAAQAAAGtUACg4OEhYWG:VsJ6SQGPVTe5Yzb9dRkv/2FP/zQsT/G1:AANIAcAAAKqqqqqqqqqqqqqqqqqqqqqq": "dice3", "10635:EluZm8AAAAPAAAASgAAHuoACQwQEBMWG:xipMekJTFkoHxxyK65lXpFac3/80DE6S:AAADSAHAAABVVVVVVVVVVVVVVVVVVVVV": "dice4", "11055:EluZm8AAAAPAAAATQAAICQACAwPEhIVG:oAIIhFA7RLMaTcoEaiUFrK9RiVitV2a3:ggwMYkwIqqqqqqqqqqqqqqqqqqqqqqqq": "dice4", "14539:EluZm8AAAAPAAAAZgAAKlgACQsOEBMVG:fv0k/r/O+ZmfgkXbUjR3CM//NCxCsTYw:SAHAAABVVVVVVVVVVVVVVVVVVVVVVVVV": "dice5", "13423:EluZm8AAAAPAAAAXgAAJxQABwoMDxIUF:ipAqD//nWmkT2O9wQDammZ4b//NAxLQT:EyZMoYFoAykoRSRMB9MUCaYoHVsZf///": "dice5", "22479:EluZm8AAAAPAAAAnwAAQZwABQkKDQ8SF:VHNMz0TDi5I8zrk9B6UKEh+vPx/9MzTE:AgAAekRoqqqqqqqqqqqqqqqqqqqqqqqq": "dice6", "19415:EluZm8AAAAPAAAAiQAAOKEABggMDhATF:qXcXf/39d36BML62oGjmuLEDY0O9/xf8:TlDfwxgAqqqqqqqqqqqqqqqqqqqqqqqq": "dice6", "13423:EluZm8AAAAPAAAAXgAAJxQABwoMDxIUF:zEKedCKdCMHqZIF31oX36j3J//NAxAkT:EVJ5t8EYAFVVVVVVVVVVVVVVVVVVVVVV": "capture", "12031:EluZm8AAAAPAAAAVAAAIv8ACAsOERQXF:DZWw1YzCTBJm+dKHqYcFF0P/80LEHBR4:wWwrwRgAVVVVVVVVVVVVVVVVVVVVVVVV": "home", "14259:EluZm8AAAAPAAAAZAAAKYcACQsOEBMVG:MEPMUqzu5xHpo/xQakVk4TDP/zQMTSEM:/egDxkgAiO4lDYKhr5YOFg7BUqGqw3wa": "winner", "11611:EluZm8AAAAPAAAAUQAAIcYACAsOERQUF:KmKswZrROCOCYoD8LyZQcz8z4GCBtASa:AANIAAAAAKqqqqqqqqqqqqqqqqqqqqqq": "turn", "13979:EluZm8AAAAPAAAAYgAAKLYABwkMDhETF:nORO6ysrrFWD5J8VKPvJJIhmj/80DETh:EYGRNBPGGABiS///VXZm1Zm1UuKpcb+M": "welcome", "14399:EluZm8AAAAPAAAAZQAAKe8ACQsOEBMVG:CVaIXASMTJCIk2kEp2EnbiSHp1n7dHSs:0pWWAYYKVVVVVVVVVVVVVVVVVVVVVVVV": "vip", "21087:EluZm8AAAAPAAAAlQAAPYcABggLDRASF:E9fCxLR+ZaR8uh6iCpqcgg6jh5oCbnQ/:7ABIRyCqqqqqqqqqqqqqqqqqqqqqqqqq": "test", "10310:AAAEMvnEcBAAAAHmV/RwE+T3B1c1RhZ3:+gTlIMnRNSeotG8TvUsdRP93eYbh+dOM:HYb631Xs+xjFECuAQHMfaLaVgCJW8t2u": "dice6", "7110:AAADvBV4gBAAAAFYFeKQE+T3B1c1RhZ3:RFiqx2d13jysEr35Zo7T+XXi7GqePp9P:fXNIxGF/ZoHIe+LHY0NCx3dJRFYSdSjy": "dice4", "7630:AAAGGKKK0BAAAAT9HuYwE+T3B1c1RhZ3:0mASBtPPUFDc4Rp1tyUH/zkciOrmisEp:7d2lKx23sF8yXwx/Hl5IvbugZDmwgeGf": "wicket", "7370:AAAOcIn6MBAAAAHRaPsQE+T3B1c1RhZ3:mYVschYB4aFp4tqoLAD0Yd+wqbHkcyG5:S2e8Duvk0tW95hBPX+NcMf1wPqnvy+GJ": "dot", "7866:AAAJvsnpMBAAAAU30XhwE+T3B1c1RhZ3:OPw4A5pMwX56wkYBBodAAScvyfveOjzB:W5T3aqZNthi9NMghNRGSfMFi+lMwp1Ck": "run", "9214:AAAGpkbI8BAAAAu4hT7gE+T3B1c1RhZ3:4hArkpelD8qtyMcbpP7FAt0zsBIoM9H2:iiEfzLiusSD/XtQbgsuCCNNZIJ8aLSIJ": "cwelcome", "10866:AAAIt7xXUBAAAAQonV6AE+T3B1c1RhZ3:CuZaDJS9MRTDOUYCchzvg3K4kPkSuN7d:NmBIvfmw0RbiF7cZDWnm4C8XM55tOjES": "winner", "8258:AAAP/2nZMBAAAAy82L0gE+T3B1c1RhZ3:OQltljBlMI8J2ZQNfrAUFjwbeWISH1NK:YxCj1zHlNMKW3buaunLjVFLkKWQMmphY": "close"};
+var stats={suppressed:0,silenced:0,played:0,pausedPrev:0};
+function voiceOn(){try{return localStorage.getItem('ngf94_voice')!=='0'&&
+ localStorage.getItem('ngf107_voice')!=='0';}catch(e){return true;}}
+var WORD={one:1,two:2,three:3,four:4,five:5,six:6};
+var PHRASE={1:'One! Ek aayo!',2:'Two! Dui aayo!',3:'Three! Teen aayo!',
+ 4:'Four! Char aayo!',5:'Five! Panch aayo!',6:'Yay! Six! Chha aayo!'};
+function transform122(text){
+ var t=String(text||'').trim();if(!t)return ' ';
+ var l=t.toLowerCase();
+ if(/please roll|roll the dice|your turn/.test(l))
+  return 'Your turn! Please roll the dice!';
+ if(/takes the crown|is the winner|winner|congratulations|you win|you won|champion|victory/.test(l))
+  return 'Congratulations! You win!';
+ if(/captured|capture/.test(l))return 'Oh no! Token captured!';
+ if(/reached home|token home|home pugyo/.test(l))
+  return 'Wow! Token home pugyo!';
+ if(/vip entry/.test(l))return 'VIP entry!';
+ if(/girl voice|voice is ready|voice on/.test(l))
+  return 'Girl voice is on!';
+ if(/welcome to bat stadium|wicket|dot ball|better luck|you lose/.test(l))
+  return t; /* cricket gate clip (parent gate matra pugchha) */
+ var m=l.match(/rolled a (one|two|three|four|five|six)/)
+   ||l.match(/^(?:yay!\s*)?(one|two|three|four|five|six)\b/)
+   ||l.match(/\b(one|two|three|four|five|six)\b[^.]*aayo/)
+   ||l.match(/\b(massive|huge) (six|four)\b/)
+   ||l.match(/\b(six|four) runs?\b/);
+ if(m)return PHRASE[WORD[m[m.length-1]]];
+ if(/welcome/.test(l))return 'Welcome!';
+ stats.silenced++;return ' '; /* name/dynamic/robot: OFF */
+}
+/* ---- utterance constructor: bypass chain pani girl clip matra ---- */
+var OrigU=window.SpeechSynthesisUtterance;
+function Utter122(text){
+ var u;
+ try{u=new OrigU(transform122(text));}
+ catch(e){u={text:transform122(text)};}
+ return u;}
+if(OrigU){Utter122.prototype=OrigU.prototype;
+ Utter122.__ngf122=1;window.SpeechSynthesisUtterance=Utter122;}
+/* ---- audio arbiter: euta voice matra, same event ek choti ---- */
+function fp122(src){var m=src.length>>1;return src.length+':'+src.slice(100,132)+':'+src.slice(m,m+32)+':'+src.slice(-132,-100);}
+function sem122(src){return FP[fp122(src)]||null;}
+var lastSem={},curVoice=null;
+function fakeAudio(src){return{src:src||'',volume:1,currentTime:0,
+ play:function(){return Promise.resolve();},pause:function(){},
+ addEventListener:function(){}};}
+var PrevAudio=window.Audio;
+function Audio122(src){
+ src=String(src||'');
+ if(src.indexOf('data:audio')!==0){
+  try{return new PrevAudio(src);}catch(e){return fakeAudio(src);}}
+ var sem=sem122(src)||('u:'+fp122(src));
+ if(!voiceOn()){stats.suppressed++;return fakeAudio(src);}
+ var now=Date.now();
+ if(lastSem[sem]&&now-lastSem[sem]<4000){
+  stats.suppressed++;return fakeAudio(src);}
+ lastSem[sem]=now;stats.played++;
+ var a;try{a=new PrevAudio(src);}catch(e){return fakeAudio(src);}
+ try{
+  var origPlay=a.play.bind(a);
+  a.play=function(){
+   if(curVoice&&curVoice!==a){
+    try{curVoice.pause();stats.pausedPrev++;}catch(e){}}
+   curVoice=a;return origPlay();};
+  if(a.addEventListener)a.addEventListener('ended',function(){
+   if(curVoice===a)curVoice=null;});
+ }catch(e){}
+ return a;}
+if(PrevAudio){Audio122.prototype=PrevAudio.prototype;
+ Audio122.__ngf122=1;window.Audio=Audio122;}
+/* ---- direct clip APIs: same semantic feri hoina ---- */
+function semRecent(sem){return !!(lastSem[sem]&&
+ Date.now()-lastSem[sem]<4000);}
+try{
+ if(window.__ngf98Play&&!window.__ngf98Play.__ngf122){
+  var origPlay98=window.__ngf98Play;
+  var wrapPlay=function(key){
+   var m=/^d([1-6])[ab]$/.exec(String(key||''));
+   var sem=m?('dice'+m[1]):String(key||'');
+   if(semRecent(sem)){stats.suppressed++;return true;}
+   return origPlay98(key);};
+  wrapPlay.__ngf122=1;window.__ngf98Play=wrapPlay;}
+ if(window.__ngf98SayDice&&!window.__ngf98SayDice.__ngf122){
+  var origDice=window.__ngf98SayDice;
+  var wrapDice=function(n){
+   if(semRecent('dice'+(+n))){stats.suppressed++;return true;}
+   return origDice(n);};
+  wrapDice.__ngf122=1;window.__ngf98SayDice=wrapDice;}
+}catch(e){}
+/* ---- gate re-assert + queued robot cancel ---- */
+function assertGate(){
+ try{
+  if(window.speechSynthesis&&window.__ngf115API&&
+     speechSynthesis.speak!==window.__ngf115API.gateSpeak)
+   speechSynthesis.speak=window.__ngf115API.gateSpeak;
+  if(OrigU&&window.SpeechSynthesisUtterance!==Utter122)
+   window.SpeechSynthesisUtterance=Utter122;
+ }catch(e){}}
+assertGate();
+try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}
+setInterval(assertGate,2000);
+/* ---- iframe: speak parent gate ma (girl clip matra) ---- */
+function hookFrame122(fr){
+ try{
+  var w=fr.contentWindow;if(!w||!w.speechSynthesis)return;
+  if(w.__ngf122frame&&w.speechSynthesis.speak&&
+     w.speechSynthesis.speak.__ngf122)return;
+  w.__ngf122frame=1;
+  var sp=function(u){
+   try{speechSynthesis.speak({text:transform122(u&&u.text)});}
+   catch(e){}};
+  sp.__ngf122=1;
+  w.speechSynthesis.speak=sp;
+  w.speechSynthesis.cancel=function(){};
+ }catch(e){}}
+function hookFrames122(){
+ document.querySelectorAll('iframe').forEach(hookFrame122);}
+setInterval(hookFrames122,1500);hookFrames122();
+document.addEventListener('load',function(e){
+ if(e.target&&e.target.tagName==='IFRAME')hookFrame122(e.target);},true);
+window.__ngf122Boot=1;
+window.__ngf122API={transform:transform122,semOf:sem122,
+ stats:function(){return stats;},
+ lastSem:function(){return lastSem;},
+ stopVoice:function(){try{if(curVoice)curVoice.pause();}catch(e){}
+  curVoice=null;}};
+})();
