@@ -1,4 +1,4 @@
-/* website-games v129 smooth/fast open-close-back no-hang
+/* website-games v130 smooth/fast open-close-back no-hang
    (Dfn 2026-12-25 16:49: smooth fast open hune close
    garda back garda pura hang nahune all check).
    Probe v128 proven: idle 3s ma 101 querySelectorAll +
@@ -18,11 +18,12 @@
    - localStorage getItem cache (set/remove ma invalid)
    - getComputedStyle element cache (live object)
    - fpsTick 60fps rAF loop banda (v128 bata) */
-(function(){'use strict';if(window.__ngf129Head)return;
-window.__ngf129Head=1;
+(function(){'use strict';if(window.__ngf130Head)return;
+window.__ngf130Head=1;
 var stats={regs:0,fires:0,skipped:0,hiddenSkipped:0,
  fpsKilled:0,exempt:0,moBatched:0,moDelivered:0,
- lsHits:0,gcsHits:0,closedSkipped:0,inGameSkipped:0};
+ lsHits:0,gcsHits:0,closedSkipped:0,inGameSkipped:0,writeSkipped:0};
+window.__ngf130Stats=stats;
 window.__ngf129Stats=stats;
 window.__ngf128Stats=stats;
 var stateCache={t:0,hubOn:false,inGame:false};
@@ -39,6 +40,7 @@ function state(){
     'ngf100-ingame')));
  }catch(e){}
  return stateCache;}
+window.__ngf130State=state;
 window.__ngf129State=state;
 var lastTap=0;
 try{window.addEventListener('pointerdown',function(){
@@ -50,7 +52,8 @@ window.setInterval=function(fn,ms){
  if(typeof fn!=='function'||!ms||ms<180||ms>=5000)
   return origSI.apply(window,[fn,ms].concat(args));
  var src='';try{src=fn.toString();}catch(e){}
- if(/dice|Dice|watchTurn|sayName|roll|hookFrames|winner|recordWin|ngf100|isGamePage/i.test(src)){
+ if(/dice|Dice|watchTurn|sayName|roll|hookFrames|winner|recordWin|ngf100|isGamePage/i.test(src)||
+  (/gameSurface/.test(src)&&/clearInterval/.test(src))){
   stats.exempt++;
   return origSI.apply(window,[fn,ms].concat(args));}
  var last=0;
@@ -58,8 +61,8 @@ window.setInterval=function(fn,ms){
   var now=Date.now();
   if(document.hidden){stats.hiddenSkipped++;return;}
   var st=state();
-  var floor=(now-lastTap<1000)?600:
-   (st.inGame?1800:(st.hubOn?1400:2500));
+  var floor=(now-lastTap<1200)?500:
+   (st.inGame?3000:(st.hubOn?2600:5000));
   if(now-last<floor){stats.skipped++;
    if(st.inGame)stats.inGameSkipped++;
    else if(!st.hubOn)stats.closedSkipped++;
@@ -89,7 +92,10 @@ if(OrigMO){
    stats.moBatched+=recs.length;
    if(timer)return;
    var st=state();
-   var wait=(st.hubOn||st.inGame)?150:700;
+   var wait=(st.hubOn||st.inGame)?250:1200;
+   for(var j=0;j<recs.length;j++){var tg=recs[j].target;
+    if(tg&&(tg.id==='gfsub'||(tg.textContent&&
+     tg.textContent.length<80&&/folders/.test(tg.textContent)))){wait=30;break;}}
    timer=setTimeout(deliver,wait);});
   this.observe=function(t,o){return real.observe(t,o);};
   this.disconnect=function(){
@@ -138,6 +144,49 @@ try{
   c=origGCS.call(window,el);
   try{gcsCache.set(el,c);}catch(e){}
   return c;};
+}catch(e){}
+
+/* DOM write guards: same-value write = mutation +
+   repaint + MO cascade, phone hang ko thulo karan
+   (probe v129 idle hub 5s: 386 mutation, tile
+   childList 96, live badge attr 96). Same value
+   bhaye skip; farak value exact ustai. */
+try{
+ var origSetAttr130=Element.prototype.setAttribute;
+ Element.prototype.setAttribute=function(k,v){
+  v=String(v);
+  try{if(this.getAttribute(k)===v){stats.writeSkipped++;return;}}catch(e){}
+  return origSetAttr130.call(this,k,v);};
+ var DTL=window.DOMTokenList;
+ if(DTL&&DTL.prototype){
+  var origDTLAdd130=DTL.prototype.add,origDTLRem130=DTL.prototype.remove,
+      origDTLTog130=DTL.prototype.toggle;
+  DTL.prototype.add=function(){
+   var fresh=[];
+   for(var i=0;i<arguments.length;i++)
+    if(!this.contains(arguments[i]))fresh.push(arguments[i]);
+   if(!fresh.length){stats.writeSkipped++;return;}
+   return origDTLAdd130.apply(this,fresh);};
+  DTL.prototype.remove=function(){
+   var present=[];
+   for(var i=0;i<arguments.length;i++)
+    if(this.contains(arguments[i]))present.push(arguments[i]);
+   if(!present.length){stats.writeSkipped++;return;}
+   return origDTLRem130.apply(this,present);};
+  DTL.prototype.toggle=function(tok,force){
+   if(force!==undefined&&this.contains(tok)===!!force){
+    stats.writeSkipped++;return !!force;}
+   return origDTLTog130.call(this,tok,force);};}
+ var origAppend130=Node.prototype.appendChild;
+ Node.prototype.appendChild=function(n){
+  if(n&&n.parentNode===this&&this.lastChild===n){
+   stats.writeSkipped++;return n;}
+  return origAppend130.call(this,n);};
+ var origInsert130=Node.prototype.insertBefore;
+ Node.prototype.insertBefore=function(n,ref){
+  if(n&&n.parentNode===this&&n.nextSibling===ref){
+   stats.writeSkipped++;return n;}
+  return origInsert130.call(this,n,ref);};
 }catch(e){}
 })();
 /* NeshanRai v84 Bat Stadium Pro commentary + install mobile + winner names + speed
@@ -6243,4 +6292,75 @@ window.__ngf129API={version:129,sync:sync129,
  under:function(){return under;},
  stats:function(){return{head:window.__ngf129Stats||{},
   under:under,toggles:toggles};}};
+})();
+/* v130 layer: paint/layout cheap + back/sidebar
+   instant re-assert. Head ma watcher floor kada
+   (hub 2600/in-game 3000/closed 5000, tap grace
+   500) + DOM write-guard chha. Floor kada hunda
+   body-class watcher dhilo huna sakchha, tyasaile
+   back tap pachhi hub-under turuntai hataune ra
+   sidebar tap ma toast/act re-assert garne —
+   polling chhaina, tap-event matra. */
+(function(){'use strict';if(window.__ngf130Boot)return;
+window.__ngf130Boot=1;
+var css=[
+ "#ngf76-hub{contain:layout style;overscroll-behavior:contain}",
+ "#ngf76-hub .n76-tile{contain:layout style}",
+ "#ngf76-hub *{-webkit-tap-highlight-color:transparent}"
+].join("");
+var st=document.createElement('style');st.id='ngf130-css';
+st.textContent=css;
+(document.head||document.documentElement).appendChild(st);
+var lastClose130=0,lastBack130=0;
+function backFix130(){
+ if(lastClose130>lastBack130)return;
+ try{
+  var hub=document.getElementById('ngf76-hub');
+  if(!hub)return;
+  hub.classList.remove('ngf129-under');
+  if(document.body)document.body.classList.remove('ngf100-ingame');
+  var bk=document.getElementById('ngf120-back');
+  if(bk)bk.classList.remove('on');
+  hub.classList.add('on');
+  if(hub.style.display==='none')hub.style.removeProperty('display');
+ }catch(e){}}
+window.addEventListener('pointerdown',function(e){
+ try{
+  var t=e.target;
+  if(!t||!t.closest)return;
+  if(t.closest('a[href="#games"],#gl'))lastClose130=0;
+  if(t.closest('.n76-x,#n76-x')||
+     t.closest('#ngf117-side button[data-a="home"]')){
+   lastClose130=Date.now();
+   /* purano showHub reopen-guard interval floor le
+      dhilo chalchha; close pachhi 4s hub feri khulna
+      nadine (games link tap le cancel) */
+   var n130=0;
+   (function guard130(){
+    if(!lastClose130||Date.now()-lastClose130>4000)return;
+    var hub=document.getElementById('ngf76-hub');
+    if(hub&&hub.classList.contains('on'))
+     hub.classList.remove('on');
+    if(++n130<20)setTimeout(guard130,200);})();}
+  if(t.closest('#ngf120-back')){
+   lastBack130=Date.now();
+   setTimeout(backFix130,80);
+   setTimeout(backFix130,350);}
+  var sb=t.closest('#ngf117-side button[data-a]');
+  if(sb){
+   var assertSb=function(){
+    try{
+     var hub=document.getElementById('ngf76-hub');
+     if(!hub||!hub.classList.contains('on'))return;
+     sb.classList.add('act');
+     var toast=document.getElementById('ngf121-toast')||
+      document.getElementById('ngf119-toast');
+     if(toast&&toast.textContent)toast.style.display='block';
+    }catch(_){}};
+   setTimeout(assertSb,25);}
+ }catch(_){}
+},true);
+
+window.__ngf130API={version:130,backFix:backFix130,
+ stats:function(){return window.__ngf130Stats||{};}};
 })();
