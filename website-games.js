@@ -1,3 +1,44 @@
+/* v128 lag/hang fix (Dfn 2026-12-25 16:26: lag hang check
+   gardinuhos ani fixed gardinuhos). Probe v127 proven:
+   hub idle mai 78 interval, 74 fire/sec, 61 rAF/sec
+   (fpsTick loop), 49 MutationObserver callback/sec,
+   interval CPU ~330ms/5s jsdom (phone ma ajha badhi) =
+   lag/hang. Yo wrap SABAI bhanda agadi chha, tyasaile
+   sabai layer + payload watcher yasbata register huncha:
+   - watcher interval (180-900ms) effective 1400ms floor
+     (callback skip coalesce), document.hidden ma skip
+   - dice/voice/turn watcher EXEMPT (voice delay nahos)
+   - game fast loop (<180ms) exact, 1000ms+ timer exact
+   - fpsTick 60fps rAF loop banda (lite-check le nai lag
+     thapthyo; paint-cheap CSS v128 layer ma chha) */
+(function(){'use strict';if(window.__ngf128Head)return;
+window.__ngf128Head=1;
+var stats={regs:0,fires:0,skipped:0,hiddenSkipped:0,
+ fpsKilled:0,exempt:0};
+window.__ngf128Stats=stats;
+var origSI=window.setInterval;
+window.setInterval=function(fn,ms){
+ var args=[].slice.call(arguments,2);
+ stats.regs++;
+ if(typeof fn!=='function'||!ms||ms<180||ms>=1000)
+  return origSI.apply(window,[fn,ms].concat(args));
+ var src='';try{src=fn.toString();}catch(e){}
+ if(/dice|Dice|watchTurn|sayName|roll/i.test(src)){
+  stats.exempt++;
+  return origSI.apply(window,[fn,ms].concat(args));}
+ var last=0;
+ var wrapped=function(){
+  var now=Date.now();
+  if(document.hidden){stats.hiddenSkipped++;return;}
+  if(now-last<1400){stats.skipped++;return;}
+  last=now;stats.fires++;
+  return fn.apply(this,arguments);};
+ return origSI.apply(window,[wrapped,ms].concat(args));};
+var origRAF=window.requestAnimationFrame;
+if(origRAF){window.requestAnimationFrame=function(cb){
+ if(cb&&cb.name==='fpsTick'){stats.fpsKilled++;return 0;}
+ return origRAF.call(window,cb);};}
+})();
 /* NeshanRai v84 Bat Stadium Pro commentary + install mobile + winner names + speed
    Bundle: base + embedded g9-ludo/g9/vx69l/g9.css, minified
    + gzip + base85, DecompressionStream le kholchha.
@@ -6036,4 +6077,26 @@ window.addEventListener('click',function(e){
 window.__ngf127API={lightJoin:lightJoin,recordWinFor:recordWinFor,
  version:127,showFMTop:showFMTop,hideFMTop:hideFMTop,stats:function(){return{recorded:recCount,
   joinClicks:joinClicks,joinedOnce:joinedOnce};}};
+})();
+/* v128 paint-cheap layer: backdrop/shadow/animation hub ma
+   banda (phone GPU repaint lag kam), tile contain. */
+(function(){'use strict';if(window.__ngf128Boot)return;
+window.__ngf128Boot=1;
+var css=[
+ "#ngf76-hub,#ngf76-hub *{backdrop-filter:none!important;",
+ "-webkit-backdrop-filter:none!important}",
+ "#ngf76-hub .n76-tile{content-visibility:auto;",
+ "contain-intrinsic-size:auto 180px;will-change:auto!important}",
+ "#ngf76-hub .n76-tile,#ngf117-side button{",
+ "box-shadow:0 2px 10px rgba(0,0,0,.45)!important}",
+ "body.in-game #ngf76-hub *,#vx8G.in-game *{",
+ "animation-play-state:paused!important}",
+ "@media (prefers-reduced-motion:reduce){",
+ "#ngf76-hub *{animation:none!important;transition:none!important}}"
+].join("");
+var st=document.createElement('style');st.id='ngf128-css';
+st.textContent=css;
+(document.head||document.documentElement).appendChild(st);
+window.__ngf128API={version:128,
+ stats:function(){return window.__ngf128Stats||{};}};
 })();
