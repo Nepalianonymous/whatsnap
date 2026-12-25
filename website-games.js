@@ -4384,3 +4384,52 @@ function build(){
 setInterval(build,900);build();
 window.__ngf117API={build:build};
 })();
+
+/* v118 Games & Fun card auto-count: theme card ma purano "31 games"
+   hard-coded chha; hub ko real tile count bata auto update (48).
+   Halka: MutationObserver debounced matra, polling chhaina (hang fix). */
+(function(){'use strict';if(window.__ngf118Boot)return;window.__ngf118Boot=1;
+function count(){
+ var hub=document.getElementById('ngf76-hub');
+ if(hub){var t=hub.querySelectorAll('.n76-tile').length;if(t>0)return t;
+  var s=hub.querySelector('input[placeholder*="games"]');
+  if(s){var m=/(\d+)\s*games/i.exec(s.placeholder||'');if(m)return +m[1];}}
+ return 48;
+}
+var busy=false;
+function fix(){
+ if(busy||!document.body)return;busy=true;
+ try{
+  var n=count(),re=/\b\d+\s+games(\s*·\s*\d+\s+folders\s*·\s*play free)\b/i;
+  var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  var node,nodes=[];
+  while((node=walker.nextNode())){
+   if(re.test(node.nodeValue||'')){
+    var p=node.parentElement;
+    if(p&&!/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName))nodes.push(node);
+   }
+  }
+  nodes.forEach(function(nd){
+   var v=nd.nodeValue.replace(re,n+' games$1');
+   if(v!==nd.nodeValue)nd.nodeValue=v;
+  });
+ }catch(e){}
+ busy=false;
+}
+fix();
+[300,1200,3000].forEach(function(ms){setTimeout(fix,ms);});
+try{
+ var pend=null;
+ new MutationObserver(function(muts){
+  var hit=false;
+  for(var i=0;i<muts.length;i++){
+   var t=muts[i].target;
+   if(t&&t.nodeType===3&&/games/i.test(t.nodeValue||'')){hit=true;break;}
+   if(muts[i].addedNodes&&muts[i].addedNodes.length){hit=true;break;}
+  }
+  if(!hit||pend)return;
+  pend=setTimeout(function(){pend=null;fix();},250);
+ }).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+}catch(e){}
+window.__ngf118API={fix:fix,count:count};
+})();
