@@ -1,4 +1,4 @@
-/* website-games v130 smooth/fast open-close-back no-hang
+/* website-games v131 smooth/fast open-close-back no-hang
    (Dfn 2026-12-25 16:49: smooth fast open hune close
    garda back garda pura hang nahune all check).
    Probe v128 proven: idle 3s ma 101 querySelectorAll +
@@ -773,13 +773,32 @@ window.__ngf87LB=lb87;
 /* v88 Adsterra banner-only in games hub bottom (not gameplay), sandboxed, lazy */
 (function(){'use strict';if(window.__ngf88)return;window.__ngf88=1;
 function ad(key,w,h){var f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms');f.setAttribute('loading','lazy');f.style.cssText='border:0;width:'+w+'px;height:'+h+'px;max-width:100%;display:block;margin:4px auto';f.srcdoc='<body style="margin:0;overflow:hidden"><script>atOptions={key:"'+key+'",format:"iframe",height:'+h+',width:'+w+',params:{}};<\/script><script src="//bancadeltempoidea.org/'+key+'/invoke.js"><\/script>';return f}
-function add(){var hub=document.getElementById('ngf76-hub');if(!hub||document.getElementById('ngf88-ads'))return;
- var box=document.createElement('div');box.id='ngf88-ads';box.style.cssText='text-align:center;padding:10px 4px 24px';
+var adTimer=null;
+function loadAd(box,key,w,h){var f=ad(key,w,h);
+ f.setAttribute('data-ngf131-loaded','1');box.appendChild(f);}
+function add(){var hub=document.getElementById('ngf76-hub');
+ if(!hub||!hub.classList.contains('on'))return;
+ if(document.getElementById('ngf88-ads'))return;
+ var box=document.createElement('div');box.id='ngf88-ads';
+ box.style.cssText='text-align:center;padding:10px 4px 24px;min-height:342px';
  box.innerHTML='<div style="font-size:10px;opacity:.6;letter-spacing:1px">ADVERTISEMENT</div>';
- box.appendChild(ad('ffcf5af8739c112a92010e210c0d3ab5',320,50));
- box.appendChild(ad('07da14692789b0d215ccc6e0ff28c159',300,250));
- hub.appendChild(box)}
-setInterval(add,1500);add();
+ hub.appendChild(box);
+ if(adTimer){clearInterval(adTimer);adTimer=null;}
+ /* 320x50 hub khulepachhi, 300x250 viewport najik
+    aayepachhi matra — viewability + lag kam */
+ loadAd(box,'ffcf5af8739c112a92010e210c0d3ab5',320,50);
+ var done=false;
+ function big(){if(done)return;done=true;
+  loadAd(box,'07da14692789b0d215ccc6e0ff28c159',300,250);}
+ if(window.IntersectionObserver){
+  var io=new IntersectionObserver(function(es){
+   if(es[0]&&es[0].isIntersecting){io.disconnect();big();}},
+   {rootMargin:'300px'});
+  io.observe(box);setTimeout(big,20000);
+ }else big();}
+adTimer=setInterval(add,1500);add();
+window.addEventListener('pointerdown',function(){
+ setTimeout(add,150);},true);
 })();
 
 /* v90 hide v79 points/stats bar on main page + FM button fix */
@@ -6363,4 +6382,52 @@ window.addEventListener('pointerdown',function(e){
 
 window.__ngf130API={version:130,backFix:backFix130,
  stats:function(){return window.__ngf130Stats||{};}};
+})();
+/* v131 ads viewability + smooth (Dfn 2026-12-25
+   17:48: coding system anusar games fixed, no lag
+   no crash no hang, website smooth, banner+video
+   ads aaune high income).
+   - v88 banner patch (patch script ma): hub banda
+     hunda ad iframe load hudaina, hub khulepachhi
+     matra, 300x250 viewport najik aayepachhi matra
+     (viewability ramro, page load lag kam), fixed
+     height reserve (CLS chhaina), interval banda.
+   - Video ad theme slot ma chha (lazy IO, muted,
+     no-fill hide) — bundle le touch gardaina.
+   - Tile art img async decode + lazy (hero bahek),
+     contain-intrinsic-size (scroll jank kam).
+   - Crash guard: games error count matra, page
+     error swallow gardaina (honest). */
+(function(){'use strict';if(window.__ngf131Boot)return;
+window.__ngf131Boot=1;
+var css=[
+ "#ngf76-hub .n76-tile{contain-intrinsic-size:auto 180px}",
+ "#ngf88-ads{min-height:342px}",
+ "#ngf88-ads iframe{contain:layout style}"
+].join("");
+var st=document.createElement('style');st.id='ngf131-css';
+st.textContent=css;
+(document.head||document.documentElement).appendChild(st);
+var errs=0;
+try{window.addEventListener('error',function(e){
+ var s=String((e&&e.filename)||'');
+ if(/website-games/.test(s))errs++;},true);}catch(_){}
+function tuneImgs(){
+ try{
+  var hub=document.getElementById('ngf76-hub');
+  if(!hub||!hub.classList.contains('on'))return;
+  hub.querySelectorAll('.n76-tile img').forEach(function(im){
+   if(im.dataset.ngf131)return;im.dataset.ngf131='1';
+   im.decoding='async';im.loading='lazy';});
+ }catch(_){}}
+window.addEventListener('pointerdown',function(){
+ setTimeout(tuneImgs,120);},true);
+setTimeout(tuneImgs,1500);
+window.__ngf131API={version:131,
+ ads:function(){var b=document.getElementById('ngf88-ads');
+  return{box:!!b,
+   frames:b?b.querySelectorAll('iframe').length:0,
+   loaded:b?b.querySelectorAll('iframe[data-ngf131-loaded]').length:0};},
+ stats:function(){return{errors:errs,
+  head:window.__ngf130Stats||{}};}};
 })();
