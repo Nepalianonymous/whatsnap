@@ -241,7 +241,7 @@ function render(){
 document.addEventListener('click',function(e){
  var b=e.target&&e.target.closest?e.target.closest('.n76-cat[data-cat="lb"]'):null;
  if(!b)return;
- setTimeout(render,60);setTimeout(render,400);
+ setTimeout(function(){render();try{if(window.__ngf87LB)__ngf87LB();}catch(x){}try{if(window.__ngf112API)__ngf112API.renderWinner();}catch(x){}try{if(window.__ngf124EnsureLB)__ngf124EnsureLB();}catch(x){}},30);
 },true);
 })();
 
@@ -570,11 +570,11 @@ function lb87(){
     +'<small>best '+r.best+' · '+r.wins+' wins</small></div>';}).join('')+'</div>';
  lb.insertAdjacentHTML('beforeend',h);
 }
-setInterval(lb87,900);
+setInterval(function(){var l=document.getElementById('n76-lb');if(l&&l.classList.contains('on'))lb87();},900);
 function label(){try{document.querySelectorAll('#ngf76-hub *').forEach(function(e){
  if(e.children.length===0&&/v86 Clean/.test(e.textContent||''))
   e.textContent=e.textContent.replace('v86 Clean','v115 Clean');});}catch(e){}}
-setInterval(label,1000);label();
+setInterval(function(){var h=document.getElementById('ngf76-hub');if(h&&h.classList.contains('on'))label();},6000);label();
 window.__ngf87LB=lb87;
 })();
 
@@ -1482,7 +1482,7 @@ function tick(){try{var hub=document.getElementById('ngf76-hub');
  sparkles().classList.toggle('on',on);
  if(on){css();hero(hub);}
  }catch(e){}}
-setInterval(tick,600);tick();
+setInterval(tick,1500);tick();
 window.__ngf96Tick=tick;window.__ngf96Hero=hero;
 })();
 
@@ -1501,7 +1501,9 @@ function cleanHero(){try{
 }catch(e){}}
 /* ---- top popup auto country/time/weather ---- */
 var loc=null,wx=null,popup=null,closed=false;
+var popupTries=0;
 function findPopup(){if(popup&&document.contains(popup))return popup;
+ if(++popupTries>20)return null; /* v124: whole-DOM scan cap */
  var els=document.querySelectorAll('div,section,aside');var best=null;
  for(var i=0;i<els.length;i++){var t=els[i].textContent||'';
   if(t.length<400&&/Powered by Vdjneshan/.test(t)&&/Weather/.test(t)&&
@@ -1658,7 +1660,7 @@ var KEY='ngf99_db';
 function now(){return Date.now();}
 function uid(p){return p+now().toString(36)+Math.random().toString(36).slice(2,7);}
 function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return ('0000000'+(h>>>0).toString(16)).slice(-8);}
-function load(){try{var d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.players)return d;}catch(e){}
+function load(){try{var d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.players){if(!Array.isArray(d.records))d.records=[];if(!Array.isArray(d.tx))d.tx=[];Object.keys(d.players).forEach(function(k){var p=d.players[k]||{};p.username=p.username||k;p.role=p.role||'PLAYER';if(!Array.isArray(p.history))p.history=[];['played','won','lost','points','coins'].forEach(function(f){p[f]=+p[f]||0;});if(p.wins!=null)p.won=Math.max(p.won,+p.wins||0);d.players[k]=p;});return d;}}catch(e){}
  return {players:{},session:null,records:[],tx:[],created:now()};}
 var DB=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}}
@@ -3587,7 +3589,7 @@ function winner(){
  var db=ls('ngf99_db');
  if(db&&db.players)Object.keys(db.players).forEach(function(k){
   var p=db.players[k]||{};
-  add(p.username||k,p.wins,p.points,'',p.avatar||p.photo,p.role)});
+  add(p.username||k,Math.max(+p.won||0,+p.wins||0),p.points,'',p.avatar||p.photo,p.role)});
  var list=Object.keys(cand).map(function(k){return cand[k]})
   .filter(function(c){return c.wins>0||c.points>0})
   .sort(function(a,b){return b.wins-a.wins||b.points-a.points});
@@ -3681,21 +3683,16 @@ function renderWinner(){
  /* count-up animation */
  var cnts=el.querySelectorAll('.cnt');
  cnts.forEach(function(c){var target=+c.getAttribute('data-n')||0;
-  if(sig===countedSig){c.textContent=target;return;}
-  var t0=Date.now();
-  var iv=setInterval(function(){
-   var p=Math.min(1,(Date.now()-t0)/450);
-   c.textContent=Math.round(target*p);
-   if(p>=1){clearInterval(iv);countedSig=sig;}},30);});}
+  c.textContent=target;countedSig=sig;});}
 document.addEventListener('click',function(e){
  var t=e.target;if(!t||!t.closest)return;
  var cat=t.closest('.n76-cat');
  if(cat&&/leaderboard/i.test(cat.textContent||'')){
-  setTimeout(renderWinner,250);setTimeout(renderWinner,900);}
+  setTimeout(renderWinner,60);setTimeout(renderWinner,700);}
 },true);
 setInterval(function(){
  var lb=$('n76-lb');
- if(lb&&lb.classList.contains('on'))renderWinner();
+ if(lb&&lb.classList.contains('on')&&!$('ngf112-winner'))renderWinner();
 },1200);
 window.__ngf112API={winner:winner,renderWinner:renderWinner,
  forceVx8:forceVx8,unstick:unstick,gameSurface:gameSurface,
@@ -3727,7 +3724,7 @@ function totals(){
   var p=db.players[k]||{};
   if(String(p.username||k).toLowerCase()===name){
    points=Math.max(points,+p.points||0);
-   wins=Math.max(wins,+p.wins||0);coins=+p.coins||0;}});
+   wins=Math.max(wins,+p.won||0,+p.wins||0);coins=+p.coins||0;}});
  var lb=ls('ngf63_lb');
  if(Array.isArray(lb))lb.forEach(function(r){
   if(r&&String(r.name||'').toLowerCase()===name)
@@ -3829,10 +3826,10 @@ function landingTop(){
  renderPoints();}
 window.addEventListener('pointerdown',function(e){var t=e.target;
  if(t&&t.closest&&t.closest('#ngf46-x,#ngf61-x,#ngf62-x,#ngf66-x,#ngf84-x,#ngf85-x,#ngf67-back,#ngf67-close,.n76-x,#n76-x,#vx8-x')){
-  setTimeout(landingTop,60);setTimeout(landingTop,480);setTimeout(landingTop,1100);} },true);
+  setTimeout(landingTop,60);} },true);
 window.addEventListener('click',function(e){var t=e.target;
  if(t&&t.closest&&t.closest('#ngf46-x,#ngf61-x,#ngf62-x,#ngf66-x,#ngf84-x,#ngf85-x,#ngf67-back,#ngf67-close,.n76-x,#n76-x,#vx8-x')){
-  setTimeout(landingTop,60);setTimeout(landingTop,480);setTimeout(landingTop,1100);} },true);
+  setTimeout(landingTop,60);} },true);
 document.addEventListener('click',function(e){
  var t=e.target;if(!t||!t.closest)return;
  /* profile photo/initial tap -> HD photo change */
@@ -3849,7 +3846,7 @@ document.addEventListener('click',function(e){
  /* back/close -> landing top */
  if(t.closest('#ngf46-x,#ngf61-x,#ngf62-x,#ngf66-x,#ngf84-x,'+
    '#ngf85-x,#ngf67-back,#ngf67-close,.n76-x,#n76-x,#vx8-x')){
-  setTimeout(landingTop,60);setTimeout(landingTop,480);setTimeout(landingTop,1100);
+  setTimeout(landingTop,60);
   return;}
  /* leaderboard -> winner + points total */
  var cat=t.closest('.n76-cat');
@@ -3863,7 +3860,7 @@ document.addEventListener('click',function(e){
    renderPoints();landingTop();
   },350);}
 },true);
-setInterval(renderPoints,1200);
+setInterval(renderPoints,2500);
 setTimeout(renderPoints,400);
 window.__ngf113API={totals:totals,renderPoints:renderPoints,
  pickPhoto:pickPhoto,savePhoto:savePhoto,landingTop:landingTop};
@@ -4844,6 +4841,7 @@ function hideGamesSync(){
 }
 function showHubSync(){
  var h=hub();if(!h)return;
+ setTimeout(function(){try{if(window.__ngf124Warm)__ngf124Warm();}catch(e){}},0);
  document.body.classList.remove('ngf115-closed');
  h.classList.remove('ngf114-backing');
  h.style.removeProperty('display');
@@ -4899,6 +4897,7 @@ function showGrid(){
  h.scrollTop=0;
 }
 function openProfile(){
+ try{if(window.__ngf124Warm)__ngf124Warm();}catch(e){}
  var b=$('ngf99-btn');
  if(b){try{b.click();return true;}catch(e){}}
  var hero=$('ngf96-hero');if(hero)hero.scrollIntoView();
@@ -4916,7 +4915,7 @@ function sideAction(a){
  if(a==='home'){closeHubSync();toast('🏠 Home');}
  else if(a==='games'){showGrid();toast('🎮 Games');}
  else if(a==='profile'){openProfile();toast('👤 Profile');}
- else if(a==='lb'){showHubSync();
+ else if(a==='lb'){showHubSync();try{if(window.__ngf124EnsureLB)__ngf124EnsureLB();}catch(e){}
   var c=h&&h.querySelector('.n76-cat[data-cat="lb"]');
   if(c){try{c.click();}catch(e){}}toast('🏆 Leaderboard');}
  else if(a==='friends'){goFunClubs('👥 Friends — Fun Clubs');}
@@ -5010,7 +5009,7 @@ function build(){
  }
 }
 build();
-setInterval(build,2000);
+setInterval(build,3500);
 
 /* ---- sabai button: window capture = sabai bhanda agadi,
    purana handler ko bhid chhaina (hang fix) ---- */
@@ -5290,6 +5289,7 @@ function artFor(t){
  return null;}
 function build(){
  try{
+  if($('ngf123-heroart')&&document.querySelectorAll('.ngf123-artwrap').length>=48)return;
   var hero=$('ngf96-hero');
   if(hero&&!$('ngf123-heroart')){
    var img=document.createElement('img');img.id='ngf123-heroart';
@@ -5303,7 +5303,7 @@ function build(){
    var wrap=document.createElement('div');wrap.className='ngf123-artwrap';
    var key=artFor(t);
    if(key&&ART[key]){var im=document.createElement('img');
-    im.alt='';im.loading='lazy';im.src=ART[key];
+    im.alt='';im.loading='lazy';im.decoding='async';im.src=ART[key];
     im.className='ngf123-art';wrap.appendChild(im);}
    else{var h=HUES[i%HUES.length];
     wrap.style.background='radial-gradient(ellipse at 50% 0,'+
@@ -5318,4 +5318,114 @@ build();setInterval(build,2500);
 window.__ngf123API={build:build,
  artCount:function(){return document.querySelectorAll('.ngf123-art').length;},
  wrapCount:function(){return document.querySelectorAll('.ngf123-artwrap').length;}};
+})();
+
+/* v124 smooth/profile/leaderboard/back (Dfn 2026-12-25 14:19:
+   "abb smooth no lag no hang, xito profile load, leaderboard
+   100% show, back/closed main menu xito load").
+   Probe on v123 proved: (1) leaderboard flicker - winner
+   aauchha, v82 400ms render le overwrite garera janchha, rows
+   49 wata 1.6s pachhi matra, count 0 bata suru; (2) profile
+   panel BLANK throw - purano/partial ngf99_db (records/tx
+   chhaina) ma stats() crash; (3) sidebar/hero/points poll
+   parkhera dhilo. Fixes in-source (patch): DB normalize,
+   won/wins, lb single render + cascade, count instant,
+   heavy poll haru gate/slow, landingTop repeat hataune.
+   This layer: warm() hub khulne bittikai hero+points+sidebar
+   sync (poll parkhdaina), ensureLB() leaderboard pura
+   (winner+rows+points) turuntai + repair, paint-cheap CSS
+   (sparkles off, shadow kam, panel sidebar mathi). */
+(function(){'use strict';if(window.__ngf124Boot)return;window.__ngf124Boot=1;
+var css=[
+"#ngf96-spark{display:none!important}",
+"#ngf76-hub{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}",
+"#ngf76-hub .n76-tile{box-shadow:none!important}",
+"#ngf96-hero{box-shadow:none!important}",
+"#ngf117-side{box-shadow:none!important}",
+".ngf123-artwrap img{pointer-events:none}",
+"#n76-lb.on{display:block!important;visibility:visible!important;opacity:1!important}",
+"#n76-lb .n76-lb-r{animation:none!important;content-visibility:auto;contain-intrinsic-size:auto 44px}",
+"#ngf112-winner{box-shadow:none!important}",
+"#ngf112-winner .cf{display:none!important}",
+"#ngf99-panel{z-index:2147483647!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}",
+"#ngf99-panel button{touch-action:manipulation;min-height:40px;padding:8px 14px}",
+"#ngf76-hub img{decoding:async}"
+].join("");
+var st=document.createElement('style');st.id='ngf124-css';st.textContent=css;
+(document.head||document.documentElement).appendChild(st);
+function $(id){return document.getElementById(id);}
+function hub(){return $('ngf76-hub');}
+var photoPre='';
+function warm(){
+ try{
+  var h=hub();if(!h)return false;
+  if(window.__ngf121API&&__ngf121API.build){try{__ngf121API.build();}catch(e){}}
+  if(window.__ngf96Tick){try{__ngf96Tick();}catch(e){}}
+  if(window.__ngf113API&&__ngf113API.renderPoints){
+   try{__ngf113API.renderPoints();}catch(e){}}
+  if(window.__ngf123API&&__ngf123API.build){
+   try{__ngf123API.build();}catch(e){}}
+  var side=$('ngf117-side');
+  if(side)side.classList.toggle('on',h.classList.contains('on'));
+  /* profile photo preload: panel/hero tap garda turuntai */
+  try{var ph=localStorage.getItem('ngf76_photo')||'';
+   if(ph&&ph!==photoPre){photoPre=ph;var im=new Image();im.src=ph;}}catch(e){}
+  return true;
+ }catch(e){return false;}
+}
+function ensureLB(){
+ try{
+  var h=hub(),lb=$('n76-lb');if(!h||!lb)return false;
+  h.style.removeProperty('display');h.classList.add('on');
+  lb.classList.add('on');lb.style.display='block';
+  lb.style.visibility='visible';lb.style.opacity='1';
+  var g=$('n76-grid');if(g)g.style.display='none';
+  h.querySelectorAll('.n76-cat').forEach(function(c){
+   c.classList.toggle('on',c.getAttribute('data-cat')==='lb');});
+  if(window.__ngf87LB){try{__ngf87LB();}catch(e){}}
+  if(window.__ngf112API&&__ngf112API.renderWinner){
+   try{__ngf112API.renderWinner();}catch(e){}}
+  if(window.__ngf113API&&__ngf113API.renderPoints){
+   try{__ngf113API.renderPoints();}catch(e){}}
+  var side=$('ngf117-side');if(side)side.classList.add('on');
+  return true;
+ }catch(e){return false;}
+}
+window.__ngf124Warm=warm;
+window.__ngf124EnsureLB=ensureLB;
+/* hub khulne bittikai warm: poll (600-2500ms) parkhdaina */
+var warmPend=0;
+function warmSoon(){
+ if(warmPend)return;
+ warmPend=setTimeout(function(){warmPend=0;warm();},0);
+}
+try{
+ var tries=0;
+ (function watchHub(){
+  var h=hub();
+  if(h){
+   new MutationObserver(function(){
+    if(h.classList.contains('on'))warmSoon();
+   }).observe(h,{attributes:true,attributeFilter:['class']});
+   if(h.classList.contains('on'))warmSoon();
+   return;
+  }
+  if(++tries<40)setTimeout(watchHub,250);
+ })();
+}catch(e){}
+document.addEventListener('pointerdown',function(e){
+ var t=e.target;if(!t||!t.closest)return;
+ if(t.closest('#gl,#gfcard,[href="#games"]'))warmSoon();
+ var cat=t.closest('.n76-cat[data-cat="lb"]');
+ if(cat){setTimeout(ensureLB,40);setTimeout(ensureLB,520);}
+},true);
+document.addEventListener('click',function(e){
+ var t=e.target;if(!t||!t.closest)return;
+ if(t.closest('.n76-cat[data-cat="lb"]')){
+  setTimeout(ensureLB,40);setTimeout(ensureLB,520);}
+},true);
+window.addEventListener('hashchange',function(){
+ if(location.hash==='#games')warmSoon();});
+setTimeout(warm,350);
+window.__ngf124API={warm:warm,ensureLB:ensureLB,version:124};
 })();
