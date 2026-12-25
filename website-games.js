@@ -4298,3 +4298,29 @@ window.__ngf115API={play115:play115,cricketKey:cricketKey,gateSpeak:gateSpeak,
  showFM:showFM,closeAll:closeAll,hookFrames:hookFrames,
  suppress:function(){return suppressUntil;}};
 })();
+
+/* v116 neon style + back stuck sponsored fix */
+(function(){if(window.__ngf116Boot)return;window.__ngf116Boot=1;
+var css="#ngf76-hub{background:radial-gradient(ellipse at 15% 0,#2c1677,transparent 45%),linear-gradient(145deg,#050a27,#111044 60%,#080d2b)!important;border:1px solid #7d35ff!important}"
++"#ngf76-hub .n76-tile{background:linear-gradient(155deg,#08a9d1,#2868ff 65%,#5339ee)!important;border:1px solid #00eaff!important;border-radius:20px!important;box-shadow:0 0 10px #00dfff33!important;animation:none!important;transition:none!important}"
++"#ngf76-hub .n76-tile:active{transform:scale(.98)}"
++"#ngf76-hub button,#ngf76-hub input{border-color:#00eaff!important}"
++".ngf116-empty-ad{display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important}";
+var st=document.createElement('style');st.textContent=css;(document.head||document.documentElement).appendChild(st);
+function collapseAds(){try{document.querySelectorAll('*').forEach(function(el){
+ if(el.children.length>3||el.closest('#ngf76-hub'))return;
+ var t=(el.textContent||'').trim();
+ if(t==='SPONSORED'||t==='Sponsored'||t==='Advertisement'){
+  var box=el.parentElement;if(!box)return;
+  var hasAd=box.querySelector('iframe,ins,img,video');
+  var filled=hasAd&&(hasAd.offsetHeight>20);
+  if(!filled)box.classList.add('ngf116-empty-ad');else box.classList.remove('ngf116-empty-ad');}});}catch(e){}}
+function toTop(){try{window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;
+ document.body.style.removeProperty('overflow');document.documentElement.style.removeProperty('overflow');
+ collapseAds();}catch(e){}}
+document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;
+ if(t.closest('#ngf76-hub .n76-x,#ngf76-hub [class*=close],.v9x,[data-close]'))setTimeout(toTop,60);},true);
+window.addEventListener('popstate',function(){setTimeout(toTop,60);});
+setInterval(collapseAds,4000);setTimeout(collapseAds,1500);
+window.__ngf116API={collapseAds:collapseAds,toTop:toTop};
+})();
