@@ -1,4 +1,4 @@
-/* website-games v131 smooth/fast open-close-back no-hang
+/* website-games v132 smooth/fast open-close-back no-hang
    (Dfn 2026-12-25 16:49: smooth fast open hune close
    garda back garda pura hang nahune all check).
    Probe v128 proven: idle 3s ma 101 querySelectorAll +
@@ -6430,4 +6430,89 @@ window.__ngf131API={version:131,
    loaded:b?b.querySelectorAll('iframe[data-ngf131-loaded]').length:0};},
  stats:function(){return{errors:errs,
   head:window.__ngf130Stats||{}};}};
+})();
+/* v132 hang/overlap fix (Dfn 2026-12-25 18:12 screenshot:
+   Back + Loading pill, SPONSORED khali, Bat card, tala
+   hub tiles overlap, game khelnai mildaina).
+   Root: v129 hub visibility:hidden matra — tile inline
+   visible override le tiles overlap dekhinthyo, game
+   surface page-flow ma theme sponsored/carousel
+   dekhinthyo, loading pill 2.6s basthyo.
+   Fix: in-game hub display:none, opaque backdrop,
+   vx8 surface fixed full-screen, pill 1.2s off,
+   back exit rAF watch (in-game matra). */
+(function(){'use strict';if(window.__ngf132Boot)return;
+window.__ngf132Boot=1;
+var css=[
+ "body.ngf132-ingame #ngf76-hub{display:none!important}",
+ "body.ngf132-ingame #ngf117-side{display:none!important}",
+ "body.ngf132-ingame::before{content:'';position:fixed;",
+ "inset:0;background:#070b1a;z-index:2147483600}",
+ "body.ngf132-ingame #vx8G.in-game{position:fixed!important;",
+ "inset:0!important;z-index:2147483641!important;",
+ "background:#070b1a!important;overflow-y:auto!important;",
+ "visibility:visible!important;opacity:1!important}",
+ "body.ngf132-ingame [id$=\"-dialog\"]:not(.ngf120-hide),",
+ "body.ngf132-ingame #ngf46-ludo:not(.ngf120-hide)",
+ "{z-index:2147483641!important}"
+].join("");
+var st=document.createElement('style');st.id='ngf132-css';
+st.textContent=css;
+(document.head||document.documentElement).appendChild(st);
+var GX='#ngf46-x,#ngf61-x,#ngf62-x,#ngf66-x,#ngf84-x,'+
+ '#ngf85-x,#ngf67-back,#ngf67-close,#vx8-x';
+var loadKill=0,opens=0,rafOn=false,moOn=false;
+function pillOff(){
+ var p=document.getElementById('ngf120-load');
+ if(p)p.classList.remove('on');}
+function exitGame(){
+ clearTimeout(loadKill);pillOff();
+ if(document.body)
+  document.body.classList.remove('ngf132-ingame');
+ var hub=document.getElementById('ngf76-hub');
+ if(hub)hub.classList.remove('ngf129-under');}
+function enterGame(){
+ if(!document.body)return;
+ if(!document.body.classList.contains('ngf132-ingame')){
+  document.body.classList.add('ngf132-ingame');opens++;}
+ clearTimeout(loadKill);
+ loadKill=setTimeout(pillOff,1200);
+ if(!moOn){moOn=true;
+  try{var bk=document.getElementById('ngf120-back');
+   if(bk&&window.MutationObserver)
+    new MutationObserver(function(){
+     var vx=document.getElementById('vx8G');
+     if(!bk.classList.contains('on')&&
+        !(vx&&vx.classList.contains('in-game')))
+      exitGame();})
+     .observe(bk,{attributes:true,attributeFilter:['class']});
+  }catch(_){}}
+ if(!rafOn){rafOn=true;
+  (function watch(){
+   if(!document.body||
+    !document.body.classList.contains('ngf132-ingame')){
+    rafOn=false;return;}
+   var b=document.getElementById('ngf120-back');
+   var vx=document.getElementById('vx8G');
+   if(!(b&&b.classList.contains('on'))&&
+      !(vx&&vx.classList.contains('in-game'))){
+    rafOn=false;exitGame();return;}
+   requestAnimationFrame(watch);})();}}
+window.addEventListener('pointerdown',function(e){
+ try{
+  var t=e.target;if(!t||!t.closest)return;
+  if(t.closest('.n76-tile[data-id]'))enterGame();
+ }catch(_){}
+},true);
+window.addEventListener('click',function(e){
+ try{
+  var t=e.target;if(!t||!t.closest)return;
+  if(t.closest('.n76-tile[data-id]'))enterGame();
+ }catch(_){}
+},true);
+window.__ngf132API={version:132,enter:enterGame,
+ exit:exitGame,
+ inGame:function(){return !!(document.body&&
+  document.body.classList.contains('ngf132-ingame'));},
+ stats:function(){return{opens:opens};}};
 })();
