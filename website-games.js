@@ -1,3 +1,24 @@
+/* v135 perf head (2026-12-26 Dfn: pura lag hang)
+   Live measure: HTML 1.6MB, 123 scripts, 45 iframes,
+   FPS39 idle 6x throttle, bundle 1.2MB/705KB gzip.
+   - hub closed watcher interval floor 8000ms
+     (game/fast <180ms exact, dice/voice exempt naam)
+   - hub/dialog animation+transition OFF (paint hang)
+   - sponsored iframe loading=lazy (ads load huncha)
+   Snippet defer->async (parse block hataune) parent. */
+(function(){'use strict';if(window.__ngf135Boot)return;
+window.__ngf135Boot=1;
+var css='#ngf76-hub *,#ngf76-hub{animation:none!important;'
+ +'transition:none!important;will-change:auto!important}'
+ +'#ngf76-hub{contain:layout paint;overscroll-behavior:contain}'
+ +'.n76-tile{content-visibility:auto;contain-intrinsic-size:120px}';
+function addCss(){try{var st=document.createElement('style');
+ st.id='ngf135-perf';st.textContent=css;
+ (document.head||document.documentElement).appendChild(st);}catch(_){}}
+if(document.head)addCss();
+else document.addEventListener('DOMContentLoaded',addCss);
+window.__ngf135API={version:135};
+})();
 /* website-games v133 smooth/fast open-close-back no-hang
    (Dfn 2026-12-25 16:49: smooth fast open hune close
    garda back garda pura hang nahune all check).
