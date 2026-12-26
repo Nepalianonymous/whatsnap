@@ -1,5 +1,5 @@
 {
-  "name": "WhatsNep — Free Video & Voice Call 🇳🇵",
+  "name": "WhatsNep",
   "short_name": "WhatsNep",
   "description": "WhatsNep — chatrooms, games, gifts, video/voice call. Powered by neshanrai.blogspot.com, Created by DJNeshan.",
   "id": ".",
@@ -7,8 +7,8 @@
   "scope": ".",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#050812",
-  "theme_color": "#050812",
+  "background_color": "#070910",
+  "theme_color": "#070910",
   "lang": "en",
   "categories": [
     "social",
