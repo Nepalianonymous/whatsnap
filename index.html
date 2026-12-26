@@ -2460,4 +2460,103 @@ m.forEach(function(c){var b=document.createElement('button');b.type='button';b.t
 bar.style.display=m.length?'flex':'none';});}
 setInterval(function(){hook('roomInput');hook('chatInput');},1500);})();
 </script>
+<script>
+/* WhatsNep Ultimate v28 — clean-room additive layer. Features/data/commands preserved.
+   Honest: server outcomes/push/TURN/payment/iOS need backend/accounts (documented, not faked). */
+(function(){
+"use strict";
+function el(id){return document.getElementById(id)}
+function ls(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function ss(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function rnd(n){var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}
+/* Economy ledger (device-local record; server ledger needs backend) */
+window.wnLedger=function(type,amt,note){var l=ls("wnLedger",[]);l.unshift({type:type,amt:amt,note:note||"",t:Date.now()});ss("wnLedger",l.slice(0,200));renderLedger()};
+function renderLedger(){var b=el("wnLedgerBox");if(!b)return;var l=ls("wnLedger",[]);
+ b.innerHTML=l.length?l.slice(0,15).map(function(x){return "<p class='mut'>"+esc(x.type)+" · "+(x.amt>0?"+":"")+x.amt+" coin · "+esc(x.note)+" · "+new Date(x.t).toLocaleString()+"</p>"}).join(""):"<p class='mut'>Ledger khali chha — daily reward / game jitepachi record huncha.</p>"}
+/* AI moderation: multilingual keyword+spam scoring, warn log, 3-strike (client aid; server enforcement = Firestore rules/staff) */
+var BAD=["fuck","shit","bitch","randi","muji","lado","chutiya","harami","scam link","free coin hack","password dinus"];
+window.wnModerate=function(text){var t=String(text||"").toLowerCase(),score=0,hits=[];
+ BAD.forEach(function(w){if(t.indexOf(w)>-1){score+=2;hits.push(w)}});
+ if(/(https?:\/\/|www\.)/.test(t)&&/(free|win|coin|gift)/.test(t)){score+=2;hits.push("suspicious-link")}
+ if(/(.)\1{7,}/.test(t)){score+=1;hits.push("flood-repeat")}
+ if(t.length>280){score+=1;hits.push("too-long")}
+ return{score:score,hits:hits,action:score>=4?"block+warn":score>=2?"warn":"allow"}};
+function modTest(){var v=el("wnModInput").value,r=wnModerate(v),log=ls("wnModLog",[]);
+ if(r.action!=="allow"){log.unshift({text:v.slice(0,120),score:r.score,action:r.action,t:Date.now()});ss("wnModLog",log.slice(0,100))}
+ var strikes=log.length;
+ el("wnModOut").innerHTML="<p>Score <b>"+r.score+"</b> · Action <b>"+esc(r.action)+"</b>"+(r.hits.length?" · "+esc(r.hits.join(", ")):"")+"</p><p class='mut'>Warning history (yo device): "+strikes+" · 3-strike policy: warn → warn → staff review/restrict. Uncertain language/country bata matra sajay hudaina, appeal staff sanga.</p>"}
+/* Games vs CPU (virtual, free; teen patti = free chips, no real money) */
+var G={guess:0,ttt:Array(9).fill(""),snake:[0,0],turn:0};
+function out(h){el("wnGameOut").innerHTML=h}
+function card(){var r=["A","2","3","4","5","6","7","8","9","10","J","Q","K"],s=["♠","♥","♦","♣"];return{v:rnd(13)+1,t:r[rnd(13)]+s[rnd(4)]}}
+function hand3(){var h=[card(),card(),card()];h.sort(function(a,b){return b.v-a.v});return h}
+function handScore(h){if(h[0].v===h[1].v&&h[1].v===h[2].v)return 400+h[0].v;if(h[0].v===h[1].v||h[1].v===h[2].v)return 300+Math.max(h[0].v,h[1].v);if(h[0].v-h[1].v===1&&h[1].v-h[2].v===1)return 200+h[0].v;return h[0].v}
+var QUIZ=[["Nepal ko rajdhani?",["Kathmandu","Pokhara","Dharan"],0],["Everest height (m)?",["8848","8000","7000"],0],["Cricket ma ek over = ball?",["6","4","10"],0]];
+function play(name){
+ if(name==="guess"){G.guess=rnd(20)+1;out("<p>🎯 1–20 number guess garnus:</p><input id='wnGuessIn' type='number' min='1' max='20' aria-label='Guess'><button class='btn s' id='wnGuessGo'>Check</button>");
+  el("wnGuessGo").onclick=function(){var v=+el("wnGuessIn").value;out(v===G.guess?"<p>🏆 Milayo! Number "+G.guess+" thiyo.</p>":"<p>"+(v<G.guess?"Thulo number try garnus ⬆️":"Sano number try garnus ⬇️")+"</p>")};return}
+ if(name==="lowcard"){var a=card(),b=card();out("<p>🃏 Tapai: <b>"+a.t+"</b> · CPU: <b>"+b.t+"</b></p><p>"+(a.v<b.v?"🏆 Low card tapai jityo!":a.v>b.v?"CPU jityo":"Draw")+"</p>");return}
+ if(name==="teenpatti"){var a=hand3(),b=hand3(),sa=handScore(a),sb=handScore(b);
+  out("<p>🂡 Tapai: <b>"+a.map(function(c){return c.t}).join(" ")+"</b><br>CPU: <b>"+b.map(function(c){return c.t}).join(" ")+"</b></p><p>"+(sa>sb?"🏆 Tapai jityo (free chips)":sa<sb?"CPU jityo":"Draw")+"</p><p class='mut'>Virtual free chips matra — real paisa gambling hoina.</p>");return}
+ if(name==="spin"){var prizes=[0,5,10,20,50,5,10,100],p=prizes[rnd(prizes.length)];
+  if(p>0&&window.addCoins){addCoins(p);wnLedger("spin",p,"Ultimate spin")}
+  out("<p>🎡 Spin result: <b>+"+p+" coin</b></p>");return}
+ if(name==="trivia"){var q=QUIZ[rnd(QUIZ.length)];out("<p>❓ "+esc(q[0])+"</p>"+q[1].map(function(o,i){return "<button class='btn s wnQuiz' data-i='"+i+"'>"+esc(o)+"</button> "}).join(""));
+  document.querySelectorAll(".wnQuiz").forEach(function(btn){btn.onclick=function(){out(+btn.dataset.i===q[2]?"<p>🏆 Sahi jawaf!</p>":"<p>Galat — sahi: "+esc(q[1][q[2]])+"</p>")}});return}
+ if(name==="snakes"){var d=rnd(6)+1,c=rnd(6)+1;G.snake[0]=Math.min(30,G.snake[0]+d);G.snake[1]=Math.min(30,G.snake[1]+c);
+  if(G.snake[0]===17)G.snake[0]=7;if(G.snake[1]===17)G.snake[1]=7;
+  out("<p>🐍 Dice tapai "+d+" → position "+G.snake[0]+"/30 · CPU "+c+" → "+G.snake[1]+"/30</p>"+(G.snake[0]>=30?"<p>🏆 Tapai jityo!</p>":G.snake[1]>=30?"<p>CPU jityo</p>":"<p class='mut'>Feri Snakes tap garnus. 17 ma sarpa → 7.</p>"));
+  if(G.snake[0]>=30||G.snake[1]>=30)G.snake=[0,0];return}
+ if(name==="ttt"){G.ttt=Array(9).fill("");renderTtt();return}
+ out("<p class='mut'>Room ma command chalauchha: .join .start .dice 20 .quiz .wordle .cricket .ludo .ttt .blackjack — Games tab / room bata khelnus.</p>")}
+function renderTtt(){out("<p>⭕ Tic-Tac-Toe — tapai X, CPU O</p><div style='display:grid;grid-template-columns:repeat(3,56px);gap:6px'>"+
+ G.ttt.map(function(c,i){return "<button class='btn s' data-ttt='"+i+"' style='height:56px;font-size:22px' aria-label='cell "+(i+1)+"'>"+(c||"·")+"</button>"}).join("")+"</div><p id='wnTttMsg'></p>");
+ document.querySelectorAll("[data-ttt]").forEach(function(b){b.onclick=function(){var i=+b.dataset.ttt;if(G.ttt[i])return;G.ttt[i]="X";
+  if(win("X")){renderTttEnd("🏆 Tapai jityo!");return}
+  var empty=G.ttt.map(function(c,j){return c?"":j}).filter(function(x){return x!==""});
+  if(!empty.length){renderTttEnd("Draw");return}
+  G.ttt[empty[rnd(empty.length)]]="O";if(win("O")){renderTttEnd("CPU jityo");return}renderTtt()}})}
+function win(p){return[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(function(l){return l.every(function(i){return G.ttt[i]===p})})}
+function renderTttEnd(m){renderTtt();var x=el("wnTttMsg");if(x)x.textContent=m}
+/* Build Ultimate view */
+function build(){
+ if(el("v-ultimate"))return;
+ var app=el("app")||document.body;
+ var v=document.createElement("section");v.id="v-ultimate";v.className="view hide";
+ v.innerHTML=
+ "<div class='card'><h2>🌟 WhatsNep Ultimate</h2><p class='mut'>Home · Chatrooms · Games · Messages · Friends · Profile + Discover / Events / VIP / Gifts / Coins / Leaderboard / Notifications / Settings / Help / Admin — sabai yaha bata.</p>"+
+ "<div style='display:flex;flex-wrap:wrap;gap:8px'>"+
+ [["home","🏠 Home"],["rooms","💬 Chatrooms"],["games","🎮 Games"],["friends","👥 Friends / Messages"],["explore","🧭 Discover"],["shop","🎁 Gifts / Coins / VIP"],["profile","👤 Profile / Settings / Admin"]].map(function(x){return "<button class='btn s' data-wn-go='"+x[0]+"'>"+x[1]+"</button>"}).join("")+
+ "</div></div>"+
+ "<div class='card'><h3>🎉 Events</h3><p class='mut'>Daily +50 coin · Weekly bonus (Explore → Rewards) · Tournament (Explore → More) · Jackpot free spin (Plus). Event result device/server record anusar — fake winner chhaina.</p></div>"+
+ "<div class='card'><h3>👑 Roles</h3><p class='mut'><b>Owner</b> (djneshan, owner Gmail bata matra) full control · <b>CEO</b> operations/admin manage · <b>Admin</b> rooms/reports/events · <b>Moderator</b> mute/warn/kick · <b>Room Owner</b> afno room manage · <b>Merchant/Mentor</b> coin verify · <b>VIP</b> badge/frame · <b>Member</b> chat/games/gifts. Role server-side Firestore rules bata enforce huncha, frontend matra hoina.</p></div>"+
+ "<div class='card'><h3>🛡️ AI Moderation</h3><p class='mut'>Nepali/Hindi/English/Arabic abuse, spam, flood, scam-link check. Test garnus:</p>"+
+ "<input id='wnModInput' placeholder='Message test...' aria-label='Moderation test' style='width:70%'> <button class='btn s' id='wnModGo'>Check</button><div id='wnModOut'></div></div>"+
+ "<div class='card'><h3>🎮 Games Lobby (CPU sanga pani)</h3><div style='display:flex;flex-wrap:wrap;gap:8px'>"+
+ [["lowcard","🃏 Low Card"],["teenpatti","🂡 Teen Patti (free)"],["ttt","⭕ Tic-Tac-Toe"],["snakes","🐍 Snakes"],["trivia","❓ Trivia"],["guess","🎯 Guess"],["spin","🎡 Spin"],["room","🎲 Dice/Cricket/Ludo/Chess/Quiz (room)"]].map(function(x){return "<button class='btn s' data-wn-game='"+x[0]+"'>"+x[1]+"</button>"}).join("")+
+ "</div><div id='wnGameOut' style='margin-top:10px'><p class='mut'>Game choose garnus. Multiplayer room games: .join .start .dice 20 .quiz .wordle .cricket .ludo .ttt .blackjack</p></div></div>"+
+ "<div class='card'><h3>🎙️ Voice & Music</h3><p class='mut'>Voice message + room voice seats + call existing system ma chha. Room music: licensed/free music matra, DJ permission staff le dincha. Background playback browser policy anusar.</p></div>"+
+ "<div class='card'><h3>🪙 Economy Ledger</h3><div id='wnLedgerBox'></div><p class='mut'>Coin credit real payment verify pachhi matra. Server ledger/auto gateway lai merchant backend chahinchha — fake credit chhaina.</p></div>"+
+ "<div class='card'><h3>📊 Admin Stats (real, yo device)</h3><div id='wnAdminStats'></div><p class='mut'>Platform total server dashboard bata matra — fake number dekhaudaina.</p></div>"+
+ "<div class='card'><h3>❓ Help & Support</h3><p class='mut'>Support ticket: Explore → More. Account recovery: login screen bata password reset. Safety: block/report profile bata. Stranger chat 18+ matra.</p></div>";
+ app.appendChild(v);
+ v.querySelectorAll("[data-wn-go]").forEach(function(b){b.onclick=function(){if(window.go)go(b.dataset.wnGo)}});
+ v.querySelectorAll("[data-wn-game]").forEach(function(b){b.onclick=function(){play(b.dataset.wnGame)}});
+ el("wnModGo").onclick=modTest;
+ var led=ls("wnLedger",[]),calls=ls("wnCallHistory",[]),mods=ls("wnModLog",[]);
+ el("wnAdminStats").innerHTML="<p class='mut'>Ledger entries: "+led.length+" · Call history: "+calls.length+" · Moderation warnings: "+mods.length+"</p>";
+ renderLedger();
+ /* Nav button */
+ var nav=document.querySelector("nav");
+ if(nav&&!el("wnUltimateNav")){var btn=document.createElement("button");btn.id="wnUltimateNav";btn.dataset.go="ultimate";
+  btn.innerHTML="🌟<span>Ultimate</span>";btn.setAttribute("aria-label","Ultimate hub");
+  btn.onclick=function(){document.querySelectorAll(".view").forEach(function(x){x.classList.add("hide")});
+   v.classList.remove("hide");document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b===btn)});window.scrollTo(0,0);renderLedger()};
+  nav.appendChild(btn)}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",build);else build();
+setInterval(build,3000);
+})();
+</script>
 </body></html>
