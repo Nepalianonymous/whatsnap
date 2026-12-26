@@ -292,11 +292,11 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <input class="inp hide" id="aName" placeholder="Display name (e.g. djneshan)">
 <input class="inp" id="aEmail" type="email" placeholder="Email address" autocomplete="email">
 <input class="inp" id="aPass" type="password" placeholder="Password" autocomplete="current-password">
-<div class="chk"><label><input type="checkbox" id="aAuto" checked> Auto Login</label><label><input type="checkbox" id="aInv"> Login as Invisible</label></div>
+<div class="chk"><label><input type="checkbox" id="aAuto" checked> Auto Login</label><label><input type="checkbox" id="aInv"> Invisible status (online nadekhaune)</label></div>
 <button class="btn o" id="aGo">Login</button><div id="authMsg"></div>
-<div style="text-align:center"><button class="link" id="aForgot">Forgot password?</button> · <button class="link" id="aGuest">Guest entry</button></div>
+<div style="text-align:center"><button class="link" id="aForgot">Forgot password?</button> · <button class="link" id="aGuest">Guest mode (limited)</button></div>
 <button class="btn g" id="aGoogle" style="margin-top:8px">Sign in with Gmail</button>
-<p class="foot">WHATSNEP<br>Powered by DjNeshan · Developed by Neshan Rai<br>neshanrai.blogspot.com</p>
+<p class="foot">WhatsNep<br>Powered by DjNeshan · Developed by Neshan Rai<br>neshanrai.blogspot.com</p>
 </div></section>
 
 <section id="app" class="hide">
@@ -477,7 +477,7 @@ video{width:100%;border-radius:16px;background:#000;max-height:46vh}#localVid{wi
 <div id="roleBox"><input class="inp" id="roleEmail" placeholder="User email or WhatsNep ID">
 <select class="inp" id="roleSel"><option value="admin">🔴 Admin</option><option value="mod">🔵 Mod</option><option value="dmod">🟢 D-Mod</option><option value="merchant">🏪 Merchant</option><option value="mentor">🧭 Mentor</option><option value="member">⚪ Member (remove)</option></select>
 <button class="btn" id="roleSet">Assign Role</button><div id="staffList" style="margin-top:10px"></div></div></div>
-<p class="foot">WHATSNEP · Powered by DjNeshan · Developed by Neshan Rai<br>neshanrai.blogspot.com</p></div>
+<p class="foot">WhatsNep · Powered by DjNeshan · Developed by Neshan Rai<br>neshanrai.blogspot.com</p></div>
 <div class="view hide" id="v-explore"><h2>🧭 Explore</h2><p class="mut">Feed · Stories · Reels · Mail · Ranks · Rewards — sabai yahi ✨</p><div id="exTabs" style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0"></div><div id="exBody"></div></div>
 </main>
 <nav><div class="in">
@@ -521,7 +521,7 @@ const firebaseConfig={
   messagingSenderId:"423290045439",
   appId:"1:423290045439:web:17d41a6886799413cf9dca"
 };
-if(!window.firebase||!firebase.auth){document.getElementById("authMsg").innerHTML="❌ Login server load bhayena — VPN/ad-block OFF garera, internet check garera page reload garnus. Guest entry try garna saknuhunchha.";throw new Error("firebase-sdk-blocked")}
+if(!window.firebase||!firebase.auth){document.getElementById("authMsg").innerHTML="❌ Login server load bhayena — VPN/ad-block OFF garera, internet check garera page reload garnus. Guest mode (limited) try garna saknuhunchha.";throw new Error("firebase-sdk-blocked")}
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore();
 let user=null,guest=false,myRole="member",invisible=false,peer=null,conn=null,callObj=null,localStream=null;
@@ -2325,4 +2325,69 @@ function exPlus(){const b=$("exBody");const st=(typeof gameStats==="function")?g
 
 exApplyTheme();
 
-</script></body></html>
+</script>
+<!-- WhatsNep v26 upgrade layer: i18n, a11y, offline, presence honesty, order timeline, call history -->
+<style>
+button,a,input,select,textarea{min-height:44px}
+:focus-visible{outline:3px solid #22d3ee;outline-offset:2px}
+#wnOffline{position:fixed;top:0;left:0;right:0;z-index:99999;background:#b91c1c;color:#fff;text-align:center;padding:10px;font-weight:800;display:none}
+#wnLangBar{position:fixed;right:10px;bottom:86px;z-index:9999;display:flex;gap:6px}
+#wnLangBar button{border:1px solid #334155;background:#0f172acc;color:#fff;border-radius:999px;padding:8px 12px;font-weight:800}
+.wnTimeline{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}.wnTimeline span{border:1px solid #334155;border-radius:999px;padding:6px 10px;font-size:13px}
+.wnTimeline span.on{background:#14532d;border-color:#22c55e}
+</style>
+<div id="wnOffline" role="alert">📴 Offline — internet aayepachi auto reconnect huncha</div>
+<div id="wnLangBar" aria-label="Language"><button data-wnlang="en" aria-label="English">EN</button><button data-wnlang="ne" aria-label="Nepali">नेपाली</button><button data-wnlang="roman" aria-label="Roman Nepali">Roman</button></div>
+<script>
+(function(){
+"use strict";
+var I18N={
+ en:{Home:"Home",Rooms:"Rooms",Games:"Games",Friends:"Friends",Shop:"Shop",Explore:"Explore",Profile:"Profile","Guest mode (limited)":"Guest mode (limited)","Forgot password?":"Forgot password?","Coin Order Garnus":"Order Coins","Order load hudai...":"Loading orders…"},
+ ne:{Home:"गृह",Rooms:"कोठाहरू",Games:"खेलहरू",Friends:"साथीहरू",Shop:"पसल",Explore:"अन्वेषण",Profile:"प्रोफाइल","Guest mode (limited)":"अतिथि मोड (सीमित)","Forgot password?":"पासवर्ड बिर्सनुभयो?","Coin Order Garnus":"सिक्का अर्डर गर्नुहोस्","Order load hudai...":"अर्डर लोड हुँदैछ…"},
+ roman:{Home:"Home",Rooms:"Rooms",Games:"Games",Friends:"Sathiharu",Shop:"Shop",Explore:"Explore",Profile:"Profile","Guest mode (limited)":"Guest mode (limited)","Forgot password?":"Password birsinu bhayo?","Coin Order Garnus":"Coin Order Garnus","Order load hudai...":"Order load hudai..."}};
+var lang=localStorage.getItem("wnLang")||((navigator.language||"en").toLowerCase().indexOf("ne")===0?"ne":"en");
+function applyLang(l){lang=l;localStorage.setItem("wnLang",l);document.documentElement.lang=(l==="ne"?"ne":"en");
+ var dict=I18N[l]||I18N.en,rev={};
+ Object.keys(I18N).forEach(function(k){Object.keys(I18N[k]).forEach(function(key){rev[I18N[k][key]]=key})});
+ var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ nodes.forEach(function(n){var t=n.nodeValue.trim();var key=rev[t]||(dict[t]?t:null);
+  if(key&&dict[key])n.nodeValue=n.nodeValue.replace(t,dict[key])});
+ document.querySelectorAll("[data-wnlang]").forEach(function(b){b.style.background=b.dataset.wnlang===l?"#0369a1":"#0f172acc"})}
+document.querySelectorAll("[data-wnlang]").forEach(function(b){b.onclick=function(){applyLang(b.dataset.wnlang)}});
+applyLang(lang);
+/* Accessibility: label emoji-only buttons */
+var LABELS={"📞":"Voice call","📹":"Video call","📷":"Camera","🎙️":"Microphone","🎤":"Microphone","🔇":"Mute","👥":"Members","🚪":"Leave room","‹":"Back","✏️":"Edit","🔔":"Notifications","📋":"Copy"};
+function labelButtons(){document.querySelectorAll("button").forEach(function(b){
+ if(!b.getAttribute("aria-label")){var t=(b.textContent||"").trim();
+  for(var k in LABELS){if(t.indexOf(k)===0&&t.length<=4){b.setAttribute("aria-label",LABELS[k]);break}}
+  if(!b.getAttribute("aria-label")&&b.title)b.setAttribute("aria-label",b.title)}})}
+labelButtons();new MutationObserver(labelButtons).observe(document.body,{childList:true,subtree:true});
+/* Offline banner + error boundary toast */
+function net(){document.getElementById("wnOffline").style.display=navigator.onLine?"none":"block"}
+addEventListener("online",net);addEventListener("offline",net);net();
+addEventListener("error",function(e){if(window.toast)try{toast("⚠️ Kei error bhayo — feri try garnus")}catch(_){}});
+/* Presence honesty: LIVE pill only reflects real room member count text */
+setInterval(function(){var pill=document.querySelector(".livePill"),on=document.getElementById("migOnline");
+ if(pill&&on){var m=/(\d+)\s*online/.exec(on.textContent||"");var n=m?+m[1]:0;
+  pill.textContent=n>0?("● LIVE · "+n+" online"):"○ Rooms open";
+  pill.style.opacity=n>0?"1":".75"}},3000);
+/* Coin order timeline + call history card in Shop */
+var shop=document.getElementById("v-shop");
+if(shop&&!document.getElementById("wnOrderTimeline")){
+ var card=document.createElement("div");card.className="card";card.id="wnOrderTimeline";
+ card.innerHTML="<b>🪙 Coin Order Status</b><div class='wnTimeline'><span class='on'>1. Plan choose</span><span>2. Payment (eSewa/Khalti/PayPal/Bank)</span><span>3. Pending → Verified</span><span>4. Approved → Coin credit</span></div><p class='mut'>Payment sanchhai confirm bhaye pachi matra coin credit huncha. Auto gateway (eSewa/Khalti merchant) setup bhaye pachi auto-credit on huncha; ahile Owner/Merchant verify garchha.</p>";
+ shop.appendChild(card);
+ var hist=document.createElement("div");hist.className="card";hist.id="wnCallHistory";
+ var calls=[];try{calls=JSON.parse(localStorage.getItem("wnCallHistory")||"[]")}catch(e){}
+ hist.innerHTML="<b>📞 Call History</b>"+(calls.length?calls.slice(0,10).map(function(c){return "<p class='mut'>"+String(c.type||"call")+" · "+String(c.who||"")+" · "+new Date(c.t||Date.now()).toLocaleString()+"</p>"}).join(""):"<p class='mut'>Ahile call history chhaina. Call garda yaha record huncha.</p>");
+ shop.appendChild(hist)}
+window.wnLogCall=function(type,who){try{var c=JSON.parse(localStorage.getItem("wnCallHistory")||"[]");
+ c.unshift({type:type,who:who,t:Date.now()});localStorage.setItem("wnCallHistory",JSON.stringify(c.slice(0,50)))}catch(e){}};
+/* Orders skeleton timeout: never stuck on loading */
+setTimeout(function(){var el=document.getElementById("coinOrders");
+ if(el&&/load hudai|Loading orders/.test(el.textContent))
+  el.innerHTML="<p class='mut'>Order ahile chhaina wa load bhayena. <button class='btn s' onclick='location.reload()'>Retry</button></p>"},8000);
+})();
+</script>
+</body></html>
