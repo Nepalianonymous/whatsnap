@@ -6705,3 +6705,37 @@ window.__djJingleApi={playNow:playNow,tick:tick,
  nextAt:function(){return due;},speaking:function(){return speaking;}};
 setInterval(tick,5000);tick();})();
 
+/* v134 smooth-open (Dfn 2026-12-26): hub paint halka,
+   tile contain+content-visibility, img lazy/async,
+   tap delay hataune, scroll contain. Old system same. */
+(function(){'use strict';if(window.__ngf134Boot)return;
+window.__ngf134Boot=1;
+var css=[
+ "#ngf76-hub{contain:layout paint;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}",
+ "#ngf76-hub .n76-tile{content-visibility:auto;contain-intrinsic-size:160px 180px;contain:layout paint style;touch-action:manipulation;-webkit-tap-highlight-color:transparent}",
+ "#ngf76-hub button,#ngf117-side button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}",
+ "#ngf76-hub img{content-visibility:auto}",
+ "body.ngf132-ingame [id$=\"-dialog\"],body.ngf132-ingame #ngf46-ludo{contain:layout paint;overscroll-behavior:contain}",
+ "#ngf133-back{touch-action:manipulation;-webkit-tap-highlight-color:transparent}"
+].join("");
+var st=document.createElement('style');st.id='ngf134-css';
+st.textContent=css;
+(document.head||document.documentElement).appendChild(st);
+var done=false;
+function lazyImgs(){
+ try{document.querySelectorAll('#ngf76-hub img').forEach(function(im){
+  if(!im.getAttribute('loading'))im.setAttribute('loading','lazy');
+  if(!im.getAttribute('decoding'))im.setAttribute('decoding','async');
+ });}catch(_){}}
+function arm(){
+ if(done)return;done=true;lazyImgs();
+ setTimeout(lazyImgs,1500);setTimeout(lazyImgs,4000);}
+window.addEventListener('pointerdown',function(e){
+ try{if(e.target&&e.target.closest&&
+  e.target.closest('#gfcard,#gl,.n76-tile'))arm();}catch(_){}
+},true);
+if(document.readyState!=='loading')setTimeout(arm,2500);
+else document.addEventListener('DOMContentLoaded',
+ function(){setTimeout(arm,2500);});
+window.__ngf134API={version:134,lazy:lazyImgs};
+})();
