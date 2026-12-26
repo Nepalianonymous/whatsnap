@@ -621,9 +621,9 @@ function profileBadges(){const B=[],posts=myPosts().length,st=gameStats(),sent=s
 function badgeHtml(r){if(r==="owner")return'<span class="badge owner">👑 OWNER · CEO · MD</span>';if(r==="admin")return'<span class="badge admin">🔴 ADMIN</span>';if(r==="mod")return'<span class="badge mod">🔵 MOD</span>';if(r==="dmod")return'<span class="badge dmod">🟢 D-MOD</span>';if(r==="merchant")return'<span class="badge merchant">🏪 MERCHANT</span>';if(r==="mentor")return'<span class="badge mentor">🧭 MENTOR</span>';return""}
 function renderMe(){const n=user&&user.email===OWNER_EMAIL?"djneshan":displayName();
  $("myName").textContent=n;$("profName").textContent=n;$("myBadge").innerHTML=badgeHtml(myRole);
- $("mySub").textContent="Lv."+level()+" · 🪙 "+coins+" · "+myWid();$("xpFill").style.width=Math.min(100,xp%100)+"%";
+ $("mySub").textContent="Lv."+level()+" · 🪙 "+coins;$("xpFill").style.width=Math.min(100,xp%100)+"%";
  const src=photo||(user&&user.photoURL)||"logo.png";$("myAv").src=src;$("profAv").src=src;
- $("profWid").textContent=myWid();$("myWid").textContent=myWid();$("shopCoins").textContent=coins;const gc=$("giftCoins");if(gc)gc.textContent=coins;
+ $("profWid").textContent="";$("myWid").textContent=n;$("shopCoins").textContent=coins;const gc=$("giftCoins");if(gc)gc.textContent=coins;
  $("profBadges").innerHTML=badgeHtml(myRole)+' <span class="badge">⭐ Lv.'+level()+'</span> <span class="badge">🪙 '+coins+'</span> <span class="badge">👑 VIP '+Math.min(10,level())+'</span>';
  renderProfilePage(n,src);$("homeHello").textContent="Namaste, "+n+" 🙏";$("myDot").className="dot"+(invisible?"":" on");
  $("adminCard").classList.toggle("hide",!["owner","admin","mod","dmod","merchant","mentor"].includes(myRole));
@@ -733,7 +733,11 @@ $("aGo").onclick=async()=>{if(authBusy)return;invisible=$("aInv").checked;
  if(!navigator.onLine){$("authMsg").textContent="❌ Internet chhaina — WiFi/mobile data ON garera feri try garnus.";return}
  authBusy=true;$("aGo").disabled=true;$("aGo").style.opacity=.6;$("authMsg").textContent="⏳ Login gardai…";
  try{try{await auth.setPersistence($("aAuto").checked?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION)}catch(e){}
-  if(mode==="signup"){let c;
+  if(mode==="signup"){const _sn=$("aName").value.trim();
+   if(_sn){try{const s=await db.collection("users").limit(300).get();let dup=false;
+    s.forEach(d=>{if(String(d.data().name||"").trim().toLowerCase()===_sn.toLowerCase())dup=true});
+    if(dup){$("authMsg").textContent="❌ Yo name already chha — duplicate ID mildaina, arko name rakhnus.";authBusy=false;$("aGo").disabled=false;$("aGo").style.opacity=1;return}}catch(e){}}
+   let c;
    try{c=await authRetry(()=>auth.createUserWithEmailAndPassword(email,pass))}
    catch(e){if(e.code==="auth/email-already-in-use"){ // pahilo try ma account banera response harayeko huna sakchha
      await authRetry(()=>auth.signInWithEmailAndPassword(email,pass));$("authMsg").textContent="✅ Login bhayo!";return}
@@ -759,7 +763,21 @@ $("aForgot").onclick=async()=>{const em=$("aEmail").value.trim().toLowerCase();i
 $("aPass").addEventListener("keydown",e=>{if(e.key==="Enter")$("aGo").click()});
 $("aGuest").onclick=()=>{guest=true;user=null;myRole="member";enterApp()};
 $("outBtn").onclick=async()=>{await setPresence(false);if(peer)peer.destroy();await auth.signOut().catch(()=>{});location.reload()};
-auth.onAuthStateChanged(async u=>{if(u){user=u;guest=false;myRole=u.email===OWNER_EMAIL?"owner":"member";
+auth.onAuthStateChanged(async u=>{if(u){user=u;guest=false;
+  /* v30: Gmail approved/verified bhaye pachi matra ID register/enter.
+     Google sign-in verified huncha; email/password lai verify link chahinchha. */
+  const _isGoogle=(u.providerData||[]).some(p=>p.providerId==="google.com");
+  if(!u.emailVerified&&!_isGoogle&&u.email!==OWNER_EMAIL){
+   const g=document.getElementById("wnVerifyGate");
+   if(g){g.style.display="flex";const ve=document.getElementById("wnVerifyEmail");
+    if(ve)ve.textContent=u.email||"";
+    document.getElementById("wnVerifyCheck").onclick=async()=>{await u.reload();
+     if(u.emailVerified){g.style.display="none";location.reload()}
+     else toast("✉️ Ahile verify bhayena — email ko link click garnuhos")};
+    document.getElementById("wnVerifyResend").onclick=async()=>{
+     try{await u.sendEmailVerification();toast("✉️ Verify email feri pathaiyo")}catch(e){toast("❌ "+aErr(e))}};
+    document.getElementById("wnVerifyOut").onclick=async()=>{await auth.signOut().catch(()=>{});location.reload()};}
+   return}myRole=u.email===OWNER_EMAIL?"owner":"member";
   if(myRole!=="owner"){try{let r=await db.collection("roles").doc(u.email).get();
    if(!r.exists)r=await db.collection("roles").doc(u.uid).get();
    if(r.exists)myRole=r.data().role||"member"}catch(e){}}
@@ -1644,11 +1662,12 @@ $("seatLeave").onclick=()=>postRoom("🪑 "+displayName()+" seat chhodyo","sys")
 $("micBtn").onclick=async()=>{try{if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;$("micBtn").textContent="🎤 Mic On"}
  else{micStream=await navigator.mediaDevices.getUserMedia({audio:true});$("micBtn").textContent="🔇 Mic Off";toast("🎤 Mic on")}}catch(e){toast("🎤 Mic permission chahinchha")}};
 /* FRIENDS */
-$("copyWid").onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(myWid());toast("📋 ID copied")};
-$("shareWid").onclick=()=>{const t="WhatsNep ma mero ID: "+myWid()+" — https://nepalianonymous.github.io/whatsnap/";
+$("copyWid").onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(displayName());toast("📋 Name copied — sathi le name bata add garna sakchha")};
+$("shareWid").onclick=()=>{const t="WhatsNep ma malai name bata add garnus: "+displayName()+" — https://nepalianonymous.github.io/whatsnap/";
  if(navigator.share)navigator.share({text:t});else if(navigator.clipboard){navigator.clipboard.writeText(t);toast("📋 Share text copied")}};
-$("addFriend").onclick=async()=>{let id=$("friendId").value.trim().toLowerCase().replace(/\s+/g,"");
- if(!id)return toast("Sathi ko WhatsNep ID halnus");
+$("addFriend").onclick=async()=>{let raw=$("friendId").value.trim();
+ if(!raw)return toast("Sathi ko real name halnus");
+ let id=raw.toLowerCase().replace(/\s+/g,"");
  if(!id.startsWith("whatsnep-"))id="whatsnep-"+id.replace(/^whatsnap-/,"");
  if(!user)return toast("Login garnus pahila — guest ma friend add hudaina");
  if(id===myWid())return toast("Afai lai hoina 😄");
@@ -1659,10 +1678,16 @@ $("addFriend").onclick=async()=>{let id=$("friendId").value.trim().toLowerCase()
    if(d.exists){to=d.data().uid||d.data().ownerUid||"";toName=d.data().name||""}}catch(e){lookErr=(e&&e.code)||""}
   /* 2) Purano user (index nabhayeko) ko lagi users query fallback */
   if(!to){try{const s=await db.collection("users").where("wid","==",id).limit(1).get();
-   if(!s.empty){to=s.docs[0].id;toName=s.docs[0].data().name||""}}catch(e){lookErr=(e&&e.code)||lookErr}}
+   if(!s.empty){to=s.docs[0].id;toName=s.docs[0].data().name||"";id=s.docs[0].data().wid||id}}catch(e){lookErr=(e&&e.code)||lookErr}}
+  /* 3) v30: real name bata add — duplicate name ma online/latest eutai */
+  if(!to){try{const s=await db.collection("users").limit(300).get();let best=null;
+   s.forEach(d=>{const x=d.data();if(String(x.name||"").trim().toLowerCase()===raw.trim().toLowerCase()){
+    const sc=((x.online&&Date.now()-(x.last||0)<120000)?1e15:0)+(x.last||0);
+    if(!best||sc>best._sc)best=Object.assign({_sc:sc,uid:d.id},x)}});
+   if(best){to=best.uid;toName=best.name||raw;id=best.wid||id}}catch(e){lookErr=(e&&e.code)||lookErr}}
   if(!to)return toast(lookErr==="permission-denied"
    ?"❌ Permission error (permission-denied) — sathi le app reload garera 1 choti login garnu parchha"
-   :"❌ ID bhettiyena — sathi le 1 choti login garera app kholeko hunu parchha, ID feri check garnus");
+   :"❌ Name bhettiyena — sathi le 1 choti login garera app kholeko hunu parchha, real name feri check garnus");
   if(to===user.uid)return toast("Afai lai hoina 😄");
   const already=await db.collection("users").doc(user.uid).collection("friends").doc(to).get().catch(()=>null);
   if(already&&already.exists)return toast("✅ "+maskEmail(toName||"Sathi")+" pahilai friend chha");
@@ -1689,7 +1714,7 @@ function watchRequests(){if(!user)return;
    notify("👥 "+maskEmail(r.fromName||"Sathi")+" le friend request pathayo",
     {title:"WhatsNep friend request 👥",tag:"friend-request"}));
   prevReqIds=new Set(rs.map(r=>r.id));
-  $("reqBox").innerHTML=rs.map(r=>'<div class="row"><span class="grow"><b>'+esc(maskEmail(r.fromName))+'</b><br><span class="mut">'+esc(r.fromWid||"")+'</span></span><button class="btn s" data-acc="'+r.id+'" data-from="'+r.from+'" data-wid="'+esc(r.fromWid||"")+'" data-nm="'+esc(maskEmail(r.fromName))+'">Accept</button><button class="btn g s" data-rej="'+r.id+'">✖</button></div>').join("");
+  $("reqBox").innerHTML=rs.map(r=>'<div class="row"><span class="grow"><b>'+esc(maskEmail(r.fromName))+'</b><br><span class="mut">'+'Friend request'+'</span></span><button class="btn s" data-acc="'+r.id+'" data-from="'+r.from+'" data-wid="'+esc(r.fromWid||"")+'" data-nm="'+esc(maskEmail(r.fromName))+'">Accept</button><button class="btn g s" data-rej="'+r.id+'">✖</button></div>').join("");
   $("reqBox").querySelectorAll("[data-acc]").forEach(b=>b.onclick=async()=>{try{
    await db.collection("users").doc(user.uid).collection("friends").doc(b.dataset.from)
     .set({uid:b.dataset.from,name:b.dataset.nm,wid:b.dataset.wid,t:Date.now()});
@@ -1708,14 +1733,15 @@ async function renderFriends(){const el=$("friendList");
  if(!user){el.innerHTML='<div class="card"><p class="mut">Login garda friend list cloud ma save huncha.</p></div>';return}
  try{const s=await db.collection("users").doc(user.uid).collection("friends").get();const fs=[];
   s.forEach(d=>fs.push(Object.assign({uid:d.id},d.data())));
-  if(!fs.length){el.innerHTML='<div class="card"><p class="mut">Friend chhaina — ID bata add garnus 👆</p></div>';return}
+  if(!fs.length){el.innerHTML='<div class="card"><p class="mut">Friend chhaina — name bata add garnus 👆</p></div>';return}
   const rows=await Promise.all(fs.map(async f=>{let on=false,ph="logo.png",st="";
    try{const u=await db.collection("users").doc(f.uid).get();
     if(u.exists){on=!!u.data().online&&Date.now()-u.data().last<120000;ph=u.data().photo||ph;st=u.data().status||""}}catch(e){}
    return Object.assign({},f,{on:on,ph:ph,st:st})}));
-  rows.sort((a,b)=>b.on-a.on);
+  const _seen={};const _dedup=rows.filter(f=>{const k=String(f.name||f.uid).trim().toLowerCase();if(_seen[k])return false;_seen[k]=1;return true});
+  rows.length=0;rows.push(..._dedup);rows.sort((a,b)=>b.on-a.on);
   el.innerHTML='<p class="mut" style="margin:10px 0">🟢 Online '+rows.filter(r=>r.on).length+" · ⚪ Offline "+rows.filter(r=>!r.on).length+"</p>"+
-   rows.map(f=>'<div class="row"><img class="av sm" src="'+esc(f.ph)+'"><span class="dot'+(f.on?" on":"")+'"></span><span class="grow"><b>'+esc(maskEmail(f.name))+'</b><br><span class="mut">'+esc(f.st||f.wid||"")+'</span></span><button class="btn g s" data-pm="'+esc(f.wid)+'" data-nm="'+esc(maskEmail(f.name))+'">💬</button><button class="btn g s" data-call="'+esc(f.wid)+'">📞</button><button class="btn g s" data-vcall="'+esc(f.wid)+'">📹</button></div>').join("");
+   rows.map(f=>'<div class="row"><img class="av sm" src="'+esc(f.ph)+'"><span class="dot'+(f.on?" on":"")+'"></span><span class="grow"><b>'+esc(maskEmail(f.name))+'</b><br><span class="mut">'+esc(f.st||(f.on?"Online":"Offline"))+' · Profile hernus tap garnus</span></span><button class="btn g s" data-pm="'+esc(f.wid)+'" data-nm="'+esc(maskEmail(f.name))+'">💬</button><button class="btn g s" data-call="'+esc(f.wid)+'">📞</button><button class="btn g s" data-vcall="'+esc(f.wid)+'">📹</button></div>').join("");
   el.querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>openChat(b.dataset.pm,b.dataset.nm));
   el.querySelectorAll("[data-call]").forEach(b=>b.onclick=()=>startCall(b.dataset.call,false));
   el.querySelectorAll("[data-vcall]").forEach(b=>b.onclick=()=>startCall(b.dataset.vcall,true));
@@ -1999,10 +2025,18 @@ $("pPhoto").onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Im
   const s=Math.min(img.width,img.height);x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,256,256);
   photo=c.toDataURL("image/jpeg",.82);store.set("photo",photo);renderMe();toast("🖼️ Photo ready — Save garnus")};
  img.src=URL.createObjectURL(f)};
-$("pSave").onclick=async()=>{if($("pName").value.trim()){myNameS=$("pName").value.trim();store.set("name",myNameS)}
+$("pSave").onclick=async()=>{const _newName=$("pName").value.trim();
+ if(_newName&&user&&_newName.toLowerCase()!==displayName().toLowerCase()){
+  try{const s=await db.collection("users").limit(300).get();let dup=false;
+   s.forEach(d=>{if(d.id!==user.uid&&String(d.data().name||"").trim().toLowerCase()===_newName.toLowerCase())dup=true});
+   if(dup)return toast("❌ Yo name already chha — duplicate ID/name mildaina, arko name rakhnus")}catch(e){}}
+ if(_newName){myNameS=_newName;store.set("name",myNameS)}
  store.set("bio",$("pBio").value.trim());store.set("gender",$("pGender").value);store.set("nick",$("pNick").value.trim());store.set("country",$("pCountry").value.trim());store.set("status",$("pStatus").value.trim());
  const cid=$("pWid").value.trim().toLowerCase().replace(/^whatsnep-/,"");
- if(cid){if(!/^[a-z0-9_.-]{3,20}$/.test(cid))return toast("ID 3-20 char: a-z 0-9 _ . -");customId=cid;store.set("customId",cid)}
+ if(cid){if(!/^[a-z0-9_.-]{3,20}$/.test(cid))return toast("Username 3-20 char: a-z 0-9 _ . -");
+  if(user){try{const d=await db.collection("widIndex").doc("whatsnep-"+cid).get();
+   if(d.exists&&d.data().uid&&d.data().uid!==user.uid)return toast("❌ Yo username already chha — duplicate mildaina")}catch(e){}}
+  customId=cid;store.set("customId",cid)}
  if(user&&myNameS)await user.updateProfile({displayName:myNameS}).catch(()=>{});
  renderMe();setPresence(true);toast("✅ Profile saved")};
 $("pPassBtn").onclick=async()=>{if(!user)return toast("Login garnus");const p=$("pPass").value;
@@ -2018,21 +2052,24 @@ function drawAdminUsers(){const q=($("adminSearch").value||"").toLowerCase();
  const rows=adminUsersData.filter(u=>!q||String(u.name).toLowerCase().includes(q)||String(u.wid||"").toLowerCase().includes(q));
  $("adminUsers").innerHTML=rows.length?rows.slice(0,60).map(u=>{
   const nm=maskEmail(u.name||"WhatsNep user"),on=u.online&&Date.now()-(u.last||0)<120000;
-  return "<tr><td><b style='color:"+nameColor(nm)+"'>"+esc(nm)+"</b><br><span class='mut'>"+esc(u.wid||"")+"</span></td>"+
+  return "<tr style='cursor:pointer' title='Profile hernus'><td><b>"+esc(nm)+"</b></td>"+
   "<td>⭐ Lv."+(u.level||1)+"</td><td><span class='pill "+(on?"on":"off")+"'>"+(on?"● Online":"○ Offline")+"</span></td>"+
   "<td class='mut'>"+(u.last?new Date(u.last).toLocaleString([],{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}):"—")+"</td></tr>"}).join("")
   :'<tr><td colspan="4" class="mut">No users found.</td></tr>'}
 $("adminSearch").oninput=drawAdminUsers;
 async function renderAdmin(){watchCoinOrders();if(!["owner","admin","mod","dmod","merchant","mentor"].includes(myRole))return;
  try{const u=await db.collection("users").get();let on=0;adminUsersData=[];
-  u.forEach(d=>{const x=d.data();adminUsersData.push(x);if(x.online&&Date.now()-x.last<120000)on++});
+  u.forEach(d=>{const x=d.data();x.uid=d.id;adminUsersData.push(x)});
+  /* v30 dedupe: eutai name ko duplicate ID eutai matra (online/latest) */
+  adminUsersData=(window.wnDedupeByName?wnDedupeByName(adminUsersData):adminUsersData);
+  on=adminUsersData.filter(x=>x.online&&Date.now()-(x.last||0)<120000).length;
   adminUsersData.sort((a,b)=>(b.last||0)-(a.last||0));
   let staffN="—";
   if(["owner","admin"].includes(myRole)){const r=await db.collection("roles").get();staffN=r.size;
    const rows=[];r.forEach(d=>rows.push('<div class="row"><span class="grow"><b>'+esc(maskEmail(d.id))+"</b></span>"+badgeHtml(d.data().role)+"</div>"));
    $("staffList").innerHTML=rows.length?"<b>🛡️ Staff</b>"+rows.join(""):'<p class="mut">Staff chhaina.</p>'}
   const stat=(v,l)=>'<div class="stat"><div class="v">'+v+'</div><div class="l">'+l+"</div></div>";
-  $("adminStats").innerHTML=stat(u.size,"👥 Total Users")+stat(on,"🟢 Online Now")+stat(allRooms().length,"💬 Rooms")+stat(staffN,"🛡️ Staff Roles");
+  $("adminStats").innerHTML=stat(adminUsersData.length,"👥 Total Users")+stat(on,"🟢 Online Now")+stat(allRooms().length,"💬 Rooms")+stat(staffN,"🛡️ Staff Roles");
   drawAdminUsers();
  }catch(e){$("adminStats").innerHTML='<p class="mut">Stats load bhayena.</p>'}}
 $("roleSet").onclick=async()=>{const key=$("roleEmail").value.trim().toLowerCase(),role=$("roleSel").value;
@@ -2197,7 +2234,8 @@ async function exBoard(){const b=$("exBody");const st=(typeof gameStats==="funct
  b.innerHTML=exCard('<b>🏆 My Rank Card</b><p class="mut" style="margin-top:6px">⭐ Lv.'+level()+' · 🪙 '+coins+' coin · 🎮 '+(st.w||0)+' win · 🎁 '+store.get("giftSent",0)+' gift sent</p>')+
   '<div id="exBoardList">'+exEmpty("Leaderboard load hudai...")+'</div>';
  let rows=[];if(user){try{const s=await db.collection("users").limit(50).get();
-  rows=s.docs.map(d=>d.data()).filter(u=>u.name).sort((a,c)=>(c.level||c.xp||0)-(a.level||a.xp||0)).slice(0,20)}catch(e){}}
+  rows=s.docs.map(d=>d.data()).filter(u=>u.name);
+  rows=(window.wnDedupeByName?wnDedupeByName(rows):rows).sort((a,c)=>(c.level||c.xp||0)-(a.level||a.xp||0)).slice(0,20)}catch(e){}}
  $("exBoardList").innerHTML=rows.length?rows.map((u,i)=>'<div class="row"><span class="ic">'+["🥇","🥈","🥉"][i]||"🏅"+'</span><span class="grow"><b>'+esc(maskEmail(u.name))+'</b><span class="mut">Lv.'+(u.level||1)+' · '+(u.country||"Nepal")+'</span></span></div>').join("")
   :exEmpty("Login gareka member haru ko rank yaha dekhincha 🏆")}
 
@@ -2208,15 +2246,16 @@ function exRewards(){const b=$("exBody");
  const done=exLocal("missions",{});
  b.innerHTML=exCard('<b>🎡 Daily Spin</b><p class="mut" style="margin:6px 0">Din ma 1 free spin — 10 dekhi 200 coin samma!</p>'+
   '<div id="exSpinOut" style="font-size:34px;text-align:center;padding:8px">🎡</div>'+
-  '<button class="btn o s" id="exSpinBtn">'+(spun?"🎡 Extra Spin (50 coin)":"🎡 Free Spin Garnus")+'</button>')+
+  '<button class="btn o s" id="exSpinBtn" '+(spun?'disabled style="opacity:.55"':"")+'>'+(spun?"🎡 Aaja ko Spin Bhayo — Bholi Feri":"🎡 Free Spin Garnus (Din ma 1)")+'</button>')+
   exCard('<b>🔥 Login Streak: '+streak.n+' din</b><p class="mut" style="margin:6px 0">Har din auda streak badhchha, 7 din ma bonus!</p>'+
   '<button class="btn s" id="exStreakBtn">🔥 Aaja ko Streak Claim</button>')+
   exCard('<b>🎯 Daily Missions</b>'+missions.map(m=>'<p style="margin:8px 0">'+m[1]+' <span class="mut">+'+m[2]+' coin</span> '+
    (done[m[0]]===exDay()?'<span class="badge">✅ Done</span>':'<button class="btn g s" data-exmis="'+m[0]+'" data-amt="'+m[2]+'">Claim</button>')+'</p>').join(""))+
   exCard('<b>🏅 Weekly Event</b><p class="mut" style="margin:6px 0">Yo hapta 5 game jitnus — 300 coin bonus (game win bata auto count).</p>'+
   '<button class="btn s" id="exWeeklyBtn">🏅 Weekly Bonus Claim</button>');
- $("exSpinBtn").onclick=()=>{if(spun&&coins<50)return toast("🪙 50 coin chahinchha extra spin lai");
-  if(spun)addCoins(-50);const prizes=[10,20,30,50,50,80,100,200];let i=0;
+ let spinBusy=false;
+ $("exSpinBtn").onclick=()=>{if(spinBusy)return;if(exLocal("spinDay","")===exDay())return toast("🎡 Aaja ko spin bhaisakyo — bholi feri (din ma 1 matra)");
+  spinBusy=true;$("exSpinBtn").disabled=true;const prizes=[10,20,30,50,50,80,100,200];let i=0;
   const iv=setInterval(()=>{$("exSpinOut").textContent="🪙 "+prizes[Math.floor(Math.random()*prizes.length)];if(++i>14){clearInterval(iv);
    const win=prizes[Math.floor(Math.random()*prizes.length)];$("exSpinOut").textContent="🎉 +"+win+" coin";
    exSave("spinDay",exDay());addCoins(win);addXp(10);notify("🎡 Spin bata +"+win+" coin");setTimeout(exRewards,1600)}},90)};
@@ -2499,7 +2538,10 @@ function play(name){
  if(name==="lowcard"){var a=card(),b=card();out("<p>🃏 Tapai: <b>"+a.t+"</b> · CPU: <b>"+b.t+"</b></p><p>"+(a.v<b.v?"🏆 Low card tapai jityo!":a.v>b.v?"CPU jityo":"Draw")+"</p>");return}
  if(name==="teenpatti"){var a=hand3(),b=hand3(),sa=handScore(a),sb=handScore(b);
   out("<p>🂡 Tapai: <b>"+a.map(function(c){return c.t}).join(" ")+"</b><br>CPU: <b>"+b.map(function(c){return c.t}).join(" ")+"</b></p><p>"+(sa>sb?"🏆 Tapai jityo (free chips)":sa<sb?"CPU jityo":"Draw")+"</p><p class='mut'>Virtual free chips matra — real paisa gambling hoina.</p>");return}
- if(name==="spin"){var prizes=[0,5,10,20,50,5,10,100],p=prizes[rnd(prizes.length)];
+ if(name==="spin"){var _sd=new Date().toDateString();var _last="";try{_last=JSON.parse(localStorage.getItem("whatsnep2-ex-spinDay")||'""')}catch(e){}
+  if(_last===_sd){out("<p>🎡 Aaja ko spin bhaisakyo — bholi feri (din ma 1 matra)</p>");return}
+  try{localStorage.setItem("whatsnep2-ex-spinDay",JSON.stringify(_sd))}catch(e){}
+  var prizes=[0,5,10,20,50,5,10,100],p=prizes[rnd(prizes.length)];
   if(p>0&&window.addCoins){addCoins(p);wnLedger("spin",p,"Ultimate spin")}
   out("<p>🎡 Spin result: <b>+"+p+" coin</b></p>");return}
  if(name==="trivia"){var q=QUIZ[rnd(QUIZ.length)];out("<p>❓ "+esc(q[0])+"</p>"+q[1].map(function(o,i){return "<button class='btn s wnQuiz' data-i='"+i+"'>"+esc(o)+"</button> "}).join(""));
@@ -2600,4 +2642,125 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 setInterval(buildBar,3000);
 })();
 </script>
+<!-- WhatsNep v30: dedupe, Gmail-verify gate, spin 1/day, lang in Settings, real-name, ID hide, clear text -->
+<style>
+/* Simple best design: clear text everywhere */
+body{color:#F2F5FF!important}
+.mut,.pfMeta,.pfNick{color:#C7D0E6!important}
+#msgs,#chatMsgs{background:#0D111B!important;color:#F2F5FF!important}
+.mline,.mbody,.msg{color:#F2F5FF!important}
+.mline.sys span,.mline.game .mbody,.mline.giftline .mbody{background:#1B2233!important;color:#F2F5FF!important}
+.mname{color:#7DD3FC!important}
+.mtime{color:#9AA5BF!important}
+input,textarea,select,.inp{background:#131827!important;color:#F2F5FF!important;border:1px solid #2A3550!important}
+input::placeholder,textarea::placeholder{color:#9AA5BF!important}
+.card,.row{background:#131827!important;color:#F2F5FF!important}
+.atable td,.atable th{color:#F2F5FF!important}
+#wnLangBar{display:none!important}
+.wnSettingsLang{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.wnSettingsLang button{border:1px solid #2A3550;background:#1B2233;color:#F2F5FF;border-radius:999px;padding:10px 16px;font-weight:800;min-height:44px;cursor:pointer}
+.wnSettingsLang button.on{background:#8B7BFF;color:#fff}
+#wnProfileSheet{position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center}
+#wnProfileSheet .box{background:#131827;color:#F2F5FF;width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:20px;max-height:85vh;overflow:auto}
+#wnVerifyGate{position:fixed;inset:0;z-index:99999;background:#070910;color:#F2F5FF;display:none;align-items:center;justify-content:center;padding:20px}
+#wnVerifyGate .box{background:#131827;border-radius:24px;padding:24px;max-width:420px;width:100%;text-align:center}
+</style>
+<div id="wnVerifyGate" role="dialog" aria-label="Email verify"><div class="box">
+<h2>✉️ Gmail Verify Garnuhos</h2>
+<p class="mut">ID register huna Gmail approved/verified hunu parchha. Email ma aayeko verify link click garnuhos, ani tala button thichnuhos.</p>
+<p class="mut" id="wnVerifyEmail"></p>
+<button class="btn" id="wnVerifyCheck" style="width:100%;margin-top:10px">✅ Verify Bhayo — Check Garnus</button>
+<button class="btn g" id="wnVerifyResend" style="width:100%;margin-top:8px">✉️ Verify Email Feri Pathaunus</button>
+<button class="btn g" id="wnVerifyOut" style="width:100%;margin-top:8px">Logout</button>
+</div></div>
+<div id="wnProfileSheet" role="dialog" aria-label="Profile"><div class="box" id="wnProfileBox"></div></div>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function norm(n){return String(n||"").trim().toLowerCase().replace(/\s+/g," ")}
+/* 1) Language floating bar hide -> Settings card in Profile */
+var bar=$("wnLangBar");if(bar)bar.remove();
+var prof=$("v-profile");
+if(prof&&!$("wnSettingsCard")){
+ var card=document.createElement("div");card.className="card";card.id="wnSettingsCard";
+ card.innerHTML="<b>⚙️ Settings — Language / Bhasa</b><p class='mut' style='margin:6px 0'>Language yaha bata change garnuhos.</p>"+
+ "<div class='wnSettingsLang'><button data-wnlang2='en'>EN English</button><button data-wnlang2='ne'>नेपाली</button><button data-wnlang2='roman'>Roman</button></div>";
+ var foot=prof.querySelector(".foot");if(foot)prof.insertBefore(card,foot);else prof.appendChild(card);
+ card.querySelectorAll("[data-wnlang2]").forEach(function(b){
+  b.classList.toggle("on",(localStorage.getItem("wnLang")||"en")===b.dataset.wnlang2);
+  b.onclick=function(){var old=document.querySelector("[data-wnlang='"+b.dataset.wnlang2+"']");
+   localStorage.setItem("wnLang",b.dataset.wnlang2);
+   card.querySelectorAll("[data-wnlang2]").forEach(function(x){x.classList.toggle("on",x===b)});
+   if(window.toast)toast("🌐 Language: "+b.textContent);setTimeout(function(){location.reload()},400)};});
+}
+/* 2) Hide whatsnep-xxxx ID everywhere visible; real name only */
+function hideIds(root){
+ (root||document).querySelectorAll("*").forEach(function(el){
+  if(el.children.length===0&&el.textContent&&/whatsnep-[a-z0-9_.-]+/i.test(el.textContent)
+     &&!/INPUT|TEXTAREA|SELECT|OPTION|SCRIPT|STYLE/.test(el.tagName)){
+   el.textContent=el.textContent.replace(/whatsnep-[a-z0-9_.-]+/gi,"").replace(/·\s*$/,"").trim();
+  }});
+ document.querySelectorAll("input,textarea").forEach(function(el){
+  if(el.placeholder&&/whatsnep-/i.test(el.placeholder))
+   el.placeholder=el.placeholder.replace(/whatsnep-xxxx/gi,"name").replace(/\(whatsnep-[^)]*\)/gi,"").trim();
+ });
+ var my=$("myWid");if(my&&window.displayName)my.textContent=displayName();
+ var pw=$("profWid");if(pw)pw.textContent="";
+ var ms=$("mySub");if(ms&&/whatsnep-/i.test(ms.textContent))ms.textContent=ms.textContent.replace(/\s*·\s*whatsnep-[a-z0-9_.-]+/i,"");
+}
+hideIds();var _hideT=null;new MutationObserver(function(){if(_hideT)return;_hideT=setTimeout(function(){_hideT=null;hideIds()},900)}).observe(document.body,{childList:true,subtree:true});
+/* Friends card labels -> real name */
+document.querySelectorAll("#v-friends .card b").forEach(function(b){
+ if(/My WhatsNep ID/.test(b.textContent))b.textContent="👤 Mero Profile";
+ if(/Add Friend by ID/.test(b.textContent))b.textContent="➕ Add Friend by Name";});
+var fi=$("friendId");if(fi)fi.placeholder="Sathi ko real name (e.g. Rupa Sapkota)";
+var cp=$("copyWid");if(cp)cp.textContent="📋 Name Copy";
+var sh=$("shareWid");if(sh)sh.textContent="↗ Share";
+var gw=$("grantWid");if(gw)gw.placeholder="Direct coin dine user name";
+var pwid=$("pWid");if(pwid){pwid.placeholder="Username (unique, duplicate mildaina)";}
+var mail=document.getElementById("exMailTo");if(mail)mail.placeholder="Sathi ko real name";
+/* 3) Profile view sheet (friends/admin/discover click) */
+window.wnShowProfile=function(p){
+ var sheet=$("wnProfileSheet"),box=$("wnProfileBox");if(!sheet)return;
+ var on=p.online&&Date.now()-(p.last||0)<120000;
+ box.innerHTML="<div style='text-align:center'><img src='"+esc(p.photo||"logo.png")+"' style='width:96px;height:96px;border-radius:50%;object-fit:cover'>"+
+ "<h2 style='margin:8px 0 2px'>"+esc(p.name||"WhatsNep user")+"</h2>"+
+ "<p class='mut'>"+(on?"🟢 Online":"⚪ Offline")+" · ⭐ Lv."+(p.level||1)+(p.country?" · "+esc(p.country):"")+"</p>"+
+ (p.bio?"<p>"+esc(p.bio)+"</p>":"")+(p.status?"<p class='mut'>"+esc(p.status)+"</p>":"")+
+ "<div style='display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap'>"+
+ (p.wid?"<button class='btn s' id='wnPfDm'>💬 Message</button><button class='btn s' id='wnPfCall'>📞 Call</button><button class='btn s' id='wnPfVideo'>📹 Video</button>":"")+
+ "<button class='btn g s' id='wnPfClose'>Close</button></div></div>";
+ sheet.style.display="flex";
+ $("wnPfClose").onclick=function(){sheet.style.display="none"};
+ sheet.onclick=function(e){if(e.target===sheet)sheet.style.display="none"};
+ if(p.wid){$("wnPfDm").onclick=function(){sheet.style.display="none";if(window.openChat)openChat(p.wid,p.name)};
+  $("wnPfCall").onclick=function(){sheet.style.display="none";if(window.startCall)startCall(p.wid,false)};
+  $("wnPfVideo").onclick=function(){sheet.style.display="none";if(window.startCall)startCall(p.wid,true)};}
+};
+document.addEventListener("click",function(e){
+ var row=e.target.closest?e.target.closest("#friendList .row,#adminUsers tr"):null;
+ if(!row||e.target.closest("button"))return;
+ var nm=(row.querySelector("b")||{}).textContent||"";
+ if(!nm||!window.db)return;
+ db.collection("users").where("name","==",nm.trim()).limit(5).get().then(function(s){
+  var best=null;s.forEach(function(d){var x=d.data();x.uid=d.id;
+   if(!best||(x.last||0)>(best.last||0))best=x});
+  if(best)wnShowProfile(best);else wnShowProfile({name:nm.trim()});
+ }).catch(function(){wnShowProfile({name:nm.trim()})});
+});
+/* 4) Dedupe helper for lists rendered later */
+window.wnDedupeByName=function(rows){
+ var map={};
+ (rows||[]).forEach(function(r){
+  var k=norm(r.name);if(!k)return;
+  var cur=map[k];
+  var score=function(x){return ((x.online&&Date.now()-(x.last||0)<120000)?1e15:0)+(x.last||0)+(x.level||0)*1e6};
+  if(!cur||score(r)>score(cur))map[k]=r;});
+ return Object.values(map);
+};
+})();
+</script>
+
 </body></html>
