@@ -476,7 +476,7 @@ nav button.on::after{content:"";position:absolute;bottom:5px;left:50%;transform:
 <div style="flex:1;min-width:0"><b id="chatName">Friend</b><br><span class="mut" id="chatSub"></span></div>
 <button class="btn g s" id="callVoice" title="Voice call">📞</button><button class="btn g s" id="callVideo" title="Video call">📹</button></div>
 <div id="chatMsgs"></div>
-<div class="composer"><button id="mediaBtn" style="background:#0D111B" title="Photo / Video pathaune">📷</button><input type="file" id="mediaFile" accept="image/*,video/*" class="hide"><button id="voiceMsgBtn" style="background:#0D111B" title="Voice message">🎙️</button><input id="chatInput" placeholder="Message..."><button id="chatSend">➤</button></div><p class="mut" style="margin:4px 2px">📷 Photo/Video · 🎙️ Voice message · 📞 Voice call · 📹 Video call — duijana online + app khulla hunu parchha</p></div>
+<div class="composer"><button id="mediaBtn" style="background:#0D111B" title="Photo / Video pathaune">📷</button><input type="file" id="mediaFile" accept="image/*,video/*" class="hide"><button id="voiceMsgBtn" style="background:#0D111B" title="Voice message">🎙️</button><input id="chatInput" placeholder="Message..."><button id="chatSend">➤</button></div><p class="mut" style="margin:4px 2px">📷 Photo/Video · 🎙️ Voice message · 📞 Voice call · 📹 Video call — message/voice offline pani jancha · call ko lagi duijana online + app khulla</p></div>
 
 <div class="view hide" id="v-shop"><h2>🛍️ Shop</h2><p class="mut">🪙 <b id="shopCoins">0</b> WhatsNep Coins — game, gift, shop sabai ma yahi coin chha</p>
 <div class="card coinpack"><b>🪙 WhatsNep Coin Buy — Mig33 Merchant System</b>
@@ -2760,6 +2760,267 @@ window.wnDedupeByName=function(rows){
   if(!cur||score(r)>score(cur))map[k]=r;});
  return Object.values(map);
 };
+})();
+</script>
+
+<!-- WhatsNep v31: composer visible, offline DM/call-request/voice, profile, gift 3+ rule, small ads -->
+<style>
+.migComposer,.composer{position:sticky!important;bottom:64px;z-index:60;display:flex!important;gap:7px;align-items:center;background:#0D111B!important;border-top:1px solid #2A3550;padding:9px;visibility:visible!important;opacity:1!important}
+.migComposer input,.composer input{flex:1 1 auto!important;min-width:90px!important;width:auto!important;display:block!important;visibility:visible!important;background:#131827!important;color:#fff!important;border:1px solid #2A3550!important;border-radius:999px;padding:13px 15px;font-size:16px}
+.migComposer input::placeholder,.composer input::placeholder{color:#C7D0E6!important}
+.migComposer button,.composer button{flex:0 0 46px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center}
+#wnStickerBar{display:none;flex-wrap:nowrap;overflow-x:auto;background:#0D111B;padding:6px 8px}
+#wnStickerBar.wnOpen{display:flex}
+#msgs{padding-bottom:8px}
+.wnAdBox{max-width:340px;margin:14px auto;text-align:center;background:#0D111B;border:1px solid #1B2233;border-radius:14px;padding:8px 4px 4px;overflow:hidden}
+.wnAdBox .wnAdLbl{font-size:10px;letter-spacing:1px;color:#9AA5BF;margin-bottom:4px}
+.wnAdBox iframe{border:0;max-width:100%;display:block;margin:0 auto}
+.wnTick{font-size:11px;opacity:.85;margin-left:6px}
+</style>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+/* 1) Composer always visible: sticker bar composer bhitra thiyo, input squeeze bhayo.
+   Bar lai composer mathi sarne, default hide, emoji button le toggle. */
+function fixComposer(){
+ var bar=$("wnStickerBar");
+ var roomC=document.querySelector(".migComposer"),dmC=document.querySelector(".composer");
+ if(bar&&(roomC||dmC)){
+   var host=(roomC&&roomC.offsetParent!==null)?roomC:(dmC||roomC);
+   if(host&&bar.parentNode!==host.parentNode)host.parentNode.insertBefore(bar,host);
+   else if(host&&bar.nextSibling!==host)host.parentNode.insertBefore(bar,host);
+ }
+ [["roomInput","Message type garnuhos… (.help)"],["chatInput","Message type garnuhos…"]].forEach(function(p){
+   var i=$(p[0]);if(i){i.placeholder=p[1];i.setAttribute("aria-label","Message type garnuhos");i.style.display="block"}});
+ [["roomSend"],["chatSend"]].forEach(function(p){var b=$(p[0]);if(b)b.setAttribute("aria-label","Send message")});
+ /* Room voice button */
+ if(roomC&&!$("roomVoiceBtn")){
+   var vb=document.createElement("button");vb.id="roomVoiceBtn";vb.type="button";vb.textContent="🎙️";
+   vb.title="Voice message";vb.setAttribute("aria-label","Room voice message");
+   vb.style.cssText="background:#131827;color:#fff;border:1px solid #2A3550";
+   var ri=$("roomInput");roomC.insertBefore(vb,ri);
+   vb.onclick=function(){recordVoice("room",vb)};
+ }
+}
+var _emojiBtn=$("emojiBtn");
+if(_emojiBtn)_emojiBtn.onclick=function(){fixComposer();var b=$("wnStickerBar");
+ if(b)b.classList.toggle("wnOpen");var e=$("emojiBar");if(e)e.classList.toggle("hide")};
+fixComposer();setInterval(fixComposer,2500);
+
+/* 2) Offline DM / voice / call-request via Firestore wnMail (rules published:
+   create uid==auth, read uid/toUid/staff). Sathi offline bhaye pani store huncha,
+   online aayepachi history + notification aauchha. Closed-app push chhaina (server chahinchha). */
+var uidCache={};
+function resolveUid(wid){
+ if(!wid||wid==="sathi-ai")return Promise.resolve("");
+ if(uidCache[wid])return Promise.resolve(uidCache[wid]);
+ return db.collection("widIndex").doc(wid).get().then(function(d){
+   var u=d.exists?(d.data().uid||d.data().ownerUid||""):"";if(u)uidCache[wid]=u;return u;
+ }).catch(function(){return ""});
+}
+function storeDm(kind,text,data){
+ if(!user||!chatPeer||chatPeer==="sathi-ai")return Promise.resolve(false);
+ return resolveUid(chatPeer).then(function(toUid){
+   return db.collection("wnMail").add({uid:user.uid,toUid:toUid,toWid:chatPeer,
+     fromWid:myWid(),fromName:displayName(),kind:kind,text:text||"",data:data||"",
+     t:Date.now(),read:false});
+ }).then(function(){return true}).catch(function(){return false});
+}
+var _origSendChat=window.sendChat;
+window.sendChat=async function(){
+ var v=$("chatInput").value.trim();if(!v)return;
+ if(chatPeer==="sathi-ai"||!user)return _origSendChat();
+ $("chatInput").value="";chatBubble(v,true);
+ var ok=await storeDm("dm",v,"");
+ if(ok)toast("✅ Message pathaiyo — sathi offline bhaye pani pugchha");
+ else{ /* Firestore fail bhaye peer fallback */
+   var payload={t:"msg",text:v,name:displayName()};
+   if(conn&&conn.open&&conn.peer===chatPeer)conn.send(payload);
+   else toast("⚠️ Message store bhayena — internet check garnus");
+ }
+ addXp(3);
+};
+if($("chatSend"))$("chatSend").onclick=function(){window.sendChat()};
+if($("chatInput"))$("chatInput").onkeydown=function(e){if(e.key==="Enter")window.sendChat()};
+
+/* DM history load + live receive */
+var seenDm={};try{seenDm=JSON.parse(localStorage.getItem("wnSeenDm")||"{}")}catch(e){}
+function markSeen(id){seenDm[id]=1;var k=Object.keys(seenDm);
+ if(k.length>300)k.slice(0,k.length-300).forEach(function(x){delete seenDm[x]});
+ try{localStorage.setItem("wnSeenDm",JSON.stringify(seenDm))}catch(e){}}
+function dmBubble(m,me){
+ if(m.kind==="voice"&&m.data)chatBubble('<audio controls src="'+m.data+'"></audio>',me,m.fromName,true);
+ else if(m.kind==="dm")chatBubble(m.text,me,m.fromName);
+}
+var _origOpenChat=window.openChat;
+window.openChat=function(wid,name){
+ _origOpenChat(wid,name);
+ var sub=$("chatSub");if(sub)sub.textContent="Profile hernus name tap garnus · offline pani message jancha";
+ if(!user||wid==="sathi-ai")return;
+ var peer=wid;
+ Promise.all([
+  db.collection("wnMail").where("uid","==",user.uid).where("toWid","==",peer).limit(60).get().catch(function(){return null}),
+  db.collection("wnMail").where("toUid","==",user.uid).where("fromWid","==",peer).limit(60).get().catch(function(){return null})
+ ]).then(function(ss){
+   if(chatPeer!==peer)return;
+   var rows=[];
+   ss.forEach(function(s,idx){if(s)s.forEach(function(d){var m=d.data();m.id=d.id;m._me=(idx===0);
+     if(m.kind==="dm"||m.kind==="voice")rows.push(m)})});
+   rows.sort(function(a,b){return (a.t||0)-(b.t||0)});
+   if(rows.length){$("chatMsgs").innerHTML="";
+     rows.slice(-60).forEach(function(m){markSeen(m.id);dmBubble(m,m._me)})}
+ }).catch(function(){});
+};
+/* Incoming watcher (app khulla/background ma notification) */
+var watchStarted=false;
+function watchDm(){
+ if(watchStarted||!user||!window.db)return;watchStarted=true;
+ var first=true;
+ db.collection("wnMail").where("toUid","==",user.uid).limit(60).onSnapshot(function(s){
+   var news=[];
+   s.forEach(function(d){var m=d.data();m.id=d.id;
+     if(!seenDm[d.id]&&Date.now()-(m.t||0)<7*864e5)news.push(m)});
+   news.sort(function(a,b){return (a.t||0)-(b.t||0)});
+   news.forEach(function(m){
+     var inChat=(currentView==="chat"&&chatPeer===m.fromWid);
+     if(!first||Date.now()-(m.t||0)<120000){
+       if(m.kind==="call"){
+         notify("📞 "+(m.fromName||"Sathi")+" le "+(m.text==="video"?"video":"voice")+" call garyo — app kholera call back garnus",
+           {title:"WhatsNep call request 📞",tag:"call-req",force:true});
+         toast("📞 "+(m.fromName||"Sathi")+" ko call request aayo");
+       }else if(m.kind==="dm"||m.kind==="voice"){
+         if(inChat)dmBubble(m,false);
+         else{notify((m.kind==="voice"?"🎙️ Voice message: ":"💬 ")+(m.fromName||"Sathi")+(m.kind==="dm"?": "+String(m.text||"").slice(0,80):""),
+           {title:"WhatsNep message 💬",tag:"dm-"+m.fromWid,force:true});
+          toast("💬 "+(m.fromName||"Sathi")+" ko message aayo — Friends bata kholnuhos")}
+       }
+     }
+     markSeen(m.id);
+   });
+   first=false;
+ },function(){watchStarted=false});
+}
+setInterval(watchDm,3000);watchDm();
+
+/* Call request store (offline sathi lai pani notification/history) */
+var _origStartCall=window.startCall;
+window.startCall=function(wid,video){
+ if(user&&wid&&wid!=="sathi-ai"){
+   var keepPeer=chatPeer;chatPeer=wid;
+   storeDm("call",video?"video":"voice","").then(function(){chatPeer=keepPeer||wid});
+ }
+ return _origStartCall(wid,video);
+};
+
+/* 3) Voice message room + PVT (record, feri tap = send, 60 sec max) */
+var recObj=null,recStream=null,recChunks2=[],recTimer=null;
+function recordVoice(where,btn){
+ if(recObj&&recObj.state==="recording"){recObj.stop();return}
+ if(!navigator.mediaDevices||!window.MediaRecorder)return toast("🎤 Yo device ma voice record mildaina");
+ navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
+   recStream=s;recChunks2=[];
+   try{recObj=new MediaRecorder(s,{audioBitsPerSecond:32000})}catch(e){recObj=new MediaRecorder(s)}
+   recObj.ondataavailable=function(e){if(e.data&&e.data.size)recChunks2.push(e.data)};
+   recObj.onstop=function(){
+     clearTimeout(recTimer);btn.textContent="🎙️";
+     s.getTracks().forEach(function(t){t.stop()});
+     var blob=new Blob(recChunks2,{type:recObj.mimeType||"audio/webm"});
+     if(blob.size>700000)return toast("🎙️ Voice lamo bhayo — chhoto record garnus");
+     var r=new FileReader();
+     r.onload=async function(){
+       if(where==="room"){
+         if(!user||!room)return toast("🎙️ Room voice ko lagi login + room join garnus");
+         try{await db.collection("rooms").doc(room).collection("messages").add(
+           {text:"🎙️ Voice message",data:r.result,uid:user.uid,wid:myWid(),
+            name:displayName(),role:myRole,kind:"voice",t:Date.now()});
+          toast("🎙️ Voice message pathaiyo")}catch(e){toast("⚠️ Voice gayena — feri try garnus")}
+       }else{
+         chatBubble('<audio controls src="'+r.result+'"></audio>',true,"",true);
+         var ok=await storeDm("voice","",r.result);
+         toast(ok?"🎙️ Voice pathaiyo — offline bhaye pani pugchha":"⚠️ Voice store bhayena");
+       }
+     };
+     r.readAsDataURL(blob);
+   };
+   recObj.start();btn.textContent="⏹️";toast("🎙️ Recording… feri tap = send (60 sec max)");
+   recTimer=setTimeout(function(){if(recObj&&recObj.state==="recording")recObj.stop()},60000);
+ }).catch(function(){toast("🎤 Mic permission chahinchha — Allow garnus")});
+}
+if($("voiceMsgBtn"))$("voiceMsgBtn").onclick=function(){recordVoice("dm",$("voiceMsgBtn"))};
+/* Room voice render: msgHtml pachhi audio thapne (data field) */
+var _origRenderMsgs=window.renderMsgs;
+if(_origRenderMsgs){window.renderMsgs=function(ms){
+  _origRenderMsgs(ms);
+  try{var lines=document.querySelectorAll("#msgs .mline");var vis=ms||[];
+    /* mline count sys/game sahit milcha — voice line ma audio jodne */
+    var vi=0;vis.forEach(function(m,i){
+      if(m.kind==="voice"&&m.data&&lines[i]&&!lines[i].querySelector("audio")){
+        var a=document.createElement("audio");a.controls=true;a.src=m.data;
+        a.style.cssText="display:block;margin-top:6px;max-width:240px;width:100%";
+        var body=lines[i].querySelector(".mbody")||lines[i];body.appendChild(a);vi++}});
+  }catch(e){}
+}}
+
+/* 4) Profile hernu milne: chat head name/avatar tap */
+var head=$("chatHead");
+if(head){head.style.cursor="pointer";
+ head.addEventListener("click",function(e){
+   if(e.target.closest("button"))return;
+   if(!chatPeer||chatPeer==="sathi-ai")return;
+   resolveUid(chatPeer).then(function(uid){
+     if(!uid)return window.wnShowProfile&&wnShowProfile({name:chatName,wid:chatPeer});
+     return db.collection("users").doc(uid).get().then(function(d){
+       var p=d.exists?d.data():{};p.uid=uid;p.wid=p.wid||chatPeer;p.name=p.name||chatName;
+       if(window.wnShowProfile)wnShowProfile(p);
+     });
+   }).catch(function(){if(window.wnShowProfile)wnShowProfile({name:chatName,wid:chatPeer})});
+ });
+}
+
+/* 5) Gift rule: room ma 3+ real user bhaye matra gift (1-2 jana ma hoina) */
+function realRoomUsers(){
+ var seen={},n=0;
+ (members||[]).forEach(function(m){
+   if(Date.now()-(m.last||0)>150000)return;
+   var k=m.uid||m.wid||String(m.name||"").toLowerCase();
+   if(k&&!seen[k]){seen[k]=1;n++}});
+ return n;
+}
+window.wnGiftAllowed=function(){return realRoomUsers()>2};
+var giftBtn=$("giftSend");
+if(giftBtn){var _origGift=giftBtn.onclick;
+ giftBtn.onclick=function(ev){
+   var n=realRoomUsers();
+   if(n<=2){toast("🎁 Gift pathauna room ma kamtima 3 jana real user hunu parchha — ahile "+n+" jana matra chhan. Sathi haru lai bolau nus!");
+     return}
+   return _origGift&&_origGift.call(giftBtn,ev);
+ };
+}
+
+/* 6) Sano sano Adsterra box: banner 320x50 matra, sandboxed (top-navigation chhaina,
+   redirect hudaina), home + rooms tala. Video zone key record chhaina —
+   muted video ko lagi Adsterra bata WhatsNep site ko video zone chahinchha (fake garena). */
+function adBox(){
+ var box=document.createElement("div");box.className="wnAdBox";
+ box.innerHTML='<div class="wnAdLbl">ADVERTISEMENT</div>';
+ var f=document.createElement("iframe");
+ f.setAttribute("sandbox","allow-scripts allow-same-origin allow-forms");
+ f.setAttribute("loading","lazy");f.setAttribute("title","Advertisement");
+ f.style.cssText="width:320px;height:50px";
+ var key="ffcf5af8739c112a92010e210c0d3ab5";
+ f.srcdoc='<body style="margin:0;overflow:hidden"><script>atOptions={key:"'+key+'",format:"iframe",height:50,width:320,params:{}};<\/script><script src="//bancadeltempoidea.org/'+key+'/invoke.js"><\/script>';
+ box.appendChild(f);return box;
+}
+function placeAds(){
+ ["v-home","v-rooms"].forEach(function(id){
+   var v=$(id);if(!v||v.querySelector(".wnAdBox"))return;
+   v.appendChild(adBox());
+ });
+}
+placeAds();setInterval(placeAds,4000);
+window.wnV31={fixComposer:fixComposer,realRoomUsers:realRoomUsers,storeDm:storeDm};
 })();
 </script>
 
