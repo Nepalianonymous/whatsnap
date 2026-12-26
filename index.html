@@ -2559,4 +2559,45 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 setInterval(build,3000);
 })();
 </script>
+<script>
+/* WhatsNep All-in-One v29: splash, stickers/GIF, chat search. Additive layer, old systems untouched. */
+(function(){
+"use strict";
+function el(id){return document.getElementById(id)}
+/* Splash */
+if(!el("wnSplash")){var sp=document.createElement("div");sp.id="wnSplash";sp.setAttribute("role","status");sp.setAttribute("aria-label","WhatsNep loading");
+ sp.style.cssText="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(600px 400px at 50% 30%,#1B2233,#070910);color:#F2F5FF;font-family:'Plus Jakarta Sans',sans-serif;transition:opacity .34s";
+ sp.innerHTML="<div style='font-size:44px'>💬</div><div style='font-size:28px;font-weight:800'>Whats<span style='color:#E2374E'>Nep</span></div><div style='color:#9AA5BF;font-size:14px'>Sathi haru sanga jodinu hos 🇳🇵</div>";
+ document.body.appendChild(sp);
+ setTimeout(function(){sp.style.opacity="0";setTimeout(function(){sp.remove()},380)},900);}
+/* Sticker / GIF bar above composers */
+var STICKERS=["🎉","🔥","❤️","😂","😍","👍","🙏","🎮","🏆","🇳🇵","🌹","👑","💎","🚀","🎵","⚽"];
+function targetInput(){var r=el("roomInput"),c=el("chatInput");
+ if(r&&r.offsetParent!==null)return r; if(c&&c.offsetParent!==null)return c; return r||c;}
+function insert(txt){var i=targetInput();if(!i)return;i.value=(i.value?i.value+" ":"")+txt;i.focus();
+ i.dispatchEvent(new Event("input",{bubbles:true}));}
+function buildBar(){if(el("wnStickerBar"))return;var anchor=el("roomInput")||el("chatInput");if(!anchor)return;
+ var bar=document.createElement("div");bar.id="wnStickerBar";
+ bar.style.cssText="display:flex;gap:4px;overflow-x:auto;padding:6px 8px;align-items:center";
+ STICKERS.forEach(function(s){var b=document.createElement("button");b.type="button";b.textContent=s;
+  b.setAttribute("aria-label","Sticker "+s);b.style.cssText="background:#131827;border:1px solid rgba(255,255,255,.07);border-radius:10px;font-size:20px;min-width:44px;min-height:44px;cursor:pointer";
+  b.onclick=function(){insert(s)};bar.appendChild(b);});
+ var gif=document.createElement("button");gif.type="button";gif.textContent="GIF";
+ gif.setAttribute("aria-label","Add GIF by link");gif.style.cssText="background:#E2374E;color:#fff;border:0;border-radius:10px;font-weight:800;min-width:52px;min-height:44px;cursor:pointer";
+ gif.onclick=function(){var u=prompt("GIF link paste garnuhos (https://… .gif)");if(!u)return;
+  if(!/^https:\/\/\S+\.gif(\?\S*)?$/i.test(u.trim())){alert("Sahi GIF link hoina hai");return;}insert(u.trim());};
+ bar.appendChild(gif);
+ var srch=document.createElement("button");srch.type="button";srch.textContent="🔎 Search";
+ srch.setAttribute("aria-label","Search messages in this chat");srch.style.cssText="background:#1B2233;color:#F2F5FF;border:1px solid rgba(255,255,255,.07);border-radius:10px;min-height:44px;padding:0 12px;cursor:pointer;white-space:nowrap";
+ srch.onclick=function(){var q=prompt("Chat ma khojnuhos");if(!q)return;q=q.toLowerCase();
+  var hits=0;document.querySelectorAll("#chatMsgs *,#roomMsgs *").forEach(function(n){
+   if(n.children.length===0&&n.textContent.toLowerCase().includes(q)){hits++;
+    n.style.outline="2px solid #F5B544";n.scrollIntoView({block:"center"});}});
+  alert(hits?("🔎 "+hits+" match bhettiyo"):"Match bhettiyena");};
+ bar.appendChild(srch);
+ anchor.parentNode.insertBefore(bar,anchor);}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",buildBar);else buildBar();
+setInterval(buildBar,3000);
+})();
+</script>
 </body></html>
