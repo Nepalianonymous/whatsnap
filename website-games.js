@@ -1,3 +1,32 @@
+/* v136 clean full-page (Dfn screenshot 2026-12-26 12:35:
+   half/half overlap, 2 Back, tiles muni, game mathi blank).
+   Root: hub/dialog fixed full-page thiena, page-flow ma
+   basera overlap. Fix: hub.on = fixed inset:0 scroll afai,
+   dialog.on = fixed inset:0 solid scroll, hub off = hide,
+   duplicate Back (120) hide, 133 matra. Old system same. */
+(function(){'use strict';if(window.__ngf136Boot)return;
+window.__ngf136Boot=1;
+var css=[
+ "#ngf76-hub{box-sizing:border-box!important}",
+ "#ngf76-hub.on{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;overflow-y:auto!important;overflow-x:hidden!important;z-index:2147483000!important}",
+ "#ngf76-hub:not(.on){display:none!important}",
+ "body.ngf132-ingame #ngf76-hub{display:none!important}",
+ "[id$=\"-dialog\"].on,#ngf46-ludo.on{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;overflow-y:auto!important;overflow-x:hidden!important;z-index:2147483500!important;background:#070b1a!important;box-sizing:border-box!important}",
+ "[id$=\"-dialog\"].on>*,#ngf46-ludo.on>*{max-width:100vw!important;box-sizing:border-box!important}",
+ "#ngf120-back{display:none!important}",
+ "#ngf76-hub .n76-tile{max-width:100%!important;box-sizing:border-box!important}",
+ "#ngf76-hub img{max-width:100%!important}"
+].join("");
+function addCss(){try{
+ if(document.getElementById('ngf136-css'))return;
+ var st=document.createElement('style');st.id='ngf136-css';
+ st.textContent=css;
+ (document.head||document.documentElement).appendChild(st);
+}catch(_){}}
+addCss();
+document.addEventListener('DOMContentLoaded',addCss);
+window.__ngf136API={version:136};
+})();
 /* v135 perf head (2026-12-26 Dfn: pura lag hang)
    Live measure: HTML 1.6MB, 123 scripts, 45 iframes,
    FPS39 idle 6x throttle, bundle 1.2MB/705KB gzip.
