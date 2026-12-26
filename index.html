@@ -1119,7 +1119,10 @@ $("giftSend").onclick=()=>{const g=GIFTS[selGift],total=g[2]*giftQty;
  if(coins<total)return toast("🪙 Coins pugena — 🪙"+total+" chahinchha");
  addCoins(-total);addXp(15);store.set("giftSent",store.get("giftSent",0)+giftQty);
  const to=($("giftTo")&&$("giftTo").value)||"";
- postRoom("🎁 "+displayName()+" le "+(to?to+" lai ":"room sabai lai ")+g[0]+" "+g[1]+" ×"+giftQty+" gift pathayo! (🪙"+total+" WhatsNep Coin)\n[[GIFT:"+g[0]+":"+g[1]+"]]","gift");
+ var _others=(members||[]).filter(function(m){return Date.now()-(m.last||0)<150000&&m.name&&m.name!==displayName()}).map(function(m){return maskEmail(m.name)}); _others=[...new Set(_others)];
+ var _show=_others.slice(0,8).join(", "); if(_others.length>8)_show+=" & "+(_others.length-8)+" others"; else if(_others.length>1)_show=_show.replace(/, ([^,]*)$/," & $1");
+ var _line=to?("<< "+displayName()+" gives a "+g[1]+" "+g[0]+" to "+to+" >>"):("<< 💥 *GIFT SHOWER* "+displayName()+" gives a "+g[1]+" "+g[0]+" to "+(_show||"room sabai")+" Hurray! >>");
+ postRoom(_line+" ×"+giftQty+" (🪙"+total+" WhatsNep Coin)\n[[GIFT:"+g[0]+":"+g[1]+"]]" ,"gift");
  notify("🎁 Gift sent "+g[1]+" ×"+giftQty);toast("🎁 Gift pathaiyo!");migTab("chat")};
 drawQty();
 /* ===== Mig33 TEXT GAMES — gaming room ma matra, chat ma type garera khelne ===== */
