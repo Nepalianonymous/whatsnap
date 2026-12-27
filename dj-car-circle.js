@@ -1,4 +1,4 @@
-/* VDJ Car Circle v3 — original clean-room game by DjNeshan. v3: NO fixed main-menu button, games-folder tile only (HD logo) + WebAudio sound effects. */
+/* VDJ Car Circle v4 — original clean-room game by DjNeshan. v4: tile ONLY inside Games folder Action & Racing category (removed elsewhere incl. Ludo/main), leaderboard/score like other games (vx8Best best + Top-10 tab). */
 (function(){if(window.__vdjCarCircle)return;window.__vdjCarCircle=1;
 var css=document.createElement('style');css.textContent='#vdjcc{position:fixed;inset:0;z-index:2147483001;background:radial-gradient(circle at 50% 42%,#0b2a1e,#050d18 70%);display:none;flex-direction:column;align-items:center;color:#fff;font-family:system-ui}#vdjcc.on{display:flex}#vdjcc canvas{flex:1;width:100%;touch-action:none}#vdjcc .bar{width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;box-sizing:border-box}#vdjcc button{background:#12263a;color:#fff;border:1px solid #2b4a66;border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer}';
 document.head.appendChild(css);
@@ -11,7 +11,16 @@ var AC=null;function snd(f,d,type,vol,slide){try{AC=AC||new (window.AudioContext
 function sndTap(){snd(220,.35,'sawtooth',.10,660);}function sndMerge(){snd(660,.15,'sine',.2);setTimeout(function(){snd(990,.2,'sine',.2);},90);}
 function sndCrash(){snd(160,.5,'square',.22,45);}function sndWin(){[523,659,784,1046].forEach(function(f,i){setTimeout(function(){snd(f,.28,'triangle',.22);},i*130);});}
 window.__vdjCarCircleSnd={tap:sndTap,merge:sndMerge,crash:sndCrash,win:sndWin};
-function info(){var e=document.getElementById('vdjcc-info');if(e)e.textContent='Level '+level+' • Left '+left+' • Score '+score;}
+function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
+function best(){return (ls('vx8Best')||{}).carcircle||0;}
+function lbList(){var a=ls('vdjccLB')||[];return Array.isArray(a)?a:[];}
+function saveScore(){if(score<=0)return;var b=ls('vx8Best')||{};if(score>(b.carcircle||0)){b.carcircle=score;ls('vx8Best',b);}
+ var name=String(ls('vx9Name')||'Player').slice(0,20),a=lbList(),f=null;
+ a.forEach(function(e){if(e.n&&e.n.toLowerCase()===name.toLowerCase())f=e;});
+ if(f){if(score>f.s){f.s=score;f.t=Date.now();}}else a.push({n:name,s:score,t:Date.now()});
+ a.sort(function(x,y){return y.s-x.s;});ls('vdjccLB',a.slice(0,10));}
+window.__vdjCarCircleLB={list:lbList,best:best,save:saveScore};
+function info(){var e=document.getElementById('vdjcc-info');if(e)e.textContent='Level '+level+' • Left '+left+' • Score '+score+' • Best '+Math.max(best(),score);}
 function reset(lv){level=lv;left=6+lv*2;speed=0.45+lv*0.07;cars=[];var n=4+lv;for(var i=0;i<n;i++)cars.push({a:i/n*Math.PI*2,c:COLORS[i%COLORS.length]});newIncoming();info();}
 function newIncoming(){incoming={y:0,c:COLORS[Math.floor(Math.random()*COLORS.length)],go:false};}
 function geom(){var cx=W/2,cy=H*0.52,R=Math.min(W,H)*0.30;return{cx:cx,cy:cy,R:R};}
@@ -41,31 +50,46 @@ function frame(t){if(!playing)return;var dt=Math.min(0.05,(t-last)/1000||0.016);
   if(incoming.go&&incoming.y>=g.cy-g.R){ // merge at top angle -PI/2
    var entry=-Math.PI/2,crash=false;
    cars.forEach(function(car){var d=Math.abs(((car.a-entry+Math.PI*3)%(Math.PI*2))-Math.PI);if(d<0.34)crash=true;});
-   if(crash){sndCrash();playing=false;info();alert('💥 Crash! Score '+score+' — Level '+level+' feri try garnuhos!');reset(level);playing=true;last=performance.now();}
+   if(crash){sndCrash();saveScore();playing=false;info();alert('💥 Crash! Score '+score+' — Level '+level+' feri try garnuhos!');reset(level);playing=true;last=performance.now();}
    else{sndMerge();cars.push({a:entry,c:incoming.c});left--;score+=10;info();
-    if(left<=0){sndWin();score+=50;alert('🏆 Level '+level+' Complete! +50 bonus');reset(level+1);}
+    if(left<=0){sndWin();score+=50;saveScore();alert('🏆 Level '+level+' Complete! +50 bonus');reset(level+1);}
     else newIncoming();}
   }}
  raf=requestAnimationFrame(frame);}
 function resize(){var r=cv.getBoundingClientRect();var d=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);}
 function init(){cv=document.getElementById('vdjcc-cv');ctx=cv.getContext('2d');
- document.getElementById('vdjcc-x').onclick=function(){wrap.classList.remove('on');playing=false;cancelAnimationFrame(raf);};
+ document.getElementById('vdjcc-x').onclick=function(){saveScore();wrap.classList.remove('on');playing=false;cancelAnimationFrame(raf);};
  cv.addEventListener('pointerdown',function(e){e.preventDefault();if(incoming&&!incoming.go){incoming.go=true;sndTap();}});
  window.addEventListener('resize',function(){if(playing)resize();});}
 
 function openGame(){sndMerge();wrap.classList.add('on');resize();reset(level);playing=true;last=performance.now();raf=requestAnimationFrame(frame);}
 window.__vdjCarCircleOpen=openGame;
-function tile(){ // games folder bhitra matra tile, main menu ma kei chhaina
- if(document.getElementById('vdjcc-tile'))return;
- var anchor=null,els=document.querySelectorAll('button,a,div');
- for(var i=0;i<els.length;i++){var t=(els[i].textContent||'').trim();
-  if(t.length<40&&/(VDJ\s*)?Ludo\b/i.test(t)&&!els[i].closest('#vdjcc')&&els[i].id!=='vdjcc-tile'&&els[i].parentNode){anchor=els[i];break;}}
- if(!anchor)return;
+function racingGrid(){ // ONLY Games folder > Action & Racing category view
+ var views=document.querySelectorAll('.v29fv');
+ for(var i=0;i<views.length;i++){var h=views[i].querySelector('.v29fh');
+  if(h&&/Action\s*&\s*Racing/i.test(h.textContent||''))return views[i].querySelector('.gg.v29fg')||views[i].querySelector('.gg');}
+ return null;}
+function tile(){
+ var grid=racingGrid(),ex=document.getElementById('vdjcc-tile');
+ if(!grid){if(ex)ex.remove();return;} // main/Ludo/board/other folder: remove
+ if(ex&&ex.parentNode===grid)return;
+ if(ex)ex.remove();
  var d=document.createElement('button');d.id='vdjcc-tile';d.type='button';
- d.innerHTML='<span style="display:block;width:64px;height:64px;margin:0 auto 6px;border-radius:50%;background:radial-gradient(circle,#0b2a1e 34%,#263746 36%,#263746 62%,#00e676 64%,#00b0ff);box-shadow:0 0 22px #00e67688,inset 0 0 0 3px #ffffff55;font-size:34px;line-height:64px">🚗</span><b style="font-size:16px">VDJ Car Circle</b><br><small>Tap merge • sound 🔊</small>';
+ d.className='gc v11t v29t';d.setAttribute('data-g','carcircle');
+ var top=lbList()[0];
+ d.innerHTML='<span style="display:block;width:64px;height:64px;margin:0 auto 6px;border-radius:50%;background:radial-gradient(circle,#0b2a1e 34%,#263746 36%,#263746 62%,#00e676 64%,#00b0ff);box-shadow:0 0 22px #00e67688,inset 0 0 0 3px #ffffff55;font-size:34px;line-height:64px">🚗</span><b style="font-size:16px">VDJ Car Circle</b><small>Tap merge • sound 🔊'+(best()?' · best '+best():'')+'</small>'+(top?'<em class="v9top">🏆 '+top.n+' '+top.s+'</em>':'<em class="v9top">🏆 No record yet</em>');
  d.style.cssText='background:linear-gradient(160deg,#06281c,#0a1e3a);color:#fff;border:2px solid #00e676;border-radius:18px;padding:14px 8px;font-weight:900;cursor:pointer;width:100%;min-height:118px;box-shadow:0 10px 28px rgba(0,230,118,.4)';
- d.onclick=openGame;
- anchor.parentNode.insertBefore(d,anchor.parentNode.firstChild);}
-setInterval(tile,800);
-mount();tile();
+ d.onclick=function(e){e.stopPropagation();openGame();};
+ grid.insertBefore(d,grid.firstChild);}
+function lbTab(){ // leaderboard tab like other games (.v9lbh)
+ var host=document.querySelector('.v9lbh');if(!host)return;
+ var tabs=host.querySelector('.v9tabs');if(!tabs||tabs.querySelector('[data-lbt="carcircle"]'))return;
+ var b=document.createElement('button');b.type='button';b.setAttribute('data-lbt','carcircle');b.textContent='🚗 VDJ Car Circle';
+ b.onclick=function(e){e.stopPropagation();tabs.querySelectorAll('button').forEach(function(x){x.classList.remove('on');});b.classList.add('on');
+  var box=host.querySelector('.v9lb');if(!box)return;var a=lbList(),me=String(ls('vx9Name')||'').toLowerCase();
+  box.innerHTML=a.length?a.map(function(en,i){return '<div class="v9lr'+(en.n.toLowerCase()===me?' me':'')+'"><i>'+(['🥇','🥈','🥉'][i]||(i+1))+'</i><span>'+en.n.replace(/[<>&]/g,'')+'</span><b>'+en.s+' pts</b></div>';}).join(''):'<div class="v9lbe">No scores yet — be the first! 🏁</div>';};
+ tabs.appendChild(b);}
+function tick(){tile();lbTab();}
+setInterval(tick,800);
+mount();tick();
 })();
