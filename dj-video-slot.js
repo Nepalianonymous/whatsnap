@@ -1,8 +1,8 @@
-/* VDJ Video-Only Ads v2 (2026-12-27): Dfn order - euta matra muted video ad,
+/* VDJ Video-Only Ads v3 (2026-12-27): Dfn order - euta matra muted video ad,
    randomly top/middle/bottom rotate continue, banner ads hide, mobile auto-fit.
    Existing Adsterra VAST zone 18241833 reuse. No redirect/disturb.
    No-fill/error -> collapse + backoff retry arko thau ma. Clean /p/ pages skip. */
-(function(){'use strict';if(window.__djVideoSlotV2)return;window.__djVideoSlotV2=1;window.__djVideoSlot=1;
+(function(){'use strict';if(window.__djVideoSlotV3)return;window.__djVideoSlotV3=1;window.__djVideoSlot=1;
 if(/^\/p\//.test(location.pathname))return;
 var TAG='https://www.videosprofitnetwork.com/watch.xml?key=c64c51240fcbd9294e5e43ea89933ec6';
 var SLOT_SEL='.adB,.vdj-ad-unit,.vx2-ad,.inline-ad,.header-ads,.x75,[data-vdj-ad]';
@@ -61,29 +61,29 @@ function finish(ok){
  if(ok){fails=0;schedule(20000+Math.random()*20000)} /* complete -> 20-40s pachi arko thau */
  else{fails++;schedule(Math.min(60000,15000*Math.pow(2,fails-1))+Math.random()*5000)} /* no-fill backoff retry */
  hideBanners();}
+function ping(u){if(u)try{new Image().src=u}catch(e){}}
+function banner(){
+ if(!wrap)return;var b=wrap.querySelector('.djvs-b');
+ b.style.aspectRatio='auto';b.style.background='transparent';
+ b.innerHTML='<iframe title="Sponsored" width="320" height="50" frameborder="0" scrolling="no" style="max-width:100%;border:0" srcdoc="<script>atOptions={key:\'ffcf5af8739c112a92010e210c0d3ab5\',format:\'iframe\',height:50,width:320,params:{}};<\/script><script src=\'https://bancadeltempoidea.org/ffcf5af8739c112a92010e210c0d3ab5/invoke.js\'><\/script>"></iframe>';
+ startedFlag=1;fails=0;schedule(45000);setTimeout(function(){if(wrap)finish(true)},45000);}
+var startedFlag=0;
 function play(){
- if(!wrap)return;
- var v=wrap.querySelector('video'),b=wrap.querySelector('.djvs-b'),started=0;
- var fail=function(){if(!started)finish(false)};
- setTimeout(fail,9000);
- sdk().then(function(){try{
-  if(!wrap||!document.contains(wrap))return;
-  v.muted=true;v.volume=0;
-  var d=new google.ima.AdDisplayContainer(wrap.querySelector('.djvs-a'),v);d.initialize();
-  var l=new google.ima.AdsLoader(d);
-  l.addEventListener(google.ima.AdsManagerLoadedEvent.Type.ADS_MANAGER_LOADED,function(ev){
-   try{manager=ev.getAdsManager(v);manager.setVolume(0);
-    manager.addEventListener(google.ima.AdEvent.Type.STARTED,function(){started=1;fails=0});
-    manager.addEventListener(google.ima.AdEvent.Type.ALL_ADS_COMPLETED,function(){finish(true)});
-    manager.addEventListener(google.ima.AdErrorEvent.Type.AD_ERROR,function(){finish(started?true:false)});
-    manager.init(b.clientWidth||360,b.clientHeight||203,google.ima.ViewMode.NORMAL);
-    manager.setVolume(0);manager.start();
-   }catch(x){fail()}},false);
-  l.addEventListener(google.ima.AdErrorEvent.Type.AD_ERROR,fail,false);
-  var r=new google.ima.AdsRequest();r.adTagUrl=TAG;
-  r.linearAdSlotWidth=b.clientWidth||360;r.linearAdSlotHeight=b.clientHeight||203;
-  r.setAdWillAutoPlay(true);r.setAdWillPlayMuted(true);l.requestAds(r);
- }catch(x){fail()}}).catch(fail);}
+ if(!wrap)return;startedFlag=0;
+ var v=wrap.querySelector('video');
+ var fail=function(){if(!startedFlag)banner()};
+ setTimeout(fail,10000);
+ if(!window.fetch){fail();return} fetch(TAG,{credentials:'omit'}).then(function(r){return r.text()}).then(function(x){
+  var doc=new DOMParser().parseFromString(x,'text/xml');
+  var mf=doc.querySelector('MediaFile'),imp=doc.querySelector('Impression'),ct=doc.querySelector('ClickThrough');
+  if(!mf||!mf.textContent.trim()){fail();return}
+  v.src=mf.textContent.trim();v.muted=true;v.volume=0;v.playsInline=true;
+  v.addEventListener('playing',function(){startedFlag=1;fails=0;ping(imp&&imp.textContent.trim())},{once:true});
+  v.addEventListener('ended',function(){finish(true)},{once:true});
+  v.addEventListener('error',fail,{once:true});
+  if(ct&&ct.textContent.trim()){v.style.cursor='pointer';v.onclick=function(){window.open(ct.textContent.trim(),'_blank','noopener')}}
+  var pr=v.play();if(pr)pr.catch(fail);
+ }).catch(fail);}
 function rotate(){
  if(busy)return;
  hideBanners();
