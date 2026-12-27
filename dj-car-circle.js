@@ -1,6 +1,6 @@
-/* VDJ Car Circle v5 — original clean-room game by DjNeshan. v5: play fix (capture click vs hub delegation, tap anywhere, no alert freeze, roundRect fallback). v4: tile ONLY inside Games folder Action & Racing category (removed elsewhere incl. Ludo/main), leaderboard/score like other games (vx8Best best + Top-10 tab). */
+/* VDJ Car Circle v6 — original clean-room game by DjNeshan. v5: play fix (capture click vs hub delegation, tap anywhere, no alert freeze, roundRect fallback). v4: tile ONLY inside Games folder Action & Racing category (removed elsewhere incl. Ludo/main), leaderboard/score like other games (vx8Best best + Top-10 tab). */
 (function(){if(window.__vdjCarCircle)return;window.__vdjCarCircle=1;
-var css=document.createElement('style');css.textContent='#vdjcc{position:fixed;touch-action:none;inset:0;z-index:2147483001;background:radial-gradient(circle at 50% 42%,#0b2a1e,#050d18 70%);display:none;flex-direction:column;align-items:center;color:#fff;font-family:system-ui}#vdjcc.on{display:flex}#vdjcc canvas{flex:1;width:100%;touch-action:none}#vdjcc .bar{width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;box-sizing:border-box}#vdjcc button{background:#12263a;color:#fff;border:1px solid #2b4a66;border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer}';
+var css=document.createElement('style');css.textContent='#vdjcc{position:fixed;touch-action:none;inset:0;z-index:2147483647 !important;background:radial-gradient(circle at 50% 42%,#0b2a1e,#050d18 70%);display:none;flex-direction:column;align-items:center;color:#fff;font-family:system-ui}#vdjcc.on{display:flex}#vdjcc canvas{flex:1;width:100%;touch-action:none}#vdjcc .bar{width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;box-sizing:border-box}#vdjcc button{background:#12263a;color:#fff;border:1px solid #2b4a66;border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer}';
 document.head.appendChild(css);
 var wrap=document.createElement('div');wrap.id='vdjcc';
 wrap.innerHTML='<div class="bar"><b>🚗 VDJ Car Circle</b><span id="vdjcc-info"></span><button id="vdjcc-x">✕ Close</button></div><canvas id="vdjcc-cv"></canvas><div id="vdjcc-msg" style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;font-size:26px;font-weight:900;background:rgba(3,10,20,.55);padding:24px"></div><div style="padding:10px">👆 Tap anywhere to send the car into the circle!</div>';
@@ -62,14 +62,14 @@ function resize(){if(!cv)return;var r=cv.getBoundingClientRect();if(r.width<50||
 function init(){cv=document.getElementById('vdjcc-cv');ctx=cv.getContext('2d');
  var x=document.getElementById('vdjcc-x');
  x.addEventListener('pointerdown',function(e){e.stopPropagation();});
- x.onclick=function(e){e.stopPropagation();saveScore();wrap.classList.remove('on');playing=false;cancelAnimationFrame(raf);var m=document.getElementById('vdjcc-msg');if(m)m.style.display='none';};
+ x.onclick=function(e){e.stopPropagation();saveScore();wrap.classList.remove('on');wrap.style.removeProperty('display');playing=false;cancelAnimationFrame(raf);var m=document.getElementById('vdjcc-msg');if(m)m.style.display='none';};
  wrap.addEventListener('pointerdown',function(e){if(e.target===x)return;e.preventDefault();
   var m=document.getElementById('vdjcc-msg');
   if(m&&m.style.display==='flex'){m.style.display='none';if(msgCb){var cb=msgCb;msgCb=null;cb();}playing=true;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);return;}
   if(incoming&&!incoming.go){incoming.go=true;sndTap();}});
  window.addEventListener('resize',function(){if(playing)resize();});}
 
-function openGame(){if(!document.body.contains(wrap))document.body.appendChild(wrap);if(!cv)init();
+function openGame(){document.body.appendChild(wrap);wrap.style.setProperty('z-index','2147483647','important');wrap.style.setProperty('position','fixed','important');wrap.style.setProperty('display','flex','important');if(!cv)init();
  var m=document.getElementById('vdjcc-msg');if(m)m.style.display='none';msgCb=null;
  wrap.classList.add('on');sndMerge();reset(level);playing=true;last=performance.now();
  requestAnimationFrame(function(){resize();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);});}
