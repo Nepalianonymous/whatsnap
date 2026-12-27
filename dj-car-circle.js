@@ -1,4 +1,4 @@
-/* VDJ Car Circle v6 — original clean-room game by DjNeshan. v5: play fix (capture click vs hub delegation, tap anywhere, no alert freeze, roundRect fallback). v4: tile ONLY inside Games folder Action & Racing category (removed elsewhere incl. Ludo/main), leaderboard/score like other games (vx8Best best + Top-10 tab). */
+/* VDJ Car Circle v7 — original clean-room game by DjNeshan. v5: play fix (capture click vs hub delegation, tap anywhere, no alert freeze, roundRect fallback). v4: tile ONLY inside Games folder Action & Racing category (removed elsewhere incl. Ludo/main), leaderboard/score like other games (vx8Best best + Top-10 tab). */
 (function(){if(window.__vdjCarCircle)return;window.__vdjCarCircle=1;
 var css=document.createElement('style');css.textContent='#vdjcc{position:fixed;touch-action:none;inset:0;z-index:2147483647 !important;background:radial-gradient(circle at 50% 42%,#0b2a1e,#050d18 70%);display:none;flex-direction:column;align-items:center;color:#fff;font-family:system-ui}#vdjcc.on{display:flex}#vdjcc canvas{flex:1;width:100%;touch-action:none}#vdjcc .bar{width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;box-sizing:border-box}#vdjcc button{background:#12263a;color:#fff;border:1px solid #2b4a66;border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer}';
 document.head.appendChild(css);
@@ -14,13 +14,22 @@ function sndCrash(){snd(160,.5,'square',.22,45);}function sndWin(){[523,659,784,
 window.__vdjCarCircleSnd={tap:sndTap,merge:sndMerge,crash:sndCrash,win:sndWin};
 function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function best(){return (ls('vx8Best')||{}).carcircle||0;}
-function lbList(){var a=ls('vdjccLB')||[];return Array.isArray(a)?a:[];}
+function cleanName(v){if(typeof v!=='string')return '';v=v.replace(/[<>&👑\u{1F451}]/gu,'').replace(/\s+/g,' ').trim().replace(/\s*[·•|].*$/,'').trim();return (/^(player|guest|user)$/i.test(v)||v.length<2)?'':v.slice(0,20);}
+function rawName(k){try{var v=localStorage.getItem(k);if(!v)return '';try{var j=JSON.parse(v);if(typeof j==='string')return cleanName(j);if(j&&typeof j==='object'){var ks=['n','name','u','username','user','displayName','nick'];for(var i=0;i<ks.length;i++){var c=cleanName(j[ks[i]]);if(c)return c;}}return '';}catch(e){return cleanName(v);}}catch(e){return '';}}
+function playerName(){var ks=['vx9Name','vx12Me','vx24me','vx8Name','name','username'];for(var i=0;i<ks.length;i++){var n=rawName(ks[i]);if(n)return n;}
+ var els=document.querySelectorAll('button,div,span,b');for(var j=0;j<els.length;j++){var t=(els[j].textContent||'').trim();if(t.length<40&&/👑/.test(t)){var c=cleanName(t);if(c)return c;}}
+ return 'Player';}
+function lbList(){var a=ls('vdjccLB')||[];if(!Array.isArray(a))return [];var me=playerName(),changed=false,out=[];
+ a.forEach(function(e){if(!e||typeof e.s!=='number')return;var n=cleanName(e.n);if(!n&&me!=='Player'){n=me;changed=true;}if(!n)n='Player';
+  var f=null;out.forEach(function(x){if(x.n.toLowerCase()===n.toLowerCase())f=x;});
+  if(f){if(e.s>f.s){f.s=e.s;f.t=e.t||f.t;}changed=true;}else out.push({n:n,s:e.s,t:e.t||0});});
+ out.sort(function(x,y){return y.s-x.s;});out=out.slice(0,10);if(changed)ls('vdjccLB',out);return out;}
 function saveScore(){if(score<=0)return;var b=ls('vx8Best')||{};if(score>(b.carcircle||0)){b.carcircle=score;ls('vx8Best',b);}
- var name=String(ls('vx9Name')||'Player').slice(0,20),a=lbList(),f=null;
+ var name=playerName(),a=lbList(),f=null;
  a.forEach(function(e){if(e.n&&e.n.toLowerCase()===name.toLowerCase())f=e;});
  if(f){if(score>f.s){f.s=score;f.t=Date.now();}}else a.push({n:name,s:score,t:Date.now()});
  a.sort(function(x,y){return y.s-x.s;});ls('vdjccLB',a.slice(0,10));}
-window.__vdjCarCircleLB={list:lbList,best:best,save:saveScore};
+window.__vdjCarCircleLB={list:lbList,best:best,save:saveScore,name:playerName};
 function info(){var e=document.getElementById('vdjcc-info');if(e)e.textContent='Level '+level+' • Left '+left+' • Score '+score+' • Best '+Math.max(best(),score);}
 function reset(lv){level=lv;left=6+lv*2;speed=0.45+lv*0.07;cars=[];var n=4+lv;for(var i=0;i<n;i++)cars.push({a:i/n*Math.PI*2,c:COLORS[i%COLORS.length]});newIncoming();info();}
 function newIncoming(){incoming={y:0,c:COLORS[Math.floor(Math.random()*COLORS.length)],go:false};}
@@ -97,7 +106,7 @@ function lbTab(){ // leaderboard tab like other games (.v9lbh)
  var tabs=host.querySelector('.v9tabs');if(!tabs||tabs.querySelector('[data-lbt="carcircle"]'))return;
  var b=document.createElement('button');b.type='button';b.setAttribute('data-lbt','carcircle');b.textContent='🚗 VDJ Car Circle';
  b.onclick=function(e){e.stopPropagation();tabs.querySelectorAll('button').forEach(function(x){x.classList.remove('on');});b.classList.add('on');
-  var box=host.querySelector('.v9lb');if(!box)return;var a=lbList(),me=String(ls('vx9Name')||'').toLowerCase();
+  var box=host.querySelector('.v9lb');if(!box)return;var a=lbList(),me=playerName().toLowerCase();
   box.innerHTML=a.length?a.map(function(en,i){return '<div class="v9lr'+(en.n.toLowerCase()===me?' me':'')+'"><i>'+(['🥇','🥈','🥉'][i]||(i+1))+'</i><span>'+en.n.replace(/[<>&]/g,'')+'</span><b>'+en.s+' pts</b></div>';}).join(''):'<div class="v9lbe">No scores yet — be the first! 🏁</div>';};
  tabs.appendChild(b);}
 document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('#vdjcc-tile'):null;if(t&&!wrap.classList.contains('on')){e.preventDefault();e.stopPropagation();openGame();}},true);
