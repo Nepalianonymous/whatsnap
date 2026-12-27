@@ -1,6 +1,6 @@
-/* VDJ Car Circle — original clean-room game by DjNeshan. Tap to merge cars into the roundabout. */
+/* VDJ Car Circle v2 — original clean-room game by DjNeshan. v2: button forced visible (max z-index, self-heal) + tile inside games hub. */
 (function(){if(window.__vdjCarCircle)return;window.__vdjCarCircle=1;
-var css=document.createElement('style');css.textContent='#vdjcc-btn{position:fixed;left:12px;bottom:150px;z-index:99990;background:linear-gradient(135deg,#00c853,#00b0ff);color:#fff;border:0;border-radius:999px;padding:12px 18px;font-weight:900;font-size:15px;box-shadow:0 8px 24px rgba(0,200,83,.45);cursor:pointer}#vdjcc{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 42%,#0b2a1e,#050d18 70%);display:none;flex-direction:column;align-items:center;color:#fff;font-family:system-ui}#vdjcc.on{display:flex}#vdjcc canvas{flex:1;width:100%;touch-action:none}#vdjcc .bar{width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;box-sizing:border-box}#vdjcc button{background:#12263a;color:#fff;border:1px solid #2b4a66;border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer}';
+var css=document.createElement('style');css.textContent='#vdjcc-btn{position:fixed!important;right:12px!important;left:auto!important;bottom:92px!important;z-index:2147483000!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;background:linear-gradient(135deg,#00c853,#00b0ff);color:#fff;border:0;border-radius:999px;padding:12px 18px;font-weight:900;font-size:15px;box-shadow:0 8px 24px rgba(0,200,83,.45);cursor:pointer}#vdjcc{position:fixed;inset:0;z-index:2147483001;background:radial-gradient(circle at 50% 42%,#0b2a1e,#050d18 70%);display:none;flex-direction:column;align-items:center;color:#fff;font-family:system-ui}#vdjcc.on{display:flex}#vdjcc canvas{flex:1;width:100%;touch-action:none}#vdjcc .bar{width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;box-sizing:border-box}#vdjcc button{background:#12263a;color:#fff;border:1px solid #2b4a66;border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer}';
 document.head.appendChild(css);
 var btn=document.createElement('button');btn.id='vdjcc-btn';btn.textContent='🚗 VDJ Car Circle';
 var wrap=document.createElement('div');wrap.id='vdjcc';
@@ -50,5 +50,26 @@ function init(){cv=document.getElementById('vdjcc-cv');ctx=cv.getContext('2d');
  document.getElementById('vdjcc-x').onclick=function(){wrap.classList.remove('on');playing=false;cancelAnimationFrame(raf);};
  cv.addEventListener('pointerdown',function(e){e.preventDefault();if(incoming&&!incoming.go)incoming.go=true;});
  window.addEventListener('resize',function(){if(playing)resize();});}
-mount();
+
+function openGame(){wrap.classList.add('on');resize();reset(level);playing=true;last=performance.now();raf=requestAnimationFrame(frame);}
+window.__vdjCarCircleOpen=openGame;
+function forceBtn(){if(!document.body)return;if(btn.parentNode!==document.body)document.body.appendChild(btn);
+ btn.style.setProperty('display','block','important');btn.style.setProperty('visibility','visible','important');
+ btn.style.setProperty('opacity','1','important');btn.style.setProperty('z-index','2147483000','important');
+ btn.style.setProperty('position','fixed','important');btn.style.setProperty('right','12px','important');
+ btn.style.setProperty('bottom','92px','important');btn.style.setProperty('pointer-events','auto','important');}
+function tile(){ // games folder bhitra tile: Ludo/game tile ko grid ma prepend
+ if(document.getElementById('vdjcc-tile'))return;
+ var anchor=null;
+ ['button,a','div'].forEach(function(sel){if(anchor)return;var els=document.querySelectorAll(sel);
+  for(var i=0;i<els.length;i++){var t=(els[i].textContent||'').trim();
+   if(t.length<30&&/^(🎲\s*)?Ludo\b/i.test(t)&&!els[i].closest('#vdjcc')&&els[i].id!=='vdjcc-tile'){anchor=els[i];break;}}});
+ if(!anchor||!anchor.parentNode)return;
+ var d=document.createElement('button');d.id='vdjcc-tile';
+ d.innerHTML='🚗<br><b>VDJ Car Circle</b><br><small>Tap merge game</small>';
+ d.style.cssText='background:linear-gradient(135deg,#00c853,#00b0ff);color:#fff;border:0;border-radius:16px;padding:16px 10px;font-weight:900;font-size:15px;cursor:pointer;width:100%;min-height:96px;box-shadow:0 8px 24px rgba(0,200,83,.45)';
+ d.onclick=openGame;
+ anchor.parentNode.insertBefore(d,anchor.parentNode.firstChild);}
+setInterval(function(){forceBtn();tile();},800);
+mount();forceBtn();tile();
 })();
