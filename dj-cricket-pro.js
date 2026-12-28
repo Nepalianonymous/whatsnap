@@ -1,14 +1,14 @@
-/* VDJ Cricket Pro v2 — Dfn zip starter integrated (Three.js 3D night stadium, fielders, floodlights, crowd) + v1 timing batting vs bowling AI, target chase, commentary, real-name leaderboard. Canvas fallback if WebGL/CDN fails. NEW GAME folder tile via __vdjCricketOpen. */
+/* VDJ Cricket Pro v3 — Online/Tournament full set (account, rooms, tournament hub, profile stats, leaderboard) + v2 — Dfn zip starter integrated (Three.js 3D night stadium, fielders, floodlights, crowd) + v1 timing batting vs bowling AI, target chase, commentary, real-name leaderboard. Canvas fallback if WebGL/CDN fails. All Games folder tile via __vdjCricketOpen + registry. Firebase config placeholder in zip — online sync needs owner Firebase activation; local profile/tournament/leaderboard work on device, never faked as online. */
 (function(){if(window.__vdjCricket)return;window.__vdjCricket=1;
 var css=document.createElement('style');css.textContent='#vdjck{position:fixed;inset:0;z-index:2147483647 !important;background:linear-gradient(#07182e,#04140c);display:none;flex-direction:column;color:#fff;font-family:system-ui;touch-action:manipulation}#vdjck.on{display:flex}#vdjck canvas{flex:1;width:100%;min-height:0}#vdjck-3d{flex:1;min-height:0;position:relative;overflow:hidden}#vdjck-3d canvas{width:100%;height:100%;display:block}#vdjck .night{position:absolute;top:8px;left:10px;z-index:2;color:#42e8ff;font-size:11px;font-weight:900;letter-spacing:2px;text-shadow:0 1px 6px #000}#vdjck .bar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;gap:8px}#vdjck button{background:#0d2b1d;color:#fff;border:1px solid #00e676;border-radius:999px;padding:9px 14px;font-weight:900;cursor:pointer}#vdjck .shots{display:flex;gap:8px;padding:10px;justify-content:center;flex-wrap:wrap}#vdjck .shots button{flex:1;min-width:70px;background:linear-gradient(160deg,#063,#0a1e3a);font-size:15px}#vdjck .shots button:active{background:#00e676;color:#04240f}#vdjck-comm{padding:4px 14px;font-weight:800;color:#ffe082;min-height:22px;text-align:center}';
 document.head.appendChild(css);
 var wrap=document.createElement('div');wrap.id='vdjck';
-wrap.innerHTML='<div class="bar"><b>🏏 VDJ Cricket Pro</b><span id="vdjck-info"></span><button id="vdjck-x">✕ Close</button></div><div id="vdjck-3d"><span class="night">NIGHT STADIUM • T20 CHALLENGE</span></div><canvas id="vdjck-cv" style="display:none"></canvas><div id="vdjck-comm">Tap BOWL, then tap a shot as the ball reaches you!</div><div class="shots"><button data-shot="defend">🛡 Defend</button><button data-shot="drive">🏏 Drive</button><button data-shot="pull">💥 Pull</button><button data-shot="sweep">↗ Sweep</button><button data-shot="cut">⚡ Cut</button><button data-shot="loft">🚀 Loft</button><button id="vdjck-bowl" style="background:#00e676;color:#04240f">▶ BOWL</button></div>';
+wrap.innerHTML='<div class="bar"><b>🏏 VDJ Cricket Pro V3</b><span id="vdjck-info"></span><button id="vdjck-hubbtn">🏆 Hub</button><button id="vdjck-x">✕ Close</button></div><div id="vdjck-3d"><span class="night">NIGHT STADIUM • T20 CHALLENGE</span></div><canvas id="vdjck-cv" style="display:none"></canvas><div id="vdjck-comm">Tap BOWL, then tap a shot as the ball reaches you!</div><div id="vdjck-hub"><div class="card"><h3>👤 PLAYER ACCOUNT</h3><div id="vdjck-auth">Guest mode · Firebase setup required for online features</div><input id="vdjck-email" type="email" placeholder="Email" autocomplete="email"><input id="vdjck-pass" type="password" placeholder="Password (6+ chars)" autocomplete="current-password"><input id="vdjck-pname" placeholder="Player name"><button id="vdjck-signup">CREATE ACCOUNT</button><button id="vdjck-login">LOGIN</button><button id="vdjck-logout">LOGOUT</button><small>Password yaha save/send hudaina — Firebase activate bhayepachi matra account chalchha.</small></div><div class="card"><h3>🌐 ONLINE ROOMS</h3><input id="vdjck-room" placeholder="Room code" maxlength="12" style="text-transform:uppercase"><button id="vdjck-create">CREATE ROOM</button><button id="vdjck-join">JOIN ROOM</button><div id="vdjck-roomstatus">Room code halera create/join garnuhos.</div><small id="vdjck-roomplayers">Waiting for players…</small></div><div class="card"><h3>🏆 TOURNAMENT HUB — VDJ T20 CUP</h3><button id="vdjck-tourn">REGISTER</button><div id="vdjck-tournstatus"></div><small>Bracket/schedule organizer le verify garchha. Online entry ko lagi Firebase chahinchha.</small></div><div class="card"><h3>📊 MY PROFILE</h3><div id="vdjck-profile"></div></div><div class="card"><h3>🏆 LEADERBOARD</h3><div id="vdjck-lb"></div><button id="vdjck-refreshlb">REFRESH</button><small>Ahile device leaderboard (real name). Global online ranking Firebase pachi.</small></div><div class="card"><h3>⚙️ MATCH</h3><div id="vdjck-live"></div><div id="vdjck-lastballs"></div><button id="vdjck-new">↻ NEW MATCH</button><button id="vdjck-sound">🔊 SOUND ON</button><button id="vdjck-full">⛶ FULLSCREEN</button><label><input id="vdjck-commtoggle" type="checkbox" checked> Voice commentary</label><small>Rules: 2 overs • 3 wickets • shot timing le runs/wicket • target chase garera win.</small><small>Admin: Firebase custom claims required (demo passphrase use bhayena — secure chhaina).</small></div></div><div class="shots"><button data-shot="defend">🛡 Defend</button><button data-shot="drive">🏏 Drive</button><button data-shot="pull">💥 Pull</button><button data-shot="sweep">↗ Sweep</button><button data-shot="cut">⚡ Cut</button><button data-shot="loft">🚀 Loft</button><button id="vdjck-bowl" style="background:#00e676;color:#04240f">▶ BOWL</button></div>';
 var cv,ctx,W,H,raf,last=0,playing=false;
 var score=0,wkts=0,balls=0,target=36,MAXB=12,MAXW=3,over=false;
-var ball=null,shotAnim=0,lastRuns=null,commentOn=true;
+var ball=null,shotAnim=0,lastRuns=null,commentOn=true,soundOn=true,fours=0,sixes=0,counted=false,lastBalls=[];
 var BOWLERS=[{n:'Fast',sp:1.15},{n:'Swing',sp:1.0,swing:26},{n:'Yorker',sp:1.25,full:1},{n:'Bouncer',sp:1.05,short:1},{n:'Off-spin',sp:.8,swing:-20},{n:'Leg-spin',sp:.82,swing:20},{n:'Slower ball',sp:.72}];
-var AC=null;function snd(f,d,type,vol,slide){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();var o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,AC.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(slide,AC.currentTime+d);g.gain.setValueAtTime(vol||.15,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}}
+var AC=null;function snd(f,d,type,vol,slide){if(!soundOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();var o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,AC.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(slide,AC.currentTime+d);g.gain.setValueAtTime(vol||.15,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}}
 function crowd(big){for(var i=0;i<(big?14:6);i++)setTimeout(function(){snd(300+Math.random()*500,.25,'sawtooth',.035);},i*55);}
 function comm(t){var e=document.getElementById('vdjck-comm');if(e)e.textContent='🎙 '+t;
  try{if(commentOn&&window.speechSynthesis){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=1.05;speechSynthesis.speak(u);}}catch(e){}}
@@ -27,14 +27,26 @@ function saveScore(){if(score<=0)return;var b=ls('vx8Best')||{};if(score>(b.cric
  if(f){if(score>f.s){f.s=score;f.t=Date.now();}}else a.push({n:name,s:score,t:Date.now()});
  a.sort(function(x,y){return y.s-x.s;});ls('vdjckLB',a.slice(0,10));}
 window.__vdjCricketLB={list:lbList,best:best,save:saveScore,name:playerName};
-function info(){var e=document.getElementById('vdjck-info');if(e)e.textContent=score+'/'+wkts+' • '+Math.floor(balls/6)+'.'+(balls%6)+' ov • Target '+target+' • Best '+Math.max(best(),score);}
-function reset(){score=0;wkts=0;balls=0;over=false;ball=null;lastRuns=null;target=30+Math.floor(Math.random()*25);info();comm('Welcome to VDJ Cricket Pro! Chase '+target+' in 2 overs. Tap BOWL!');}
+function stats(){return ls('vdjckStats')||{matches:0,wins:0,totalRuns:0,totalWickets:0,fours:0,sixes:0};}
+function countMatch(won){if(counted)return;counted=true;var st=stats();st.matches++;if(won)st.wins++;st.totalRuns+=score;st.totalWickets+=wkts;st.fours+=fours;st.sixes+=sixes;ls('vdjckStats',st);refreshHub();}
+function esc(t){return String(t).replace(/[<>&"]/g,'');}
+function refreshHub(){var st=stats(),name=playerName();
+ var pf=document.getElementById('vdjck-profile');if(pf)pf.innerHTML='<div class="row"><span>Player</span><b>'+esc(name)+'</b></div><div class="row"><span>Matches / Wins</span><b>'+st.matches+' / '+st.wins+'</b></div><div class="row"><span>Total runs</span><b>'+st.totalRuns+'</b></div><div class="row"><span>Fours / Sixes</span><b>'+st.fours+' / '+st.sixes+'</b></div><div class="row"><span>Best score</span><b>'+Math.max(best(),score)+'</b></div>';
+ var lb=document.getElementById('vdjck-lb');if(lb){var a=lbList();lb.innerHTML=a.length?a.map(function(e,i){return '<div class="row"><span>'+(['🥇','🥈','🥉'][i]||(i+1))+' '+esc(e.n)+'</span><b>'+e.s+' runs</b></div>';}).join(''):'No scores yet — be the first! 🏏';}
+ var lv=document.getElementById('vdjck-live');if(lv)lv.textContent='VDJ XI '+score+'/'+wkts+' • '+Math.floor(balls/6)+'.'+(balls%6)+' overs • Target '+target+' • Run rate '+(balls?(score/(balls/6)).toFixed(2):'0.00');
+ var lb2=document.getElementById('vdjck-lastballs');if(lb2)lb2.textContent='Last balls: '+(lastBalls.length?lastBalls.slice(-12).join(' '):'—');
+ var ts=document.getElementById('vdjck-tournstatus');var reg=ls('vdjckTournament');
+ if(ts&&reg)ts.textContent='✅ Registered (this device): '+reg.name+' • VDJ T20 Cup';}
+window.__vdjCricketHub={refresh:refreshHub,stats:stats};
+
+function info(){var e=document.getElementById('vdjck-info');if(e)e.textContent=score+'/'+wkts+' • '+Math.floor(balls/6)+'.'+(balls%6)+' ov • Target '+target+' • Best '+Math.max(best(),score);refreshHub();}
+function reset(){score=0;wkts=0;balls=0;over=false;ball=null;lastRuns=null;fours=0;sixes=0;counted=false;lastBalls=[];target=30+Math.floor(Math.random()*25);info();comm('Welcome to VDJ Cricket Pro! Chase '+target+' in 2 overs. Tap BOWL!');}
 function bowl(){if(over){reset();return;}if(ball&&ball.live)return;
  var bw=BOWLERS[Math.floor(Math.random()*BOWLERS.length)];
  ball={t:0,sp:bw.sp*(0.92+Math.random()*.16),swing:bw.swing||0,full:!!bw.full,short:!!bw.short,name:bw.n,live:true,hit:false};
  comm('Here comes the bowler... '+bw.n+'!');snd(180,.2,'sawtooth',.06,320);}
-function endCheck(){if(score>=target){over=true;saveScore();crowd(true);comm('🏆 YOU WIN! '+score+' runs — target chased! Tap BOWL to play again.');return true;}
- if(wkts>=MAXW||balls>=MAXB){over=true;saveScore();comm('Match over! You scored '+score+'/'+wkts+'. Target was '+target+'. Tap BOWL to retry!');return true;}return false;}
+function endCheck(){if(score>=target){over=true;saveScore();countMatch(true);crowd(true);comm('🏆 YOU WIN! '+score+' runs — target chased! Tap BOWL to play again.');return true;}
+ if(wkts>=MAXW||balls>=MAXB){over=true;saveScore();countMatch(false);comm('Match over! You scored '+score+'/'+wkts+'. Target was '+target+'. Tap BOWL to retry!');return true;}return false;}
 function playShot(kind){if(kind==='sweep')kind='drive';if(kind==='cut')kind='pull';if(!ball||!ball.live){comm('Tap BOWL first!');return;}
  var ideal=ball.full?0.86:ball.short?0.78:0.82; // contact point t
  var diff=Math.abs(ball.t-ideal);
@@ -46,6 +58,7 @@ function playShot(kind){if(kind==='sweep')kind='drive';if(kind==='cut')kind='pul
  else if(kind==='loft'){runs=timing==='PERFECT'?6:timing==='GOOD'?(Math.random()<.5?6:4):(Math.random()<.55?0:2);wicket=runs===0&&timing!=='PERFECT';}
  else if(kind==='pull'){runs=timing==='PERFECT'?4:timing==='GOOD'?(Math.random()<.6?4:2):1;wicket=timing!=='PERFECT'&&Math.random()<.18;}
  else{runs=timing==='PERFECT'?4:timing==='GOOD'?(Math.random()<.5?4:2):1;wicket=timing!=='PERFECT'&&Math.random()<.12;}
+ lastBalls.push(wicket?'W':String(runs));if(runs===4)fours++;if(runs===6)sixes++;
  if(wicket){wkts++;lastRuns='OUT';snd(140,.5,'square',.2,50);comm('OUT! '+timing+' timing — the stumps are shattered!');}
  else{score+=runs;lastRuns=runs;snd(700,.12,'triangle',.22,1200);
   if(runs===6){crowd(true);comm("He's gone big! It's in the air... SIX! "+timing+' timing!');}
@@ -106,7 +119,7 @@ function fallback2D(){var m=document.getElementById('vdjck-3d');if(m)m.style.dis
 function resize3D(){if(!T3||!T3.renderer)return;var w=T3.mount.clientWidth||innerWidth,h=T3.mount.clientHeight||400;
  T3.camera.aspect=w/h;T3.camera.updateProjectionMatrix();T3.renderer.setSize(w,h);}
 function frame3D(t,dt){
- if(ball&&ball.live){ball.t+=dt*ball.sp*.62;if(ball.t>1.02){ball.live=false;balls++;wkts++;lastRuns='OUT';snd(140,.5,'square',.2,50);comm('OUT! No shot offered — bowled him!');info();endCheck();}}
+ if(ball&&ball.live){ball.t+=dt*ball.sp*.62;if(ball.t>1.02){ball.live=false;balls++;wkts++;lastRuns='OUT';lastBalls.push('W');snd(140,.5,'square',.2,50);comm('OUT! No shot offered — bowled him!');info();endCheck();}}
  var bt=ball?Math.min(1,ball.t):0;
  if(ball){T3.ball.position.set(Math.sin(bt*3.1)*(ball.swing||0)*bt*.04,.3+Math.sin(bt*Math.PI)*(ball.short?2.2:1.2),-7+bt*13.4);
   if(ball.hit&&lastRuns>0){T3.ball.position.x+=(lastRuns===6?14:9)*shotAnim;T3.ball.position.y+=7*shotAnim;T3.ball.position.z-=6*shotAnim;}}
@@ -138,7 +151,7 @@ function frame(t){if(!playing)return;var dt=Math.min(.05,(t-last)/1000||.016);la
  drawPlayer(W*.68,H*.80,1.15,'#1565c0',true); // batsman
  if(shotAnim>0)shotAnim=Math.max(0,shotAnim-dt*2.2);
  // ball
- if(ball){if(ball.live){ball.t+=dt*ball.sp*.62;if(ball.t>1.02){ball.live=false;balls++;wkts++;lastRuns='OUT';snd(140,.5,'square',.2,50);comm('OUT! No shot offered — bowled him!');info();endCheck();}}
+ if(ball){if(ball.live){ball.t+=dt*ball.sp*.62;if(ball.t>1.02){ball.live=false;balls++;wkts++;lastRuns='OUT';lastBalls.push('W');snd(140,.5,'square',.2,50);comm('OUT! No shot offered — bowled him!');info();endCheck();}}
   var bt=Math.min(1,ball.t),bx=W/2+Math.sin(bt*3.1)*(ball.swing||0)*bt,by=H*.42+bt*H*.44-(ball.short?Math.sin(bt*Math.PI)*36:Math.sin(bt*Math.PI)*14),br=4+bt*9;
   if(ball.hit&&lastRuns>0){bx+= (lastRuns===6?W*.34:W*.24)*shotAnim;by-=H*.30*shotAnim;}
   ctx.fillStyle='#e53935';ctx.shadowColor='#ff5252';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(bx,by,br,0,7);ctx.fill();ctx.shadowBlur=0;
@@ -150,6 +163,28 @@ function init(){cv=document.getElementById('vdjck-cv');ctx=cv.getContext('2d');
  document.getElementById('vdjck-x').onclick=function(e){e.stopPropagation();saveScore();playing=false;cancelAnimationFrame(raf);wrap.classList.remove('on');wrap.style.removeProperty('display');try{speechSynthesis.cancel();}catch(e){}};
  document.getElementById('vdjck-bowl').onclick=function(e){e.stopPropagation();bowl();};
  wrap.querySelectorAll('[data-shot]').forEach(function(b){b.addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();playShot(b.getAttribute('data-shot'));});});
+ var hubEl=document.getElementById('vdjck-hub');
+ document.getElementById('vdjck-hubbtn').onclick=function(e){e.stopPropagation();hubEl.classList.toggle('on');refreshHub();};
+ function authMsg(){var pw=document.getElementById('vdjck-pass');if(pw)pw.value='';
+  document.getElementById('vdjck-auth').textContent='Guest mode · Firebase setup required — account ahile activate bhako chhaina, password save/send bhayena.';comm('Firebase setup required for online account. Guest mode ma khelna milchha!');}
+ document.getElementById('vdjck-signup').onclick=authMsg;
+ document.getElementById('vdjck-login').onclick=authMsg;
+ document.getElementById('vdjck-logout').onclick=function(){document.getElementById('vdjck-auth').textContent='Guest mode · Firebase setup required for online features';};
+ function room(join){var code=(document.getElementById('vdjck-room').value||'').trim().toUpperCase();
+  var st=document.getElementById('vdjck-roomstatus'),pl=document.getElementById('vdjck-roomplayers');
+  if(!/^[A-Z0-9]{4,12}$/.test(code)){st.textContent='Enter a room code (4–12 letters/numbers).';return;}
+  ls('vdjckRoom',{code:code,host:!join,name:playerName(),at:Date.now()});
+  st.textContent=(join?'Joined ':'Created ')+code+' · local lobby preview — online sync ko lagi Firebase Realtime Database activate garnu parchha.';
+  pl.textContent=playerName()+' ✓ · Waiting for players…';}
+ document.getElementById('vdjck-create').onclick=function(){room(false);};
+ document.getElementById('vdjck-join').onclick=function(){room(true);};
+ document.getElementById('vdjck-tourn').onclick=function(){ls('vdjckTournament',{name:playerName(),at:Date.now(),status:'registered-local'});refreshHub();comm('Registered for VDJ T20 Cup on this device!');};
+ document.getElementById('vdjck-refreshlb').onclick=refreshHub;
+ document.getElementById('vdjck-new').onclick=function(){reset();};
+ document.getElementById('vdjck-sound').onclick=function(e){soundOn=!soundOn;e.target.textContent=soundOn?'🔊 SOUND ON':'🔇 SOUND OFF';};
+ document.getElementById('vdjck-full').onclick=function(){try{if(document.fullscreenElement)document.exitFullscreen();else if(wrap.requestFullscreen)wrap.requestFullscreen();}catch(e){}};
+ document.getElementById('vdjck-commtoggle').onchange=function(e){commentOn=!!e.target.checked;if(!commentOn)try{speechSynthesis.cancel();}catch(x){}};
+ refreshHub();
  addEventListener('resize',function(){if(playing){resize();resize3D();}});}
 function openGame(){if(!document.body)return setTimeout(openGame,300);document.body.appendChild(wrap);
  wrap.style.setProperty('z-index','2147483647','important');wrap.style.setProperty('position','fixed','important');wrap.style.setProperty('display','flex','important');
