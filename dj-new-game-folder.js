@@ -1,8 +1,9 @@
-/* VDJ All Games registry v4 (2026-12-28, Dfn order: NEW GAME folder REMOVE)
-   Car Circle + Cricket Pro + future new games sabai Games > All Games
-   folder bhitra. Register: window.__vdjRegisterNewGame({id,title,sub,icon,open})
+/* VDJ All Games registry v5 (2026-12-28, Dfn screenshot: bahira show vayo)
+   Car Circle + Cricket Pro + future new games Games > All Games category
+   bhitra MATRA — main flat list/bahira kahilei hoina (v4 fallback hataiyo).
+   Register: window.__vdjRegisterNewGame({id,title,sub,icon,open})
    Legacy category tiles (#vdjcc-tile/#vdjck-tile) hide — duplicate nahos. */
-(function(){'use strict';if(window.__vdjNewGameFolder>=4)return;window.__vdjNewGameFolder=4;
+(function(){'use strict';if(window.__vdjNewGameFolder>=5)return;window.__vdjNewGameFolder=5;
 var REG=[];
 function reg(g){if(!g||!g.id)return;for(var i=0;i<REG.length;i++)if(REG[i].id===g.id){REG[i]=g;render();return;}REG.push(g);render();}
 window.__vdjRegisterNewGame=reg;
@@ -22,11 +23,9 @@ function allGrid(){
  var views=document.querySelectorAll('.v29fv'),i,h;
  for(i=0;i<views.length;i++){h=views[i].querySelector('.v29fh .v29ft b')||views[i].querySelector('.v29fh');
   if(h&&/all\s*games/i.test(h.textContent||''))return{grid:views[i].querySelector('.gg.v29fg')||views[i].querySelector('.gg'),view:views[i]};}
- /* fallback: sabai bhanda thulo game grid (flat All list) — category view hoina */
- var grids=document.querySelectorAll('.gg'),best=null,bn=0;
- for(i=0;i<grids.length;i++){var n=grids[i].querySelectorAll('.gc').length;
-  if(n>bn&&!grids[i].closest('.v29fv')){bn=n;best=grids[i];}}
- return best?{grid:best,view:null}:null;}
+ /* NO fallback: main flat list (bahira) ma tile kahilei nahalne.
+    All Games category view (.v29fv, header 'All games') matra target. */
+ return null;}
 function tileBtn(g){
  var d=document.createElement('button');d.type='button';d.className='gc v11t v29t vdj-ag-tile';
  d.setAttribute('data-vdjng',g.id);
@@ -36,7 +35,11 @@ function tileBtn(g){
  d.addEventListener('pointerdown',go,true);d.addEventListener('click',go,true);return d;}
 function render(){
  cleanup();
- var ag=allGrid();if(!ag||!ag.grid)return;
+ var ag=allGrid();
+ if(!ag||!ag.grid){ /* All Games view chhaina bhane bahira stray tile hataune (search chhodera) */
+  document.querySelectorAll('.vdj-ag-tile').forEach(function(t){
+   if(!t.closest('#sr')&&t.getAttribute('data-vdjsearch')!=='1')t.remove();});
+  return;}
  /* tiles All Games grid ko agadi, order REG jasari; wipe bhaye self-heal */
  for(var i=REG.length-1;i>=0;i--){var g=REG[i];
   var ex=ag.grid.querySelector('[data-vdjng="'+g.id+'"]');
@@ -66,6 +69,7 @@ document.addEventListener('input',function(e){
    if(!grid.querySelector('[data-vdjng="'+g.id+'"]')){
     var t=tileBtn(g);t.setAttribute('data-vdjsearch','1');grid.insertBefore(t,grid.firstChild);}});
  },350);},true);
+document.addEventListener('click',function(){setTimeout(render,60);setTimeout(render,350);},true);
 setInterval(render,1200);render();
 window.__vdjNewGames=REG;
 })();
