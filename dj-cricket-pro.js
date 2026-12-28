@@ -1,9 +1,9 @@
-/* VDJ Cricket Pro v1 — original clean-room game by DjNeshan. Canvas 2.5D stadium, timing batting vs bowling AI, commentary, leaderboard. No copied assets. */
+/* VDJ Cricket Pro v2 — Dfn zip starter integrated (Three.js 3D night stadium, fielders, floodlights, crowd) + v1 timing batting vs bowling AI, target chase, commentary, real-name leaderboard. Canvas fallback if WebGL/CDN fails. NEW GAME folder tile via __vdjCricketOpen. */
 (function(){if(window.__vdjCricket)return;window.__vdjCricket=1;
-var css=document.createElement('style');css.textContent='#vdjck{position:fixed;inset:0;z-index:2147483647 !important;background:linear-gradient(#07182e,#04140c);display:none;flex-direction:column;color:#fff;font-family:system-ui;touch-action:manipulation}#vdjck.on{display:flex}#vdjck canvas{flex:1;width:100%;min-height:0}#vdjck .bar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;gap:8px}#vdjck button{background:#0d2b1d;color:#fff;border:1px solid #00e676;border-radius:999px;padding:9px 14px;font-weight:900;cursor:pointer}#vdjck .shots{display:flex;gap:8px;padding:10px;justify-content:center;flex-wrap:wrap}#vdjck .shots button{flex:1;min-width:70px;background:linear-gradient(160deg,#063,#0a1e3a);font-size:15px}#vdjck .shots button:active{background:#00e676;color:#04240f}#vdjck-comm{padding:4px 14px;font-weight:800;color:#ffe082;min-height:22px;text-align:center}';
+var css=document.createElement('style');css.textContent='#vdjck{position:fixed;inset:0;z-index:2147483647 !important;background:linear-gradient(#07182e,#04140c);display:none;flex-direction:column;color:#fff;font-family:system-ui;touch-action:manipulation}#vdjck.on{display:flex}#vdjck canvas{flex:1;width:100%;min-height:0}#vdjck-3d{flex:1;min-height:0;position:relative;overflow:hidden}#vdjck-3d canvas{width:100%;height:100%;display:block}#vdjck .night{position:absolute;top:8px;left:10px;z-index:2;color:#42e8ff;font-size:11px;font-weight:900;letter-spacing:2px;text-shadow:0 1px 6px #000}#vdjck .bar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;gap:8px}#vdjck button{background:#0d2b1d;color:#fff;border:1px solid #00e676;border-radius:999px;padding:9px 14px;font-weight:900;cursor:pointer}#vdjck .shots{display:flex;gap:8px;padding:10px;justify-content:center;flex-wrap:wrap}#vdjck .shots button{flex:1;min-width:70px;background:linear-gradient(160deg,#063,#0a1e3a);font-size:15px}#vdjck .shots button:active{background:#00e676;color:#04240f}#vdjck-comm{padding:4px 14px;font-weight:800;color:#ffe082;min-height:22px;text-align:center}';
 document.head.appendChild(css);
 var wrap=document.createElement('div');wrap.id='vdjck';
-wrap.innerHTML='<div class="bar"><b>🏏 VDJ Cricket Pro</b><span id="vdjck-info"></span><button id="vdjck-x">✕ Close</button></div><canvas id="vdjck-cv"></canvas><div id="vdjck-comm">Tap BOWL, then tap a shot as the ball reaches you!</div><div class="shots"><button data-shot="defend">🛡 Defend</button><button data-shot="drive">🏏 Drive</button><button data-shot="pull">💥 Pull</button><button data-shot="loft">🚀 Loft</button><button id="vdjck-bowl" style="background:#00e676;color:#04240f">▶ BOWL</button></div>';
+wrap.innerHTML='<div class="bar"><b>🏏 VDJ Cricket Pro</b><span id="vdjck-info"></span><button id="vdjck-x">✕ Close</button></div><div id="vdjck-3d"><span class="night">NIGHT STADIUM • T20 CHALLENGE</span></div><canvas id="vdjck-cv" style="display:none"></canvas><div id="vdjck-comm">Tap BOWL, then tap a shot as the ball reaches you!</div><div class="shots"><button data-shot="defend">🛡 Defend</button><button data-shot="drive">🏏 Drive</button><button data-shot="pull">💥 Pull</button><button data-shot="sweep">↗ Sweep</button><button data-shot="cut">⚡ Cut</button><button data-shot="loft">🚀 Loft</button><button id="vdjck-bowl" style="background:#00e676;color:#04240f">▶ BOWL</button></div>';
 var cv,ctx,W,H,raf,last=0,playing=false;
 var score=0,wkts=0,balls=0,target=36,MAXB=12,MAXW=3,over=false;
 var ball=null,shotAnim=0,lastRuns=null,commentOn=true;
@@ -35,7 +35,7 @@ function bowl(){if(over){reset();return;}if(ball&&ball.live)return;
  comm('Here comes the bowler... '+bw.n+'!');snd(180,.2,'sawtooth',.06,320);}
 function endCheck(){if(score>=target){over=true;saveScore();crowd(true);comm('🏆 YOU WIN! '+score+' runs — target chased! Tap BOWL to play again.');return true;}
  if(wkts>=MAXW||balls>=MAXB){over=true;saveScore();comm('Match over! You scored '+score+'/'+wkts+'. Target was '+target+'. Tap BOWL to retry!');return true;}return false;}
-function playShot(kind){if(!ball||!ball.live){comm('Tap BOWL first!');return;}
+function playShot(kind){if(kind==='sweep')kind='drive';if(kind==='cut')kind='pull';if(!ball||!ball.live){comm('Tap BOWL first!');return;}
  var ideal=ball.full?0.86:ball.short?0.78:0.82; // contact point t
  var diff=Math.abs(ball.t-ideal);
  var timing=diff<0.045?'PERFECT':diff<0.10?'GOOD':diff<0.17?'EARLY/LATE':'MISS';
@@ -62,7 +62,62 @@ function drawPlayer(x,y,s,color,bat){ctx.save();ctx.translate(x,y);ctx.scale(s,s
  ctx.fillStyle=color;ctx.beginPath();ctx.arc(0,-38,13,Math.PI,0);ctx.fill();ctx.fillRect(-13,-40,26,5); // helmet/cap
  if(bat){ctx.save();ctx.translate(16,8);ctx.rotate(shotAnim>0?-2.2*shotAnim:-0.5);ctx.fillStyle='#d9a45b';rr(-4,-6,9,58,4);ctx.fill();ctx.restore();}
  ctx.restore();}
+var T3=null; // Three.js scene from Dfn zip starter, adapted
+function init3D(){if(T3!==null)return;T3=false;
+ var mount=document.getElementById('vdjck-3d');if(!mount||!window.WebGLRenderingContext)return fallback2D();
+ import('https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js').then(function(THREE){
+  try{
+  var scene=new THREE.Scene();scene.background=new THREE.Color(0x06101b);scene.fog=new THREE.Fog(0x06101b,28,90);
+  var camera=new THREE.PerspectiveCamera(48,1,.1,150);camera.position.set(0,12,26);camera.lookAt(0,1,0);
+  var renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
+  mount.appendChild(renderer.domElement);
+  scene.add(new THREE.HemisphereLight(0x9fc9ff,0x163020,2.0));
+  var key=new THREE.DirectionalLight(0xffffff,3.2);key.position.set(-10,20,12);key.castShadow=true;scene.add(key);
+  [-20,20].forEach(function(x){var l=new THREE.PointLight(0xd8f1ff,180,45);l.position.set(x,15,-4);scene.add(l);
+   var pole=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,15,8),new THREE.MeshStandardMaterial({color:0x667482,metalness:.6}));pole.position.set(x,7.5,-4);scene.add(pole);
+   var head=new THREE.Mesh(new THREE.BoxGeometry(2,.4,1),new THREE.MeshBasicMaterial({color:0xeaf8ff}));head.position.set(x,15,-4);scene.add(head);});
+  function mat(c,r){return new THREE.MeshStandardMaterial({color:c,roughness:r===undefined?.8:r});}
+  var ground=new THREE.Mesh(new THREE.CircleGeometry(29,64),mat(0x14502c));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;scene.add(ground);
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(23,.12,8,80),mat(0xc4e8d0));ring.rotation.x=Math.PI/2;ring.position.y=.05;scene.add(ring);
+  var pitch=new THREE.Mesh(new THREE.BoxGeometry(3.2,.12,18),mat(0x8d7957));pitch.position.y=.05;pitch.receiveShadow=true;scene.add(pitch);
+  [-7.5,7.5].forEach(function(z){var cr=new THREE.Mesh(new THREE.BoxGeometry(3.5,.04,.12),mat(0xffffff));cr.position.set(0,.14,z);scene.add(cr);
+   [-.25,0,.25].forEach(function(x){var s=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.75,8),mat(0xe8dfc8));s.position.set(x,.5,z);scene.add(s);});});
+  function player(x,z,color,isBatter){var g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+   var torso=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.95,5,10),mat(color));torso.position.y=1.65;torso.castShadow=true;g.add(torso);
+   var head=new THREE.Mesh(new THREE.SphereGeometry(.31,16,12),mat(0xc58d65));head.position.y=2.48;g.add(head);
+   var helmet=new THREE.Mesh(new THREE.SphereGeometry(.35,16,10,0,Math.PI*2,0,Math.PI/2),mat(0x172a3a,.3));helmet.position.y=2.58;g.add(helmet);
+   [-1,1].forEach(function(s){var leg=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.8,4,8),mat(0xe6eaf0));leg.position.set(s*.22,.55,0);g.add(leg);
+    var arm=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.75,4,8),mat(color));arm.position.set(s*.55,1.75,.05);arm.rotation.z=s*.3;g.add(arm);});
+   if(isBatter){var bat=new THREE.Mesh(new THREE.BoxGeometry(.18,1.3,.12),mat(0xb7813f));bat.position.set(.62,1.4,.25);bat.rotation.z=-.45;g.add(bat);g.userData.bat=bat;}
+   return g;}
+  var batter=player(-.7,7,0x236bc5,true),bowler=player(.2,-7,0xc92737);
+  [[-8,-2],[8,-2],[-12,4],[12,4],[-7,11],[7,11],[-15,-8],[15,-8],[0,-14]].forEach(function(p){player(p[0],p[1],0x197d4c);});
+  var ball3=new THREE.Mesh(new THREE.SphereGeometry(.16,16,16),mat(0xc92b32,.25));ball3.position.set(0,1,-7);scene.add(ball3);
+  for(var i=0;i<4;i++){var stand=new THREE.Mesh(new THREE.CylinderGeometry(26+i*1.1,27+i*1.1,1.2,64,1,true),mat(0x263749));stand.position.y=1+i*1.4;stand.scale.z=.75;scene.add(stand);}
+  for(var j=0;j<420;j++){var a=Math.random()*Math.PI*2,r=24+Math.random()*5;
+   var dot=new THREE.Mesh(new THREE.SphereGeometry(.11,5,5),mat([0xffb642,0x43d5ff,0xffffff,0xe94c64][j%4]));
+   dot.position.set(Math.cos(a)*r,1.8+Math.random()*3,Math.sin(a)*r*.75);scene.add(dot);}
+  T3={THREE:THREE,scene:scene,camera:camera,renderer:renderer,mount:mount,ball:ball3,batter:batter,bowler:bowler};
+  resize3D();window.__vdjCricket3D=true;
+  }catch(e){fallback2D();}
+ }).catch(function(){fallback2D();});}
+function fallback2D(){var m=document.getElementById('vdjck-3d');if(m)m.style.display='none';var c=document.getElementById('vdjck-cv');if(c)c.style.display='block';resize();}
+function resize3D(){if(!T3||!T3.renderer)return;var w=T3.mount.clientWidth||innerWidth,h=T3.mount.clientHeight||400;
+ T3.camera.aspect=w/h;T3.camera.updateProjectionMatrix();T3.renderer.setSize(w,h);}
+function frame3D(t,dt){
+ if(ball&&ball.live){ball.t+=dt*ball.sp*.62;if(ball.t>1.02){ball.live=false;balls++;wkts++;lastRuns='OUT';snd(140,.5,'square',.2,50);comm('OUT! No shot offered — bowled him!');info();endCheck();}}
+ var bt=ball?Math.min(1,ball.t):0;
+ if(ball){T3.ball.position.set(Math.sin(bt*3.1)*(ball.swing||0)*bt*.04,.3+Math.sin(bt*Math.PI)*(ball.short?2.2:1.2),-7+bt*13.4);
+  if(ball.hit&&lastRuns>0){T3.ball.position.x+=(lastRuns===6?14:9)*shotAnim;T3.ball.position.y+=7*shotAnim;T3.ball.position.z-=6*shotAnim;}}
+ else T3.ball.position.set(0,1,-7);
+ if(shotAnim>0)shotAnim=Math.max(0,shotAnim-dt*2.2);
+ if(T3.batter.userData.bat)T3.batter.userData.bat.rotation.z=shotAnim>0?-.45-2.2*shotAnim:-.45;
+ T3.bowler.position.y=ball&&ball.live?Math.abs(Math.sin(t*.02))*.25:0;
+ T3.camera.position.x=Math.sin(t*.00012)*.8;T3.camera.lookAt(0,1,0);
+ T3.renderer.render(T3.scene,T3.camera);}
 function frame(t){if(!playing)return;var dt=Math.min(.05,(t-last)/1000||.016);last=t;
+ if(T3&&T3.renderer){frame3D(t,dt);raf=requestAnimationFrame(frame);return;}
  ctx.clearRect(0,0,W,H);
  var sky=ctx.createLinearGradient(0,0,0,H*.45);sky.addColorStop(0,'#0a2a5e');sky.addColorStop(1,'#7ec8ff');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H*.45);
  // stands + crowd dots
@@ -95,11 +150,11 @@ function init(){cv=document.getElementById('vdjck-cv');ctx=cv.getContext('2d');
  document.getElementById('vdjck-x').onclick=function(e){e.stopPropagation();saveScore();playing=false;cancelAnimationFrame(raf);wrap.classList.remove('on');wrap.style.removeProperty('display');try{speechSynthesis.cancel();}catch(e){}};
  document.getElementById('vdjck-bowl').onclick=function(e){e.stopPropagation();bowl();};
  wrap.querySelectorAll('[data-shot]').forEach(function(b){b.addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();playShot(b.getAttribute('data-shot'));});});
- addEventListener('resize',function(){if(playing)resize();});}
+ addEventListener('resize',function(){if(playing){resize();resize3D();}});}
 function openGame(){if(!document.body)return setTimeout(openGame,300);document.body.appendChild(wrap);
  wrap.style.setProperty('z-index','2147483647','important');wrap.style.setProperty('position','fixed','important');wrap.style.setProperty('display','flex','important');
- if(!cv)init();wrap.classList.add('on');reset();playing=true;last=performance.now();
- requestAnimationFrame(function(){resize();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);});}
+ if(!cv)init();wrap.classList.add('on');reset();playing=true;last=performance.now();init3D();
+ requestAnimationFrame(function(){resize();resize3D();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);});}
 window.__vdjCricketOpen=openGame;window.__vdjCricketGame={bowl:bowl,shot:playShot,state:function(){return{score:score,wkts:wkts,balls:balls,target:target,over:over,ballT:ball?ball.t:null};},setBallT:function(v){if(ball)ball.t=v;}};
 function catGrid(){var views=document.querySelectorAll('.v29fv'),fallback=null;
  for(var i=0;i<views.length;i++){var h=views[i].querySelector('.v29fh');if(!h)continue;var t=h.textContent||'';
