@@ -1,9 +1,11 @@
-/* VDJ NEW GAME folder v2 (2026-12-28, Dfn: logo animation + tap open fix)
-   v1 bug: view purano hidden hub ma basthyo + 1.2s render le card/tile
-   DOM feri banayera tap ra animation restart garthyo. v2: view folder
-   list kai chheu ma, render change bhaye matra, pointerdown first-tap,
-   animated neon logo (spin ring/pulse/shine/badge). */
-(function(){'use strict';if(window.__vdjNewGameFolder)return;window.__vdjNewGameFolder=2;
+/* VDJ NEW GAME folder v3 (2026-12-28, panel tiles empty live fix)
+   v2 bug: SIG cache le grid ekchoti banepachi feri check gardaina thiyo —
+   hub le live ma grid/view wipe wa replace garda panel khali basthyo.
+   v3: render le actual tile ids check garchha, mismatch/empty bhaye
+   self-heal rebuild, open garda force rebuild, grid/tile visibility
+   !important, view inner wipe bhaye header+grid feri banchha.
+   Animated neon logo + pointerdown first-tap ustai. */
+(function(){'use strict';if(window.__vdjNewGameFolder)return;window.__vdjNewGameFolder=3;
 var REG=[],SIG='';
 function reg(g){if(!g||!g.id)return;for(var i=0;i<REG.length;i++)if(REG[i].id===g.id){REG[i]=g;SIG='';render();return;}REG.push(g);SIG='';render();}
 window.__vdjRegisterNewGame=reg;
@@ -23,7 +25,8 @@ var css=document.createElement('style');css.textContent=
 '#vdj-ng-card .ng-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#ff2ea6,#ffd600,#00e676,#00b0ff,#7c4dff,#ff2ea6);animation:vdjngSpin 3.5s linear infinite}'+
 '#vdj-ng-card .ng-core{position:absolute;inset:5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#263746,#050914 70%);font-size:34px;line-height:62px;animation:vdjngFloat 2s ease-in-out infinite}'+
 '#vdj-ng-card .ng-badge{position:absolute;top:-6px;right:-14px;background:#ff2ea6;color:#fff;font-size:11px;padding:2px 7px;border-radius:99px;animation:vdjngBadge 1.6s ease-in-out infinite}'+
-'#vdj-ng-view .gc{background:linear-gradient(160deg,#06281c,#0a1e3a);color:#fff;border:2px solid #00e676;border-radius:18px;padding:14px 8px;font-weight:900;cursor:pointer;width:100%;min-height:118px;touch-action:manipulation}'+
+'#vdj-ng-view .gg{display:grid!important;grid-template-columns:repeat(2,1fr);gap:10px;visibility:visible!important;opacity:1!important}'+
+'#vdj-ng-view .vdj-ng-tile{display:block!important;visibility:visible!important;opacity:1!important;background:linear-gradient(160deg,#06281c,#0a1e3a);color:#fff;border:2px solid #00e676;border-radius:18px;padding:14px 8px;font-weight:900;cursor:pointer;width:100%;min-height:118px;touch-action:manipulation}'+
 '@media (prefers-reduced-motion:reduce){#vdj-ng-card,#vdj-ng-card *{animation:none!important}}';
 (document.head||document.documentElement).appendChild(css);
 function folderList(){
@@ -39,13 +42,16 @@ function tileBtn(g){
  var opened=0;function go(e){e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();
   var now=Date.now();if(now-opened<600)return;opened=now;g.open();}
  d.addEventListener('pointerdown',go,true);d.addEventListener('click',go,true);return d;}
+function buildInner(v){
+ v.innerHTML='<div class="v29fh"><button class="v29bk" type="button">‹ Folders</button><div class="v29ft"><b>🆕 NEW GAME</b><small></small></div></div><div class="gg v11g v29fg"></div>';
+ var bk=v.querySelector('.v29bk'),last=0;
+ function back(e){e.preventDefault();e.stopPropagation();var n=Date.now();if(n-last<600)return;last=n;closeView();}
+ bk.addEventListener('pointerdown',back,true);bk.addEventListener('click',back,true);
+ SIG='';}
 function view(){
  var v=document.getElementById('vdj-ng-view');
- if(!v){v=document.createElement('div');v.id='vdj-ng-view';v.className='v29fv';v.style.display='none';
-  v.innerHTML='<div class="v29fh"><button class="v29bk" type="button">‹ Folders</button><div class="v29ft"><b>🆕 NEW GAME</b><small></small></div></div><div class="gg v11g v29fg"></div>';
-  var bk=v.querySelector('.v29bk'),last=0;
-  function back(e){e.preventDefault();e.stopPropagation();var n=Date.now();if(n-last<600)return;last=n;closeView();}
-  bk.addEventListener('pointerdown',back,true);bk.addEventListener('click',back,true);}
+ if(!v){v=document.createElement('div');v.id='vdj-ng-view';v.className='v29fv';v.style.display='none';buildInner(v);}
+ else if(!v.querySelector('.gg')||!v.querySelector('.v29bk'))buildInner(v); /* hub wipe self-heal */
  /* view sadhai folder list kai chheu ma — purano hidden hub ma hoina */
  var fl=folderList();
  if(fl&&fl.list.parentNode&&(v.parentNode!==fl.list.parentNode||v.previousSibling!==fl.list))
@@ -54,7 +60,7 @@ function view(){
 function openView(){var v=view();if(!v||!v.parentNode)return;
  document.querySelectorAll('.v29fv').forEach(function(x){if(x!==v)x.style.display='none';});
  var fl=folderList();if(fl)fl.list.style.display='none';
- v.style.setProperty('display','block','important');render();}
+ v.style.setProperty('display','block','important');render(true);}
 function closeView(){var v=document.getElementById('vdj-ng-view');if(v)v.style.display='none';
  var fl=folderList();if(fl)fl.list.style.display='';}
 function card(){
@@ -76,10 +82,14 @@ function counts(){
   var n=0;grid.querySelectorAll('.gc').forEach(function(t){
    if(t.id!=='vdjcc-tile'&&t.id!=='vdjck-tile')n++;});
   if(n&&sm.textContent!==n+' games')sm.textContent=n+' games';});}
-function render(){
+function render(force){
  card();var v=view();if(!v)return;
  var sig=REG.map(function(g){return g.id;}).join(',');
- if(sig!==SIG){SIG=sig;var grid=v.querySelector('.gg');grid.innerHTML='';
+ var grid=v.querySelector('.gg');
+ /* actual DOM check — hub wipe/replace bhaye SIG ustai bhaye pani heal */
+ var have=grid?Array.prototype.map.call(grid.querySelectorAll('.vdj-ng-tile'),function(t){return t.getAttribute('data-vdjng');}).join(','):'';
+ if(force||sig!==SIG||have!==sig){SIG=sig;if(!grid){buildInner(v);grid=v.querySelector('.gg');}
+  grid.innerHTML='';
   REG.forEach(function(g){grid.appendChild(tileBtn(g));});}
  var sm=v.querySelector('.v29ft small'),txt=REG.length+' games';
  if(sm&&sm.textContent!==txt)sm.textContent=txt;
@@ -99,6 +109,13 @@ document.addEventListener('input',function(e){
   hits.forEach(function(g){
    if(!grid.querySelector('[data-vdjng="'+g.id+'"]'))grid.insertBefore(tileBtn(g),grid.firstChild);});
  },350);},true);
+try{var moT=0;new MutationObserver(function(){
+ var v=document.getElementById('vdj-ng-view');
+ if(!v||v.style.display==='none')return;
+ var grid=v.querySelector('.gg');
+ if(grid&&grid.querySelectorAll('.vdj-ng-tile').length===REG.length)return;
+ clearTimeout(moT);moT=setTimeout(function(){render();},60);
+}).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
 setInterval(render,1200);render();
 window.__vdjNewGames=REG;window.__vdjOpenNewGames=openView;
 })();
